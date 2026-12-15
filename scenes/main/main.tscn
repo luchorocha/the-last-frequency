@@ -187,7 +187,7 @@ enable_shadows = true
 ambient_mode = 1
 
 [node name="Player" parent="." instance=ExtResource("9_player")]
-position = Vector3(3, 0.1, -2)
+position = Vector3(3, 0.85, -2)
 rotation = Vector3(0, 2.35619, 0)
 
 [node name="PauseMenu" parent="." instance=ExtResource("10_pause")]
