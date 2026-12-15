@@ -1,31 +1,59 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/uv_box_auto.gd" id="1_uv"]
 [ext_resource type="Material" path="res://materials/furniture_wood.tres" id="2_wood"]
 [ext_resource type="Material" path="res://materials/brass.tres" id="3_brass"]
+[ext_resource type="Material" path="res://materials/painted_metal.tres" id="4_metal"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_leaf"]
-size = Vector3(1, 2.1, 0.05)
+size = Vector3(1, 2.1, 0.075)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stile"]
+size = Vector3(0.15, 2.0, 0.035)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail"]
+size = Vector3(0.84, 0.14, 0.035)
 
 [sub_resource type="BoxMesh" id="BoxMesh_panel"]
-size = Vector3(0.7, 0.72, 0.012)
+size = Vector3(0.31, 0.7, 0.014)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_knob"]
-top_radius = 0.03
-bottom_radius = 0.03
-height = 0.05
+[sub_resource type="BoxMesh" id="BoxMesh_panel_vertical_trim"]
+size = Vector3(0.035, 0.72, 0.022)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_rose"]
-top_radius = 0.045
-bottom_radius = 0.045
-height = 0.012
+[sub_resource type="BoxMesh" id="BoxMesh_panel_horizontal_trim"]
+size = Vector3(0.36, 0.035, 0.022)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hinge_leaf"]
+size = Vector3(0.075, 0.18, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_latch_plate"]
+size = Vector3(0.045, 0.17, 0.01)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lock_plate"]
+size = Vector3(0.09, 0.2, 0.012)
 
 [sub_resource type="BoxShape3D" id="BoxShape_leaf"]
-size = Vector3(1, 2.1, 0.05)
+size = Vector3(1, 2.1, 0.075)
 
-[sub_resource type="CylinderShape3D" id="CylinderShape_knob"]
-radius = 0.035
-height = 0.05
+[sub_resource type="CylinderMesh" id="CylinderMesh_hinge_barrel"]
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.16
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_knob_rose"]
+top_radius = 0.067
+bottom_radius = 0.067
+height = 0.016
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_knob"]
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.075
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_screw"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.006
 
 [node name="Door" type="StaticBody3D"]
 script = ExtResource("1_uv")
@@ -35,43 +63,408 @@ position = Vector3(0.5, 1.05, 0)
 mesh = SubResource("BoxMesh_leaf")
 surface_material_override/0 = ExtResource("2_wood")
 
-[node name="PanelUpperFront" type="MeshInstance3D" parent="."]
-position = Vector3(0.5, 1.5, 0.031)
+[node name="FrontStileLeft" type="MeshInstance3D" parent="."]
+position = Vector3(0.08, 1.05, 0.055)
+mesh = SubResource("BoxMesh_stile")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="FrontStileRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.92, 1.05, 0.055)
+mesh = SubResource("BoxMesh_stile")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="FrontRailTop" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 2.0, 0.055)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="FrontRailMiddle" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 1.06, 0.055)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="FrontRailBottom" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 0.1, 0.055)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackStileLeft" type="MeshInstance3D" parent="."]
+position = Vector3(0.08, 1.05, -0.055)
+mesh = SubResource("BoxMesh_stile")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackStileRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.92, 1.05, -0.055)
+mesh = SubResource("BoxMesh_stile")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackRailTop" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 2.0, -0.055)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackRailMiddle" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 1.06, -0.055)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackRailBottom" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 0.1, -0.055)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="FrontPanelUpperLeft" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, 1.56, 0.043)
 mesh = SubResource("BoxMesh_panel")
 surface_material_override/0 = ExtResource("2_wood")
 
-[node name="PanelLowerFront" type="MeshInstance3D" parent="."]
-position = Vector3(0.5, 0.55, 0.031)
+[node name="FrontPanelUpperRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.7, 1.56, 0.043)
 mesh = SubResource("BoxMesh_panel")
 surface_material_override/0 = ExtResource("2_wood")
 
-[node name="PanelUpperBack" type="MeshInstance3D" parent="."]
-position = Vector3(0.5, 1.5, -0.031)
+[node name="FrontPanelLowerLeft" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, 0.52, 0.043)
 mesh = SubResource("BoxMesh_panel")
 surface_material_override/0 = ExtResource("2_wood")
 
-[node name="PanelLowerBack" type="MeshInstance3D" parent="."]
-position = Vector3(0.5, 0.55, -0.031)
+[node name="FrontPanelLowerRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.7, 0.52, 0.043)
 mesh = SubResource("BoxMesh_panel")
 surface_material_override/0 = ExtResource("2_wood")
 
-[node name="KnobRose" type="MeshInstance3D" parent="."]
-position = Vector3(0.88, 1.05, 0.03)
+[node name="BackPanelUpperLeft" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, 1.56, -0.043)
+mesh = SubResource("BoxMesh_panel")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackPanelUpperRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.7, 1.56, -0.043)
+mesh = SubResource("BoxMesh_panel")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackPanelLowerLeft" type="MeshInstance3D" parent="."]
+position = Vector3(0.3, 0.52, -0.043)
+mesh = SubResource("BoxMesh_panel")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackPanelLowerRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.7, 0.52, -0.043)
+mesh = SubResource("BoxMesh_panel")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="FrontPanelMolding" type="Node3D" parent="."]
+script = ExtResource("1_uv")
+
+[node name="UpperLeftVerticalA" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.12, 1.56, 0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperLeftVerticalB" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.48, 1.56, 0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperRightVerticalA" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.52, 1.56, 0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperRightVerticalB" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.88, 1.56, 0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerLeftVerticalA" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.12, 0.52, 0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerLeftVerticalB" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.48, 0.52, 0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerRightVerticalA" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.52, 0.52, 0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerRightVerticalB" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.88, 0.52, 0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperLeftHorizontalTop" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.3, 1.91, 0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperLeftHorizontalBottom" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.3, 1.21, 0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperRightHorizontalTop" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.7, 1.91, 0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperRightHorizontalBottom" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.7, 1.21, 0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerLeftHorizontalTop" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.3, 0.87, 0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerLeftHorizontalBottom" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.3, 0.17, 0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerRightHorizontalTop" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.7, 0.87, 0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerRightHorizontalBottom" type="MeshInstance3D" parent="FrontPanelMolding"]
+position = Vector3(0.7, 0.17, 0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackPanelMolding" type="Node3D" parent="."]
+script = ExtResource("1_uv")
+
+[node name="UpperLeftVerticalA" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.12, 1.56, -0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperLeftVerticalB" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.48, 1.56, -0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperRightVerticalA" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.52, 1.56, -0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperRightVerticalB" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.88, 1.56, -0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerLeftVerticalA" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.12, 0.52, -0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerLeftVerticalB" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.48, 0.52, -0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerRightVerticalA" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.52, 0.52, -0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerRightVerticalB" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.88, 0.52, -0.061)
+mesh = SubResource("BoxMesh_panel_vertical_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperLeftHorizontalTop" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.3, 1.91, -0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperLeftHorizontalBottom" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.3, 1.21, -0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperRightHorizontalTop" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.7, 1.91, -0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="UpperRightHorizontalBottom" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.7, 1.21, -0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerLeftHorizontalTop" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.3, 0.87, -0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerLeftHorizontalBottom" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.3, 0.17, -0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerRightHorizontalTop" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.7, 0.87, -0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LowerRightHorizontalBottom" type="MeshInstance3D" parent="BackPanelMolding"]
+position = Vector3(0.7, 0.17, -0.061)
+mesh = SubResource("BoxMesh_panel_horizontal_trim")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="HingeUpper" type="MeshInstance3D" parent="."]
+position = Vector3(0.035, 1.82, 0.076)
+mesh = SubResource("CylinderMesh_hinge_barrel")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="HingeMiddle" type="MeshInstance3D" parent="."]
+position = Vector3(0.035, 1.05, 0.076)
+mesh = SubResource("CylinderMesh_hinge_barrel")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="HingeLower" type="MeshInstance3D" parent="."]
+position = Vector3(0.035, 0.28, 0.076)
+mesh = SubResource("CylinderMesh_hinge_barrel")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="HingeUpperLeaf" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.82, 0.066)
+mesh = SubResource("BoxMesh_hinge_leaf")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="HingeMiddleLeaf" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.05, 0.066)
+mesh = SubResource("BoxMesh_hinge_leaf")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="HingeLowerLeaf" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 0.28, 0.066)
+mesh = SubResource("BoxMesh_hinge_leaf")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="UpperHingeScrewFrontA" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.87, 0.076)
 rotation = Vector3(1.5708, 0, 0)
-mesh = SubResource("CylinderMesh_rose")
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="UpperHingeScrewFrontB" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.77, 0.076)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="MiddleHingeScrewFrontA" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.1, 0.076)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="MiddleHingeScrewFrontB" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.0, 0.076)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="LowerHingeScrewFrontA" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 0.33, 0.076)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="LowerHingeScrewFrontB" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 0.23, 0.076)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="UpperHingeScrewBackA" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.87, -0.076)
+rotation = Vector3(-1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="UpperHingeScrewBackB" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.77, -0.076)
+rotation = Vector3(-1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="MiddleHingeScrewBackA" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.1, -0.076)
+rotation = Vector3(-1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="MiddleHingeScrewBackB" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 1.0, -0.076)
+rotation = Vector3(-1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="LowerHingeScrewBackA" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 0.33, -0.076)
+rotation = Vector3(-1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="LowerHingeScrewBackB" type="MeshInstance3D" parent="."]
+position = Vector3(0.045, 0.23, -0.076)
+rotation = Vector3(-1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_screw")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="LockPlateFront" type="MeshInstance3D" parent="."]
+position = Vector3(0.84, 1.05, 0.061)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_knob_rose")
 surface_material_override/0 = ExtResource("3_brass")
 
-[node name="Knob" type="MeshInstance3D" parent="."]
-position = Vector3(0.88, 1.05, 0.06)
+[node name="KnobFront" type="MeshInstance3D" parent="."]
+position = Vector3(0.84, 1.05, 0.105)
 rotation = Vector3(1.5708, 0, 0)
 mesh = SubResource("CylinderMesh_knob")
 surface_material_override/0 = ExtResource("3_brass")
 
+[node name="LockPlateBack" type="MeshInstance3D" parent="."]
+position = Vector3(0.84, 1.05, -0.061)
+rotation = Vector3(-1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_knob_rose")
+surface_material_override/0 = ExtResource("3_brass")
+
+[node name="KnobBack" type="MeshInstance3D" parent="."]
+position = Vector3(0.84, 1.05, -0.105)
+rotation = Vector3(-1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_knob")
+surface_material_override/0 = ExtResource("3_brass")
+
+[node name="LatchPlateFront" type="MeshInstance3D" parent="."]
+position = Vector3(0.965, 1.05, 0.06)
+mesh = SubResource("BoxMesh_latch_plate")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="LatchPlateBack" type="MeshInstance3D" parent="."]
+position = Vector3(0.965, 1.05, -0.06)
+mesh = SubResource("BoxMesh_latch_plate")
+surface_material_override/0 = ExtResource("4_metal")
+
+[node name="LockPlateFrontDetail" type="MeshInstance3D" parent="."]
+position = Vector3(0.84, 0.91, 0.045)
+mesh = SubResource("BoxMesh_lock_plate")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="LockPlateBackDetail" type="MeshInstance3D" parent="."]
+position = Vector3(0.84, 0.91, -0.045)
+mesh = SubResource("BoxMesh_lock_plate")
+surface_material_override/0 = ExtResource("2_wood")
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0.5, 1.05, 0)
 shape = SubResource("BoxShape_leaf")
-
-[node name="KnobShape" type="CollisionShape3D" parent="."]
-position = Vector3(0.88, 1.05, 0.05)
-rotation = Vector3(1.5708, 0, 0)
-shape = SubResource("CylinderShape_knob")

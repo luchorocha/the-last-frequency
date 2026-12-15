@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactables/radio.gd" id="1_radio"]
 [ext_resource type="Script" path="res://scripts/world/uv_box_auto.gd" id="2_uv"]
@@ -12,25 +12,59 @@ size = Vector3(0.36, 0.22, 0.14)
 [sub_resource type="BoxMesh" id="BoxMesh_body"]
 size = Vector3(0.36, 0.22, 0.14)
 
+[sub_resource type="BoxMesh" id="BoxMesh_face"]
+size = Vector3(0.34, 0.17, 0.012)
+
 [sub_resource type="BoxMesh" id="BoxMesh_speaker"]
-size = Vector3(0.16, 0.12, 0.02)
+size = Vector3(0.145, 0.118, 0.008)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_dial"]
-top_radius = 0.035
-bottom_radius = 0.035
-height = 0.03
+[sub_resource type="BoxMesh" id="BoxMesh_display"]
+size = Vector3(0.126, 0.048, 0.008)
 
-[sub_resource type="StandardMaterial3D" id="mat_indicator"]
-albedo_color = Color(0.1, 0.9, 0.35, 1)
-emission_enabled = true
-emission = Color(0.1, 0.9, 0.35, 1)
-emission_energy_multiplier = 2.2
+[sub_resource type="BoxMesh" id="BoxMesh_trim_h"]
+size = Vector3(0.16, 0.009, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trim_v"]
+size = Vector3(0.009, 0.13, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tick"]
+size = Vector3(0.002, 0.012, 0.003)
+
+[sub_resource type="BoxMesh" id="BoxMesh_needle"]
+size = Vector3(0.003, 0.026, 0.003)
 
 [sub_resource type="BoxMesh" id="BoxMesh_indicator"]
-size = Vector3(0.03, 0.03, 0.02)
+size = Vector3(0.012, 0.012, 0.008)
 
-[sub_resource type="BoxMesh" id="BoxMesh_trim"]
-size = Vector3(0.38, 0.012, 0.15)
+[sub_resource type="CylinderMesh" id="CylinderMesh_knob_rose"]
+top_radius = 0.031
+bottom_radius = 0.031
+height = 0.008
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_knob"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.032
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_antenna"]
+top_radius = 0.004
+bottom_radius = 0.006
+height = 0.38
+
+[sub_resource type="SphereMesh" id="SphereMesh_antenna_tip"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="StandardMaterial3D" id="mat_indicator"]
+albedo_color = Color(0.24, 0.075, 0.03, 1)
+emission_enabled = false
+emission = Color(1, 0.25, 0.08, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="StandardMaterial3D" id="mat_display"]
+albedo_color = Color(0.035, 0.075, 0.052, 1)
+metallic = 0.05
+roughness = 0.38
 
 [node name="Radio" type="StaticBody3D"]
 script = ExtResource("1_radio")
@@ -47,26 +81,116 @@ position = Vector3(0, 0.11, 0)
 mesh = SubResource("BoxMesh_body")
 surface_material_override/0 = ExtResource("3_wood")
 
-[node name="TopTrim" type="MeshInstance3D" parent="UVCorrection"]
-position = Vector3(0, 0.224, 0)
-mesh = SubResource("BoxMesh_trim")
-surface_material_override/0 = ExtResource("4_fabric")
+[node name="FrontFace" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0, 0.11, 0.076)
+mesh = SubResource("BoxMesh_face")
+surface_material_override/0 = ExtResource("3_wood")
 
-[node name="Speaker" type="MeshInstance3D" parent="UVCorrection"]
-position = Vector3(-0.05, 0.11, 0.078)
+[node name="SpeakerCloth" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(-0.08, 0.11, 0.086)
 mesh = SubResource("BoxMesh_speaker")
 surface_material_override/0 = ExtResource("4_fabric")
 
-[node name="Dial" type="MeshInstance3D" parent="UVCorrection"]
-position = Vector3(0.11, 0.11, 0.085)
-rotation = Vector3(1.5708, 0, 0)
-mesh = SubResource("CylinderMesh_dial")
+[node name="SpeakerTrimTop" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(-0.08, 0.176, 0.09)
+mesh = SubResource("BoxMesh_trim_h")
 surface_material_override/0 = ExtResource("5_brass")
 
-[node name="Indicator" type="MeshInstance3D" parent="UVCorrection"]
-position = Vector3(-0.14, 0.195, 0.076)
+[node name="SpeakerTrimBottom" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(-0.08, 0.044, 0.09)
+mesh = SubResource("BoxMesh_trim_h")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="SpeakerTrimLeft" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(-0.162, 0.11, 0.09)
+mesh = SubResource("BoxMesh_trim_v")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="SpeakerTrimRight" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.002, 0.11, 0.09)
+mesh = SubResource("BoxMesh_trim_v")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="TuningWindow" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.087, 0.151, 0.086)
+mesh = SubResource("BoxMesh_display")
+surface_material_override/0 = SubResource("mat_display")
+
+[node name="ScaleTick0" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.035, 0.151, 0.091)
+mesh = SubResource("BoxMesh_tick")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="ScaleTick1" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.052, 0.151, 0.091)
+mesh = SubResource("BoxMesh_tick")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="ScaleTick2" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.069, 0.151, 0.091)
+mesh = SubResource("BoxMesh_tick")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="ScaleTick3" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.086, 0.151, 0.091)
+mesh = SubResource("BoxMesh_tick")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="ScaleTick4" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.103, 0.151, 0.091)
+mesh = SubResource("BoxMesh_tick")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="ScaleTick5" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.12, 0.151, 0.091)
+mesh = SubResource("BoxMesh_tick")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="ScaleNeedle" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.075, 0.151, 0.093)
+rotation = Vector3(0, 0, 0.24)
+mesh = SubResource("BoxMesh_needle")
+surface_material_override/0 = ExtResource("3_wood")
+
+[node name="PowerIndicator" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(-0.13, 0.178, 0.091)
 mesh = SubResource("BoxMesh_indicator")
 surface_material_override/0 = SubResource("mat_indicator")
+
+[node name="TuningRose" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.09, 0.075, 0.088)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_knob_rose")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="TuningKnob" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.09, 0.075, 0.11)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_knob")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="VolumeRose" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.155, 0.075, 0.088)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_knob_rose")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="VolumeKnob" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(0.155, 0.075, 0.11)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_knob")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="Antenna" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(-0.13, 0.4, -0.04)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("CylinderMesh_antenna")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="AntennaTip" type="MeshInstance3D" parent="UVCorrection"]
+position = Vector3(-0.153, 0.59, -0.04)
+mesh = SubResource("SphereMesh_antenna_tip")
+surface_material_override/0 = ExtResource("5_brass")
 
 [node name="StaticPlayer" type="AudioStreamPlayer3D" parent="."]
 position = Vector3(0, 0.15, 0.1)

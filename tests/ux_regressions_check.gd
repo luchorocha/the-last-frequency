@@ -25,7 +25,13 @@ func _initialize() -> void:
 	if room.get_node_or_null("CorridorEndWall") != null: errors.append("corridor extension is blocked by the original end wall")
 	if chapter.power_lights.size() < 8: errors.append("chapter rooms are missing practical light sources")
 	for light: OmniLight3D in chapter.power_lights:
-		if light.light_energy < 2.0: errors.append("chapter practical light is too dim for exploration")
+		if light.light_energy > 0.01: errors.append("chapter practical light was on before the fuse was replaced")
+	var flashlight := player.get_node_or_null("CameraPivot/Camera3D/Flashlight") as SpotLight3D
+	if flashlight == null or not flashlight.visible: errors.append("player flashlight is not the only starting light")
+	for path in ["CeilingLamp/Light", "LightingRig/Moonlight", "LightingRig/WindowFill", "LightingRig/CorridorFill"]:
+		var scene_light := main.get_node_or_null(path) as Light3D
+		if scene_light != null and scene_light.light_energy > 0.01:
+			errors.append("scene light %s was on before the fuse was replaced" % path)
 	Input.action_press("move_forward")
 	for _frame in range(180): await physics_frame
 	Input.action_release("move_forward")
