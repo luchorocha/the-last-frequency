@@ -69,38 +69,70 @@ func _input(event: InputEvent) -> void:
 
 func _build_wings() -> void:
 	# Extension from the original bedroom corridor. Open thresholds keep navigation legible.
-	_box("Hall floor", Vector3(2.5,-0.12,-13.875), Vector3(3,0.24,15), Color(0.16,0.11,0.08))
-	_box("Hall ceiling", Vector3(2.5,3.08,-13.875), Vector3(3,0.2,15), Color(0.13,0.12,0.12))
+	_box("Hall floor", Vector3(2.5,-0.12,-14.025), Vector3(3,0.24,15.75), Color(0.16,0.11,0.08))
+	_box("Hall ceiling", Vector3(2.5,3.08,-14.025), Vector3(3,0.2,15.75), Color(0.13,0.12,0.12))
 	# West wall sections leave clear doorways into the kitchen and study.
-	_box("Hall west north", Vector3(1,1.5,-8.75), Vector3(.12,3,3.5), Color(0.22,0.2,0.18))
+	_box("Hall west north", Vector3(1,1.5,-8.375), Vector3(.12,3,4.25), Color(0.22,0.2,0.18))
 	_box("Hall west middle", Vector3(1,1.5,-16.75), Vector3(.12,3,1.0), Color(0.22,0.2,0.18))
-	_box("Hall east north", Vector3(4,1.5,-8.75), Vector3(.12,3,3.5), Color(0.22,0.2,0.18))
-	_box("Hall east south", Vector3(4,1.5,-16.75), Vector3(.12,3,9.5), Color(0.22,0.2,0.18))
-	_box("Hall end", Vector3(2.5,1.5,-21.5), Vector3(3,3,.12), Color(0.22,0.2,0.18))
-	# Kitchen and study alcoves share the hall; colored practicals lead the player.
-	_box("Kitchen floor", Vector3(-2, -.12,-14), Vector3(2.8,.24,5), Color(.14,.12,.09))
-	_box("Study floor", Vector3(-2, -.12,-19.2), Vector3(2.8,.24,5.2), Color(.12,.1,.08))
-	_box("Kitchen back", Vector3(-2,1.5,-16.5), Vector3(2.8,3,.12), Color(.2,.19,.16))
-	_box("Study back", Vector3(-2,1.5,-21.8), Vector3(2.8,3,.12), Color(.16,.13,.1))
+	_box("Hall east north", Vector3(4,1.5,-8.375), Vector3(.12,3,4.25), Color(0.22,0.2,0.18))
+	_box("Hall east south", Vector3(4,1.5,-16.9), Vector3(.12,3,9.8), Color(0.22,0.2,0.18))
+	_box("Hidden doorway header", Vector3(4,2.55,-11.25), Vector3(.12,.9,1.5), Color(0.22,0.2,0.18))
+	_box("Hall end", Vector3(2.5,1.5,-21.8), Vector3(3,3,.12), Color(0.22,0.2,0.18))
+	# Kitchen shell; the west, north and south sides close the room. Its east
+	# side opens to the hall and its floor overlaps the threshold to avoid seams.
+	_box("Kitchen floor", Vector3(-1.22,-.12,-13.875), Vector3(4.56,.24,6.75), Color(.14,.12,.09))
+	_box("Kitchen ceiling", Vector3(-1.22,3.08,-13.875), Vector3(4.56,.2,6.75), Color(.13,.12,.11))
+	_box("Kitchen west wall", Vector3(-3.5,1.5,-13.875), Vector3(.12,3,6.75), Color(.2,.19,.16))
+	_box("Kitchen north wall", Vector3(-1.22,1.5,-10.5), Vector3(4.56,3,.12), Color(.2,.19,.16))
+	_box("Kitchen study divider", Vector3(-1.22,1.5,-17.25), Vector3(4.56,3,.12), Color(.2,.19,.16))
+	# Study is sealed at its west and far sides, with a flush floor/ceiling join.
+	_box("Study floor", Vector3(-1.22,-.12,-19.525), Vector3(4.56,.24,4.55), Color(.12,.1,.08))
+	_box("Study ceiling", Vector3(-1.22,3.08,-19.525), Vector3(4.56,.2,4.55), Color(.11,.1,.09))
+	_box("Study west wall", Vector3(-3.5,1.5,-19.525), Vector3(.12,3,4.55), Color(.16,.13,.1))
+	_box("Study far wall", Vector3(-1.22,1.5,-21.8), Vector3(4.56,3,.12), Color(.16,.13,.1))
 	# Small service space behind the newly opened panel; the first steps descend out of sight.
-	_box("Service floor", Vector3(5.7,-.12,-10.5), Vector3(3.3,.24,4.4), Color(.12,.11,.09))
-	_box("Service ceiling", Vector3(5.7,3.08,-10.5), Vector3(3.3,.2,4.4), Color(.1,.1,.1))
+	_box("Service floor", Vector3(5.625,-.12,-10.5), Vector3(3.55,.24,4.4), Color(.12,.11,.09))
+	_box("Service ceiling", Vector3(5.625,3.08,-10.5), Vector3(3.55,.2,4.4), Color(.1,.1,.1))
 	_box("Service far wall", Vector3(7.35,1.5,-10.5), Vector3(.12,3,4.4), Color(.17,.15,.12))
-	_box("Service north wall", Vector3(5.7,1.5,-8.3), Vector3(3.3,3,.12), Color(.17,.15,.12))
-	_box("Service south wall", Vector3(5.7,1.5,-12.7), Vector3(3.3,3,.12), Color(.17,.15,.12))
+	_box("Service north wall", Vector3(5.625,1.5,-8.3), Vector3(3.55,3,.12), Color(.17,.15,.12))
+	_box("Service south wall", Vector3(5.625,1.5,-12.7), Vector3(3.55,3,.12), Color(.17,.15,.12))
 	for step in range(5):
 		_box("Descending step %d" % step, Vector3(5.1 + step * .28, .12 - step * .18, -11.15 - step * .28), Vector3(.55,.24,.5), Color(.18,.14,.1))
 	_box("Old table", Vector3(-2,0.72,-13.5), Vector3(1.5,.12,1), Color(.2,.12,.07))
 	_box("Desk", Vector3(-2,0.78,-19), Vector3(1.7,.14,.7), Color(.18,.1,.06))
-	for p in [Vector3(2.5,2.7,-11), Vector3(2.5,2.7,-15), Vector3(-2,2.7,-14), Vector3(-2,2.7,-19)]:
-		var light := OmniLight3D.new(); light.position = p; light.light_color = Color(1,.68,.39); light.light_energy = 0.35; light.omni_range = 5
-		add_child(light); power_lights.append(light)
+	for p in [Vector3(2.5,2.76,-8.4), Vector3(2.5,2.76,-13.6), Vector3(2.5,2.76,-19.2),
+			Vector3(-1.3,2.76,-12.4), Vector3(-1.3,2.76,-15.6),
+			Vector3(-1.3,2.76,-18.4), Vector3(-1.3,2.76,-20.5), Vector3(5.7,2.76,-10.5)]:
+		_add_practical_light(p)
 
 func _box(n: String, p: Vector3, s: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new(); body.name=n; body.position=p
 	var mesh := MeshInstance3D.new(); var m := BoxMesh.new(); m.size=s; mesh.mesh=m
 	var mat := StandardMaterial3D.new(); mat.albedo_color=color; mat.roughness=.95; mesh.material_override=mat; body.add_child(mesh)
 	var collision:=CollisionShape3D.new(); var shape:=BoxShape3D.new(); shape.size=s; collision.shape=shape; body.add_child(collision); add_child(body)
+
+func _add_practical_light(p: Vector3) -> void:
+	var light:=OmniLight3D.new()
+	light.position=p
+	light.light_color=Color(1.0,.69,.42)
+	light.light_energy=2.4
+	light.omni_range=7.0
+	light.omni_attenuation=1.35
+	light.shadow_enabled=false
+	light.add_to_group("graphics_quality_light")
+	add_child(light)
+	power_lights.append(light)
+	var bulb:=MeshInstance3D.new()
+	bulb.name="PracticalBulb"
+	bulb.position=p
+	var sphere:=SphereMesh.new(); sphere.radius=.055; sphere.height=.11; bulb.mesh=sphere
+	var material:=StandardMaterial3D.new()
+	material.albedo_color=Color(1.0,.72,.48)
+	material.emission_enabled=true
+	material.emission=Color(1.0,.48,.2)
+	material.emission_energy_multiplier=2.2
+	bulb.material_override=material
+	add_child(bulb)
 
 func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: String) -> StaticBody3D:
 	var prop := StaticBody3D.new(); prop.name=n; prop.position=p; prop.set_script(InteractableScript)
@@ -119,7 +151,7 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 	if key == "fuse_box":
 		if flags.fuse_found and not flags.power_restored:
 			flags.power_restored=true; flags.study_discovered=true
-			for light in power_lights: light.light_energy=1.1
+			for light in power_lights: light.light_energy=3.2
 			line="El fusible encaja. Las luces del pasillo y del estudio despiertan con un zumbido eléctrico."
 		else: line="Falta un fusible."
 	elif key == "tune_radio":

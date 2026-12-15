@@ -18,10 +18,14 @@ func _initialize() -> void:
 	var chapter := main.get_node("ChapterOne")
 	var pause := main.get_node("PauseMenu")
 	var room := main.get_node("Room")
+	await _check_chapter_shell(main)
 	if not is_zero_approx(player.position.y): errors.append("player spawn origin is not aligned to floor y=0")
 	if chapter.get_node_or_null("Phone message") != null: errors.append("duplicate physical intro message prop still exists")
 	if main.get_node_or_null("Radio") == null: errors.append("desk radio is missing")
 	if room.get_node_or_null("CorridorEndWall") != null: errors.append("corridor extension is blocked by the original end wall")
+	if chapter.power_lights.size() < 8: errors.append("chapter rooms are missing practical light sources")
+	for light: OmniLight3D in chapter.power_lights:
+		if light.light_energy < 2.0: errors.append("chapter practical light is too dim for exploration")
 	Input.action_press("move_forward")
 	for _frame in range(180): await physics_frame
 	Input.action_release("move_forward")
@@ -56,3 +60,43 @@ func _initialize() -> void:
 	else:
 		for error in errors: push_error("[ux-regressions] " + error)
 	quit(0 if errors.is_empty() else 1)
+
+func _check_chapter_shell(main: Node3D) -> void:
+	await physics_frame
+	var space := main.get_world_3d().direct_space_state
+	var floor_points := [
+		Vector3(2.5, 1, -6.3), Vector3(2.5, 1, -8), Vector3(2.5, 1, -13), Vector3(2.5, 1, -18), Vector3(2.5, 1, -21.4),
+		Vector3(0, 1, -11.5), Vector3(0, 1, -14), Vector3(0, 1, -16.8), Vector3(0, 1, -17.2),
+		Vector3(0, 1, -17.3), Vector3(0, 1, -18), Vector3(-1.5, 1, -20.8),
+		Vector3(4.02, 1, -11.8), Vector3(5.7, 1, -9), Vector3(5.7, 1, -12.3),
+	]
+	for point: Vector3 in floor_points:
+		if not _ray_hits_at_y(space, point, Vector3(point.x, -0.5, point.z), 0.03):
+			errors.append("floor coverage missing near (%0.1f, %0.1f)" % [point.x, point.z])
+	var ceiling_points := [
+		Vector3(2.5, 2.5, -6.3), Vector3(2.5, 2.5, -8), Vector3(2.5, 2.5, -15), Vector3(0, 2.5, -13),
+		Vector3(0, 2.5, -19), Vector3(5.7, 2.5, -10),
+	]
+	for point: Vector3 in ceiling_points:
+		if not _ray_hits_at_y(space, point, Vector3(point.x, 3.5, point.z), 2.98):
+			errors.append("ceiling coverage missing near (%0.1f, %0.1f)" % [point.x, point.z])
+	var wall_rays := [
+		[Vector3(-4, 1.5, -12), Vector3(-3, 1.5, -12)],
+		[Vector3(-4, 1.5, -19), Vector3(-3, 1.5, -19)],
+		[Vector3(4.5, 1.5, -8), Vector3(3.5, 1.5, -8)],
+		[Vector3(.5, 1.5, -6.5), Vector3(1.5, 1.5, -6.5)],
+		[Vector3(4.5, 1.5, -15), Vector3(3.5, 1.5, -15)],
+		[Vector3(4.5, 1.5, -20), Vector3(3.5, 1.5, -20)],
+		[Vector3(8, 1.5, -10.5), Vector3(7, 1.5, -10.5)],
+		[Vector3(4.5, 2.55, -11.25), Vector3(3.5, 2.55, -11.25)],
+		[Vector3(-1.5, 1.5, -10), Vector3(-1.5, 1.5, -11)],
+		[Vector3(-1.5, 1.5, -17), Vector3(-1.5, 1.5, -18)],
+		[Vector3(-1.5, 1.5, -22.5), Vector3(-1.5, 1.5, -21)],
+	]
+	for ray: Array in wall_rays:
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(ray[0], ray[1])).is_empty():
+			errors.append("wall coverage missing between %s and %s" % [str(ray[0]), str(ray[1])])
+
+func _ray_hits_at_y(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, expected_y: float) -> bool:
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to))
+	return not hit.is_empty() and absf((hit.position as Vector3).y - expected_y) <= 0.03
