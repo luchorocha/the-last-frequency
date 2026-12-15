@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://materials/night_backdrop.tres" id="1_backdrop"]
+[ext_resource type="Material" path="res://materials/exterior_silhouette.tres" id="2_silhouette"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_backdrop"]
+size = Vector2(7.2, 3.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof"]
+size = Vector3(0.3, 1.2, 1.8)
+
+[node name="Exterior" type="Node3D"]
+
+[node name="NightBackdrop" type="MeshInstance3D" parent="."]
+position = Vector3(9, 1.95, 0)
+rotation = Vector3(0, -1.5708, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_backdrop")
+surface_material_override/0 = ExtResource("1_backdrop")
+
+[node name="RoofSilhouette" type="MeshInstance3D" parent="."]
+position = Vector3(7.6, 0.72, -2.4)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_roof")
+surface_material_override/0 = ExtResource("2_silhouette")

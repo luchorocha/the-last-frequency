@@ -1,21 +1,24 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=15 format=3]
 
-[sub_resource type="StandardMaterial3D" id="mat_wood"]
-albedo_color = Color(0.17, 0.12, 0.08, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="mat_metal"]
-albedo_color = Color(0.5, 0.45, 0.35, 1)
-metallic = 0.7
-roughness = 0.35
+[ext_resource type="Script" path="res://scripts/world/uv_box_auto.gd" id="1_uv"]
+[ext_resource type="Material" path="res://materials/furniture_wood.tres" id="2_wood"]
+[ext_resource type="Material" path="res://materials/brass.tres" id="3_brass"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_leaf"]
 size = Vector3(1, 2.1, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel"]
+size = Vector3(0.7, 0.72, 0.012)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_knob"]
 top_radius = 0.03
 bottom_radius = 0.03
 height = 0.05
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rose"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.012
 
 [sub_resource type="BoxShape3D" id="BoxShape_leaf"]
 size = Vector3(1, 2.1, 0.05)
@@ -25,17 +28,44 @@ radius = 0.035
 height = 0.05
 
 [node name="Door" type="StaticBody3D"]
+script = ExtResource("1_uv")
 
 [node name="Leaf" type="MeshInstance3D" parent="."]
 position = Vector3(0.5, 1.05, 0)
 mesh = SubResource("BoxMesh_leaf")
-surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="PanelUpperFront" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 1.5, 0.031)
+mesh = SubResource("BoxMesh_panel")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="PanelLowerFront" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 0.55, 0.031)
+mesh = SubResource("BoxMesh_panel")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="PanelUpperBack" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 1.5, -0.031)
+mesh = SubResource("BoxMesh_panel")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="PanelLowerBack" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 0.55, -0.031)
+mesh = SubResource("BoxMesh_panel")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="KnobRose" type="MeshInstance3D" parent="."]
+position = Vector3(0.88, 1.05, 0.03)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_rose")
+surface_material_override/0 = ExtResource("3_brass")
 
 [node name="Knob" type="MeshInstance3D" parent="."]
-position = Vector3(0.88, 1.05, 0.05)
+position = Vector3(0.88, 1.05, 0.06)
 rotation = Vector3(1.5708, 0, 0)
 mesh = SubResource("CylinderMesh_knob")
-surface_material_override/0 = SubResource("mat_metal")
+surface_material_override/0 = ExtResource("3_brass")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0.5, 1.05, 0)

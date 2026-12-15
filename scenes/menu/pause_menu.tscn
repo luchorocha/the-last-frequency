@@ -6,7 +6,7 @@
 [ext_resource type="FontFile" path="res://fonts/free-handstyle.otf" id="4_body_font"]
 
 [node name="PauseMenu" type="CanvasLayer"]
-layer = 2
+layer = 20
 process_mode = 3
 visible = false
 script = ExtResource("1_pause")
@@ -37,7 +37,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.55)
+color = Color(0, 0, 0, 0.62)
 
 [node name="Center" type="MarginContainer" parent="Panel"]
 layout_mode = 1
@@ -57,38 +57,42 @@ layout_mode = 2
 [node name="Box" type="VBoxContainer" parent="Panel/Center/ContentCenter"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Panel/Center/ContentCenter/Box"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
+theme_override_font_sizes/font_size = 38
 theme_override_fonts/font = ExtResource("3_title_font")
-autowrap_mode = 3
 text = "Pausa"
 horizontal_alignment = 1
 
-[node name="ContinueButton" type="Button" parent="Panel/Center/ContentCenter/Box"]
+[node name="Spacer" type="Control" parent="Panel/Center/ContentCenter/Box"]
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
-custom_minimum_size = Vector2(170, 0)
+
+[node name="ContinueButton" type="Button" parent="Panel/Center/ContentCenter/Box"]
+custom_minimum_size = Vector2(340, 52)
+layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 24
 theme_override_fonts/font = ExtResource("4_body_font")
 text = "Continuar"
 
 [node name="MenuButton" type="Button" parent="Panel/Center/ContentCenter/Box"]
+custom_minimum_size = Vector2(340, 52)
 layout_mode = 2
-custom_minimum_size = Vector2(170, 0)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 24
 theme_override_fonts/font = ExtResource("4_body_font")
 text = "Menú principal"
 
 [node name="QuitButton" type="Button" parent="Panel/Center/ContentCenter/Box"]
+custom_minimum_size = Vector2(340, 52)
 layout_mode = 2
-custom_minimum_size = Vector2(170, 0)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 24
 theme_override_fonts/font = ExtResource("4_body_font")
 text = "Salir"
 

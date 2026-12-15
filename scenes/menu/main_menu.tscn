@@ -46,27 +46,41 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="MenuPanel/MenuCenter/MenuBox"]
+custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
+theme_override_font_sizes/font_size = 44
 theme_override_fonts/font = ExtResource("3_title_font")
 autowrap_mode = 3
 text = "LA ÚLTIMA FRECUENCIA"
 horizontal_alignment = 1
 
-[node name="PlayButton" type="Button" parent="MenuPanel/MenuCenter/MenuBox"]
+[node name="Tagline" type="Label" parent="MenuPanel/MenuCenter/MenuBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(170, 0)
+theme_override_colors/font_color = Color(0.8, 0.78, 0.72, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("4_body_font")
+text = "Prototipo 0.1"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="MenuPanel/MenuCenter/MenuBox"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="MenuPanel/MenuCenter/MenuBox"]
+custom_minimum_size = Vector2(340, 52)
+layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 24
 theme_override_fonts/font = ExtResource("4_body_font")
 text = "Jugar"
 
 [node name="SettingsButton" type="Button" parent="MenuPanel/MenuCenter/MenuBox"]
+custom_minimum_size = Vector2(340, 52)
 layout_mode = 2
-custom_minimum_size = Vector2(170, 0)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 24
 theme_override_fonts/font = ExtResource("4_body_font")
 text = "Configuración"
 
@@ -81,99 +95,131 @@ grow_vertical = 2
 
 [node name="ConfigBox" type="VBoxContainer" parent="ConfigPanel"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 14
 
 [node name="ConfigTitle" type="Label" parent="ConfigPanel/ConfigBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
+theme_override_font_sizes/font_size = 36
 theme_override_fonts/font = ExtResource("3_title_font")
 text = "Configuración"
 horizontal_alignment = 1
 
+[node name="QualityRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="QualityLabel" type="Label" parent="ConfigPanel/ConfigBox/QualityRow"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_fonts/font = ExtResource("4_body_font")
+text = "Calidad gráfica"
+
+[node name="QualityOption" type="OptionButton" parent="ConfigPanel/ConfigBox/QualityRow"]
+custom_minimum_size = Vector2(210, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("4_body_font")
+
+[node name="RenderRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="RenderLabel" type="Label" parent="ConfigPanel/ConfigBox/RenderRow"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_fonts/font = ExtResource("4_body_font")
+text = "Resolución 3D"
+
+[node name="RenderScaleOption" type="OptionButton" parent="ConfigPanel/ConfigBox/RenderRow"]
+custom_minimum_size = Vector2(210, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("4_body_font")
+
+[node name="WindowRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="WindowLabel" type="Label" parent="ConfigPanel/ConfigBox/WindowRow"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_fonts/font = ExtResource("4_body_font")
+text = "Resolución de ventana"
+
+[node name="WindowSizeOption" type="OptionButton" parent="ConfigPanel/ConfigBox/WindowRow"]
+custom_minimum_size = Vector2(210, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("4_body_font")
+
 [node name="BrightnessRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 16
 
 [node name="BrightnessLabel" type="Label" parent="ConfigPanel/ConfigBox/BrightnessRow"]
-custom_minimum_size = Vector2(120, 0)
+custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 20
 theme_override_fonts/font = ExtResource("4_body_font")
 text = "Brillo"
 
 [node name="BrightnessSlider" type="HSlider" parent="ConfigPanel/ConfigBox/BrightnessRow"]
-custom_minimum_size = Vector2(110, 16)
+custom_minimum_size = Vector2(250, 28)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = 0.5
 max_value = 1.5
 step = 0.05
 value = 1.0
 
 [node name="BrightnessValue" type="Label" parent="ConfigPanel/ConfigBox/BrightnessRow"]
-custom_minimum_size = Vector2(34, 0)
+custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 20
 theme_override_fonts/font = ExtResource("4_body_font")
 text = "1.00"
 
-[node name="WindowRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="WindowLabel" type="Label" parent="ConfigPanel/ConfigBox/WindowRow"]
-custom_minimum_size = Vector2(120, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_fonts/font = ExtResource("4_body_font")
-text = "Resolución de ventana"
-
-[node name="WindowSizeOption" type="OptionButton" parent="ConfigPanel/ConfigBox/WindowRow"]
-custom_minimum_size = Vector2(90, 0)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("4_body_font")
-
-[node name="InternalRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="InternalLabel" type="Label" parent="ConfigPanel/ConfigBox/InternalRow"]
-custom_minimum_size = Vector2(120, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_fonts/font = ExtResource("4_body_font")
-text = "Resolución interna"
-
-[node name="InternalSizeOption" type="OptionButton" parent="ConfigPanel/ConfigBox/InternalRow"]
-custom_minimum_size = Vector2(90, 0)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("4_body_font")
-
 [node name="FullscreenRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 16
 
 [node name="FullscreenLabel" type="Label" parent="ConfigPanel/ConfigBox/FullscreenRow"]
-custom_minimum_size = Vector2(120, 0)
+custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 20
 theme_override_fonts/font = ExtResource("4_body_font")
 text = "Pantalla completa"
 
 [node name="FullscreenToggle" type="CheckButton" parent="ConfigPanel/ConfigBox/FullscreenRow"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_body_font")
 
-[node name="BackButton" type="Button" parent="ConfigPanel/ConfigBox"]
+[node name="ConfigSpacer" type="Control" parent="ConfigPanel/ConfigBox"]
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+
+[node name="BackButton" type="Button" parent="ConfigPanel/ConfigBox"]
+custom_minimum_size = Vector2(220, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
 theme_override_fonts/font = ExtResource("4_body_font")
 text = "Volver"
 
 [connection signal="pressed" from="MenuPanel/MenuCenter/MenuBox/PlayButton" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="MenuPanel/MenuCenter/MenuBox/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="value_changed" from="ConfigPanel/ConfigBox/BrightnessRow/BrightnessSlider" to="." method="_on_brightness_changed"]
+[connection signal="item_selected" from="ConfigPanel/ConfigBox/QualityRow/QualityOption" to="." method="_on_quality_selected"]
+[connection signal="item_selected" from="ConfigPanel/ConfigBox/RenderRow/RenderScaleOption" to="." method="_on_render_scale_selected"]
 [connection signal="item_selected" from="ConfigPanel/ConfigBox/WindowRow/WindowSizeOption" to="." method="_on_window_size_selected"]
-[connection signal="item_selected" from="ConfigPanel/ConfigBox/InternalRow/InternalSizeOption" to="." method="_on_internal_size_selected"]
 [connection signal="toggled" from="ConfigPanel/ConfigBox/FullscreenRow/FullscreenToggle" to="." method="_on_fullscreen_toggled"]
 [connection signal="pressed" from="ConfigPanel/ConfigBox/BackButton" to="." method="_on_back_pressed"]
