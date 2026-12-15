@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/environment/room.tscn" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/environment/desk.tscn" id="2_desk"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="9_player"]
 [ext_resource type="PackedScene" path="res://scenes/menu/pause_menu.tscn" id="10_pause"]
 [ext_resource type="PackedScene" path="res://scenes/fx/post_fx.tscn" id="11_post"]
+[ext_resource type="Script" path="res://scripts/world/chapter_one.gd" id="12_chapter"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_night"]
 sky_top_color = Color(0.006, 0.009, 0.022, 1)
@@ -101,6 +102,9 @@ radius = 0.035
 height = 0.07
 
 [node name="Main" type="Node3D"]
+
+[node name="ChapterOne" type="Node3D" parent="."]
+script = ExtResource("12_chapter")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
