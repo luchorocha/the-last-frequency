@@ -1,0 +1,7 @@
+# Godot 4 editor cache (regenerated locally, must not be committed)
+.godot/
+
+# Godot export artifacts
+*.pck
+*.zip
+export_presets.cfg

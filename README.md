@@ -3,9 +3,17 @@
 A tiny first-person retro horror prototype built with Godot 4 and GDScript. No external assets or addons are required.
 
 ## Run
-1. Install Godot 4.x.
+1. Install Godot 4.x (validated with Godot 4.8-stable).
 2. Import `project.godot` from the Godot Project Manager.
 3. Press F6/F5 or the Play button.
+
+## Validation
+Headless acceptance check — loads the main scene and exercises movement,
+sprinting, the flashlight and the radio interaction (exit code 0 = pass):
+
+```sh
+godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
+```
 
 ## Controls
 - WASD: move
