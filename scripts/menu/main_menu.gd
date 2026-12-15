@@ -23,7 +23,7 @@ func _ready() -> void:
 	play_button.grab_focus()
 
 func _on_play_pressed() -> void:
-	get_tree().change_scene_to_file(GAME_SCENE)
+	SceneTransition.change_scene(GAME_SCENE)
 
 func _on_settings_pressed() -> void:
 	menu_panel.visible = false

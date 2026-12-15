@@ -94,3 +94,4 @@ func _apply_light(light: Light3D) -> void:
 	var softness := float(profile["shadow_softness"])
 	light.light_size = float(light.get_meta("_graphics_base_light_size")) * softness
 	light.shadow_blur = float(light.get_meta("_graphics_base_shadow_blur")) * softness
+	light.shadow_enabled = bool(profile["shadows"]) and bool(light.get_meta("_graphics_base_shadow_enabled", light.shadow_enabled))

@@ -31,9 +31,7 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
-	visible = false
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	SceneTransition.change_scene("res://scenes/main/main.tscn")
 
 func _on_continue_pressed() -> void:
 	close()
@@ -42,7 +40,7 @@ func _on_main_menu_pressed() -> void:
 	# Unpause first: the menu scene must not inherit the paused state.
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().change_scene_to_file(MENU_SCENE)
+	SceneTransition.change_scene(MENU_SCENE)
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
