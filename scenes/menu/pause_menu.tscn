@@ -1,17 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://bh6gx4wbvf2y4"]
 
-[ext_resource type="Script" path="res://scripts/menu/pause_menu.gd" id="1_pause"]
-[ext_resource type="Texture2D" path="res://assets/pause_menu_background.jpeg" id="2_background"]
-[ext_resource type="FontFile" path="res://fonts/wanted-poster.otf" id="3_title_font"]
-[ext_resource type="FontFile" path="res://fonts/free-handstyle.otf" id="4_body_font"]
+[ext_resource type="Script" uid="uid://biatc7mslfe88" path="res://scripts/menu/pause_menu.gd" id="1_pause"]
+[ext_resource type="Texture2D" uid="uid://b1ae51emnodi" path="res://assets/pause_menu_background.jpeg" id="2_background"]
+[ext_resource type="FontFile" uid="uid://c5rgsounxfhw2" path="res://fonts/iknowaghost.ttf" id="3_msl3b"]
+[ext_resource type="FontFile" uid="uid://r6ed28spukhn" path="res://fonts/free-handstyle.otf" id="4_body_font"]
 
-[node name="PauseMenu" type="CanvasLayer"]
-layer = 20
+[node name="PauseMenu" type="CanvasLayer" unique_id=1062224318]
 process_mode = 3
+layer = 20
 visible = false
 script = ExtResource("1_pause")
 
-[node name="Panel" type="Control" parent="."]
+[node name="Panel" type="Control" parent="." unique_id=487550751]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,7 +19,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Background" type="TextureRect" parent="Panel"]
+[node name="Background" type="TextureRect" parent="Panel" unique_id=664166097]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,7 +30,7 @@ texture = ExtResource("2_background")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Dim" type="ColorRect" parent="Panel"]
+[node name="Dim" type="ColorRect" parent="Panel" unique_id=1641858751]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,7 +39,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.62)
 
-[node name="Center" type="MarginContainer" parent="Panel"]
+[node name="Center" type="MarginContainer" parent="Panel" unique_id=103939607]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -51,49 +51,49 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
-[node name="ContentCenter" type="CenterContainer" parent="Panel/Center"]
+[node name="ContentCenter" type="CenterContainer" parent="Panel/Center" unique_id=1870030291]
 layout_mode = 2
 
-[node name="Box" type="VBoxContainer" parent="Panel/Center/ContentCenter"]
+[node name="Box" type="VBoxContainer" parent="Panel/Center/ContentCenter" unique_id=1264909345]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Panel/Center/ContentCenter/Box"]
+[node name="Title" type="Label" parent="Panel/Center/ContentCenter/Box" unique_id=1794529569]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
+theme_override_fonts/font = ExtResource("3_msl3b")
 theme_override_font_sizes/font_size = 38
-theme_override_fonts/font = ExtResource("3_title_font")
 text = "Pausa"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="Panel/Center/ContentCenter/Box"]
+[node name="Spacer" type="Control" parent="Panel/Center/ContentCenter/Box" unique_id=1284121341]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
-[node name="ContinueButton" type="Button" parent="Panel/Center/ContentCenter/Box"]
+[node name="ContinueButton" type="Button" parent="Panel/Center/ContentCenter/Box" unique_id=1241489582]
 custom_minimum_size = Vector2(340, 52)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 24
 theme_override_fonts/font = ExtResource("4_body_font")
+theme_override_font_sizes/font_size = 24
 text = "Continuar"
 
-[node name="MenuButton" type="Button" parent="Panel/Center/ContentCenter/Box"]
+[node name="MenuButton" type="Button" parent="Panel/Center/ContentCenter/Box" unique_id=842047496]
 custom_minimum_size = Vector2(340, 52)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 24
 theme_override_fonts/font = ExtResource("4_body_font")
+theme_override_font_sizes/font_size = 24
 text = "Menú principal"
 
-[node name="QuitButton" type="Button" parent="Panel/Center/ContentCenter/Box"]
+[node name="QuitButton" type="Button" parent="Panel/Center/ContentCenter/Box" unique_id=407651451]
 custom_minimum_size = Vector2(340, 52)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 24
 theme_override_fonts/font = ExtResource("4_body_font")
+theme_override_font_sizes/font_size = 24
 text = "Salir"
 
 [connection signal="pressed" from="Panel/Center/ContentCenter/Box/ContinueButton" to="." method="_on_continue_pressed"]
