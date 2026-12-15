@@ -34,11 +34,12 @@ Menu (mouse or keyboard):
 - Volver: back to the main menu
 
 In game:
+- Opening cinematic: Esc, Space, Enter or click to skip
 - WASD: move
 - Mouse: look
 - Shift: run
 - F: toggle flashlight
-- E: interact (the `[E] ...` prompt appears while aiming at the radio)
+- E: interact with the object shown in the contextual prompt
 - Esc: pause menu (Continuar, Menú principal, Salir)
 - F11: toggle fullscreen
 
@@ -46,7 +47,7 @@ In game:
 ```
 scenes/
   menu/          main menu, configuration and pause screens
-  main/          level composition: room, props, player and radio
+  main/          level composition: room, props and player
   player/        reusable first-person player rig
   interactables/ reusable interactables (radio)
   environment/   room shell, furniture, lighting and exterior scenes
@@ -84,8 +85,8 @@ tests/           gameplay/settings and graphics acceptance checks
 - Flashlight and camera interaction ray with a contextual prompt
 - Interaction contract `interact(actor)` — the player never couples to
   concrete interactable classes
-- Radio that shows "No deberías haber vuelto." for a few seconds through
-  the HUD and plays placeholder static audio
+- Fuse gated story: restore power, hear the hidden radio's first warning,
+  read one research notebook, tune to 88.7 MHz, then inspect the family photo
 - Textured plaster, wood, metal and fabric materials with generated albedo,
   roughness and normal maps, plus room trim and an exterior night backdrop
 - Warm ceiling practical, cool moonlight through the window, a corridor fill

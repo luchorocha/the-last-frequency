@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/environment/room.tscn" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/environment/desk.tscn" id="2_desk"]
@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://scenes/environment/window.tscn" id="5_window"]
 [ext_resource type="PackedScene" path="res://scenes/environment/ceiling_lamp.tscn" id="6_lamp"]
 [ext_resource type="PackedScene" path="res://scenes/environment/exterior.tscn" id="7_exterior"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/radio.tscn" id="8_radio"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="9_player"]
 [ext_resource type="PackedScene" path="res://scenes/menu/pause_menu.tscn" id="10_pause"]
 [ext_resource type="PackedScene" path="res://scenes/fx/post_fx.tscn" id="11_post"]
@@ -130,9 +129,6 @@ position = Vector3(4.125, 1.6, 0)
 
 [node name="CeilingLamp" parent="." instance=ExtResource("6_lamp")]
 position = Vector3(0, 3, 0)
-
-[node name="Radio" parent="." instance=ExtResource("8_radio")]
-position = Vector3(-3.625, 0.78, -1)
 
 [node name="LightingRig" type="Node3D" parent="."]
 

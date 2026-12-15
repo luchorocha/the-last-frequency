@@ -3,7 +3,7 @@ extends Control
 ## prototype) and "Configuración" (brightness, graphics quality, render scale,
 ## window resolution and fullscreen settings).
 
-const GAME_SCENE := "res://scenes/main/main.tscn"
+const INTRO_SCENE := "res://scenes/cinematics/intro.tscn"
 
 @onready var menu_panel: Control = $MenuPanel
 @onready var config_panel: Control = $ConfigPanel
@@ -23,7 +23,7 @@ func _ready() -> void:
 	play_button.grab_focus()
 
 func _on_play_pressed() -> void:
-	SceneTransition.change_scene(GAME_SCENE)
+	SceneTransition.change_scene(INTRO_SCENE)
 
 func _on_settings_pressed() -> void:
 	menu_panel.visible = false

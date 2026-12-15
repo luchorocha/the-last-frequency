@@ -53,7 +53,7 @@ Brian recibe un mensaje de una mujer desconocida que le pide regresar a la casa 
 
 Brian vuelve. La casa está deshabitada. Sus padres no están y no hay una explicación clara de lo sucedido. Los objetos permanecen en su sitio, como si la vida se hubiera interrumpido sin aviso.
 
-En una habitación, una radio encendida transmite una advertencia:
+La casa está a oscuras. Después de recuperar la corriente con un fusible, una radio escondida en el estudio se enciende y transmite una advertencia:
 
 > **«No deberías haber vuelto»**.
 
@@ -184,7 +184,7 @@ El nombre Mara, su historia personal y su vínculo con Brian no deben aparecer e
 
 Los padres de Brian descubrieron o investigaron el fenómeno de la frecuencia. Su casa y el equipamiento que instalaron allí constituyen el principal punto de acceso que Brian encontrará.
 
-Sus notas, documentos, grabaciones y experimentos permiten comprender gradualmente que:
+Sus anotaciones y experimentos permiten comprender gradualmente que:
 
 - la señal no es una emisora normal;
 - las transmisiones pueden responder;
@@ -416,61 +416,33 @@ Una voz femenina desconocida contacta a Brian y le pide que vuelva a la casa de 
 
 No se identifica, no da datos biográficos y no explica cómo conoce a Brian.
 
-### 1. La primera habitación y la radio
+### 1. La casa a oscuras
 
-Brian encuentra la casa deshabitada. En una habitación hay una radio encendida, sintonizada en una frecuencia no convencional.
+Brian llega a la casa deshabitada sin electricidad. Recorre el pasillo y la cocina con su linterna, encuentra un fusible de repuesto y lo instala en el tablero. Las luces de la casa vuelven a encenderse.
 
-La primera transmisión dice:
+### 2. La primera transmisión
+
+Al regresar la corriente, la radio escondida en el estudio se enciende sola. La primera transmisión dice:
 
 > **«No deberías haber vuelto»**.
 
-Esta escena inicial ya existe en el proyecto y debe preservarse durante la implementación.
+Brian sigue el sonido hasta el estudio.
 
-### 2. El pasillo
+### 3. El cuaderno y la segunda transmisión
+
+Junto a la radio hay un único cuaderno con las anotaciones de los padres. El texto reúne las pistas: la radio responde, sus transmisiones cambian al mover el dial, la señal se distingue en 88,7 MHz y no hay que contestar si se reconoce una voz.
+
+Brian lee el cuaderno, vuelve al receptor y ajusta la sintonía. La señal especial le indica que busque la fotografía familiar del pasillo, porque hay algo en ella que no debería estar ahí.
+
+### 4. Las fotografías
 
 Fotografías familiares, objetos cotidianos y señales de abandono sugieren que la casa fue habitada normalmente antes de quedar vacía.
 
-Los eventos ambientales deben ser sutiles: un reloj detenido que vuelve a sonar, una puerta que cambia de posición, ruidos lejanos y pequeñas anomalías de luz.
+Entre ellas, Brian reconoce una foto de sí mismo de chico junto a sus padres. Al analizarla, descubre el panel oculto del pasillo y se abre el acceso a la escalera.
 
-### 3. La cocina
+### 5. El acceso oculto
 
-El jugador encuentra un tablero eléctrico y debe recuperar la alimentación mediante una interacción sencilla con un fusible.
-
-La restauración de la energía activa luces y equipos, y permite continuar explorando.
-
-### 4. El estudio de los padres
-
-Brian descubre que sus padres investigaban la frecuencia. Encuentra notas, diagramas, un receptor de onda corta y grabaciones.
-
-Anotaciones relevantes:
-
-> **«NO ES UNA EMISORA. ESTÁ RESPONDIENDO»**.
-
-> «Las transmisiones cambian según el receptor. No siempre dicen lo mismo».
-
-> «Si escuchás una voz conocida, no respondas».
-
-Una grabación deteriorada menciona señales que aparecen fuera de secuencia y una voz femenina breve. No identifica a la mujer.
-
-### 5. Regreso a la radio
-
-Brian puede sintonizar el receptor y encontrar una señal específica.
-
-La transmisión especial dice:
-
-> «¿Brian? ¿Podés escucharme?»
->
-> «Hay algo que todavía no encontraste».
-
-Después de una interferencia, otra voz advierte:
-
-> «No abras la puerta».
-
-No identificar las voces.
-
-### 6. El acceso oculto
-
-Tres golpes llevan a Brian de regreso al pasillo. Aparece un acceso que conduce a un espacio oculto, relacionado con el equipamiento de radio de sus padres.
+La escalera conduce a un espacio oculto relacionado con el equipamiento de radio de sus padres.
 
 Una nota dice:
 
@@ -482,7 +454,7 @@ Desde abajo se escucha:
 >
 > «¿Estás ahí?»
 
-Brian se acerca a una escalera descendente. La radio de la habitación anterior vuelve a emitir:
+Brian se acerca a la escalera descendente. La radio del estudio vuelve a emitir:
 
 > **«No deberías haber vuelto»**.
 

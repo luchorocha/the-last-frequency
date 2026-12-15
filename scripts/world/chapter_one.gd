@@ -3,16 +3,15 @@ extends Node3D
 ## contract; chapter flags live here so revisits and repeated inspection are safe.
 
 const InteractableScript = preload("res://scripts/world/chapter_prop.gd")
+const HIDDEN_RADIO_SCENE = preload("res://scenes/interactables/radio.tscn")
 const CHAPTER_TRANSMISSION = preload("res://resources/transmissions/chapter_one_call.tres")
-var flags := {"original_message_heard": false, "first_warning_heard": false,
+var flags := {"first_warning_heard": false,
 	"hall_explored": false, "fuse_found": false, "power_restored": false,
-	"study_discovered": false, "documents_examined": false, "cassette_played": false,
+	"study_discovered": false, "study_hint_shown": false, "research_note_read": false,
 	"radio_tuning_unlocked": false, "correct_frequency_found": false,
 	"photographs_examined": false, "hidden_access_revealed": false, "chapter_completed": false}
 var power_lights: Array[OmniLight3D] = []
 var power_bulbs: Array[MeshInstance3D] = []
-var radio_progress := 0
-var inspected_documents: Dictionary = {}
 var radio_open := false
 var tuned_frequency := 87.5
 var radio_panel: PanelContainer
@@ -20,25 +19,31 @@ var radio_readout: Label
 var radio_meter: ProgressBar
 var hidden_panel_body: StaticBody3D
 var spare_fuse_body: StaticBody3D
-var receiver_display: MeshInstance3D
+var hidden_radio: Radio
 var generated_materials: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("chapter_progression")
 	_build_wings()
 	_set_scene_lighting(false)
-	_add_prop("Clock", Vector3(3.65, 1.4, -1.5), "Examinar el reloj", "El mecanismo intenta avanzar. Las agujas siguen detenidas.", "hall_explored")
-	_add_prop("Family photographs", Vector3(3.65, 1.55, -9.8), "Mirar las fotografías", "Brian entre sus padres. La fecha al dorso está tachada y la luz deja ver una grieta junto al marco.", "photographs_examined")
-	spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.7, 0.833, -14.0), "Tomar el fusible", "Un fusible de repuesto, envuelto en papel. Todavía parece utilizable.", "fuse_found")
-	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "El circuito del estudio está abierto. [E] de nuevo para instalar el repuesto.", "fuse_box")
-	_add_prop("Research note 1", Vector3(-2.35, 0.835, -18.95), "Leer la anotación", "NO ES UNA EMISORA. ESTÁ RESPONDIENDO.", "document_1")
-	_add_prop("Research note 2", Vector3(-1.75, 0.835, -19.45), "Leer el cuaderno", "Las transmisiones cambian según el receptor. No siempre dicen lo mismo. Al margen: 88,7; ahí la señal pierde ruido.", "document_2")
-	_add_prop("Research note 3", Vector3(-2.45, 0.835, -19.9), "Leer el recorte", "Si escuchás una voz conocida, no respondas.", "document_3")
-	_add_prop("Cassette", Vector3(-0.9, 0.84, -20.0), "Reproducir el casete", "[voz grabada, entre estática] No encuentro el origen. La señal llega antes de que... las fechas no coinciden. [respiración femenina breve] ¿Brian? [corte]", "cassette_played")
-	_add_prop("Shortwave radio", Vector3(-1.55, 0.95, -20.0), "Sintonizar la radio", "", "tune_radio")
+	_add_prop("Clock", Vector3(3.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
+	_add_prop("Family photographs", Vector3(3.65, 1.55, -9.8), "Analizar la fotografía", "En una foto estás de chico junto a tus padres. La fecha al dorso está tachada.", "photographs_examined")
+	spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.7, 0.833, -14.0), "Tomar el fusible", "Encontraste un fusible de repuesto. Lleválo a la caja eléctrica de la cocina.", "fuse_found")
+	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "La caja no tiene corriente. Buscá un fusible de repuesto en la cocina.", "fuse_box")
+	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "Sintonizá la radio en 88,7 MHz para limpiar la señal. Después buscá la foto familiar del pasillo: tiene una pista para abrir el panel.", "research_note_read")
+	hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
+	hidden_radio.name="HiddenShortwaveRadio"
+	hidden_radio.position=Vector3(-1.15,.78,-19.95)
+	add_child(hidden_radio)
 	hidden_panel_body = _add_prop("Hidden panel", Vector3(4.1, 1.05, -11.6), "Examinar el panel", "", "hidden_access_revealed")
 	_add_prop("Basement stair", Vector3(6.82, -0.74, -11.6), "Bajar los últimos escalones", "", "chapter_completed")
-	_add_phone_intro()
+	_show_initial_guidance()
+
+func _show_initial_guidance() -> void:
+	await get_tree().create_timer(0.8).timeout
+	if is_inside_tree() and not flags.power_restored:
+		get_tree().call_group("message_ui", "show_message",
+			"WASD: moverte · mouse: mirar · F: linterna · E: interactuar. Buscá un fusible en la cocina.")
 
 func _process(_delta: float) -> void:
 	if radio_open:
@@ -55,6 +60,35 @@ func on_first_warning() -> void:
 		tween.tween_property(lamp,"light_energy",2.7,0.12).set_delay(0.12)
 		tween.tween_property(lamp,"light_energy",0.0,0.08).set_delay(0.4)
 		tween.tween_property(lamp,"light_energy",2.7,0.7).set_delay(0.3)
+
+func _play_first_warning_after_power() -> void:
+	await get_tree().create_timer(1.0).timeout
+	if not is_inside_tree() or not flags.power_restored or flags.first_warning_heard:
+		return
+	if is_instance_valid(hidden_radio):
+		hidden_radio.play_first_warning()
+		_show_study_hint_after_warning()
+
+func _show_study_hint_after_warning() -> void:
+	await get_tree().create_timer(2.7).timeout
+	if not is_inside_tree() or flags.research_note_read or flags.study_hint_shown:
+		return
+	flags.study_hint_shown=true
+	get_tree().call_group("message_ui", "show_message",
+		"La corriente volvió. Seguí el sonido hasta el estudio y leé el cuaderno junto a la radio.")
+
+func on_hidden_radio_interacted() -> void:
+	if not flags.power_restored:
+		get_tree().call_group("message_ui","show_message","Sin corriente. Colocá el fusible de la cocina en la caja eléctrica.")
+	elif not flags.first_warning_heard:
+		get_tree().call_group("message_ui","show_message","Esperá un momento: la radio va a transmitir cuando se estabilice la corriente.")
+	elif not flags.research_note_read:
+		flags.study_hint_shown=true
+		get_tree().call_group("message_ui","show_message","Leé el cuaderno junto a la radio; ahí figura la frecuencia correcta.")
+	elif flags.correct_frequency_found:
+		get_tree().call_group("message_ui","show_message","Ya encontraste la señal. Buscá la foto familiar en el pasillo.")
+	else:
+		_open_radio()
 
 func _input(event: InputEvent) -> void:
 	if not radio_open:
@@ -169,13 +203,7 @@ func _set_scene_lighting(powered: bool) -> void:
 	_set_emission(main.get_node_or_null("CeilingLamp/Bulb"),powered,5.2)
 	_set_emission(main.get_node_or_null("CeilingLamp/Filament"),powered,5.2)
 	_set_emission(main.get_node_or_null("LightingRig/CorridorBulb"),powered,4.0)
-	_set_emission(main.get_node_or_null("Radio/UVCorrection/PowerIndicator"),powered,1.8)
-	if receiver_display:
-		var display_material := receiver_display.material_override as StandardMaterial3D
-		if display_material:
-			display_material.emission_enabled=powered
-			display_material.emission=Color(.24,.27,.16)
-			display_material.emission_energy_multiplier=.35 if powered else 0.0
+	_set_emission(get_node_or_null("HiddenShortwaveRadio/UVCorrection/PowerIndicator"),powered,1.8)
 
 func _set_emission(node: Node, enabled: bool, energy: float) -> void:
 	var mesh := node as MeshInstance3D
@@ -216,12 +244,8 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 			shape_size=Vector3(.3,.2,.22); _build_fuse(prop)
 		"fuse_box":
 			shape_size=Vector3(.3,.62,.5); collider_offset=Vector3(-.35,0,0); _build_fuse_box(prop)
-		"document_1", "document_2", "document_3":
-			shape_size=Vector3(.5,.1,.42); _build_document(prop,key)
-		"cassette_played":
-			shape_size=Vector3(.22,.1,.16); _build_cassette(prop)
-		"tune_radio":
-			shape_size=Vector3(.58,.32,.43); _build_shortwave_radio(prop)
+		"research_note_read":
+			shape_size=Vector3(.5,.1,.42); _build_document(prop,"research_note")
 		"hidden_access_revealed":
 			shape_size=Vector3(.45,2.05,2.1); _build_hidden_panel(prop)
 		"chapter_completed":
@@ -277,7 +301,7 @@ func _build_fuse_box(prop: Node3D) -> void:
 func _build_document(prop: Node3D, key: String) -> void:
 	var paper := _mat(Color(.67,.61,.48),.99)
 	var ink := _mat(Color(.19,.16,.12),.96)
-	if key=="document_2":
+	if key=="research_note":
 		_add_box_visual(prop,"BackCover",Vector3(0,-.012,0),Vector3(.43,.014,.34),_mat(Color(.22,.16,.1),.95))
 		_add_box_visual(prop,"LeftPage",Vector3(-.105,.001,0),Vector3(.205,.009,.32),paper,Vector3(-.02,0,.025))
 		_add_box_visual(prop,"RightPage",Vector3(.105,.001,0),Vector3(.205,.009,.32),paper,Vector3(.015,0,-.018))
@@ -286,47 +310,11 @@ func _build_document(prop: Node3D, key: String) -> void:
 			_add_box_visual(prop,"LeftWriting%d"%row,Vector3(-.11,.008,-.105+float(row)*.047),Vector3(.14,.002,.004),ink,Vector3(0,0,.035))
 			_add_box_visual(prop,"RightWriting%d"%row,Vector3(.105,.008,-.105+float(row)*.047),Vector3(.145,.002,.004),ink,Vector3(0,0,-.025))
 		_add_box_visual(prop,"FrequencyCircle",Vector3(.11,.01,-.055),Vector3(.05,.002,.028),_mat(Color(.47,.2,.12),.9),Vector3(0,0,.1))
-	elif key=="document_3":
-		_add_box_visual(prop,"Clipping",Vector3(0,0,0),Vector3(.34,.012,.28),_mat(Color(.72,.66,.53),.99),Vector3(0,0,.035))
-		for row in 6:
-			_add_box_visual(prop,"PrintLine%d"%row,Vector3(0,.008,-.095+float(row)*.033),Vector3(.25 if row%2==0 else .2,.002,.004),ink,Vector3(0,0,.035))
-		_add_box_visual(prop,"Headline",Vector3(0,.01,.065),Vector3(.27,.003,.018),_mat(Color(.14,.13,.11),.95))
 	else:
 		_add_box_visual(prop,"LooseNote",Vector3(0,0,0),Vector3(.29,.01,.25),paper,Vector3(0,0,-.035))
 		for row in 4:
 			_add_box_visual(prop,"Handwriting%d"%row,Vector3(-.01,.008,-.065+float(row)*.04),Vector3(.19 if row%2==0 else .14,.002,.005),ink,Vector3(0,0,-.05))
 		_add_box_visual(prop,"RedUnderline",Vector3(.015,.01,.036),Vector3(.13,.002,.004),_mat(Color(.4,.17,.12),.9),Vector3(0,0,.04))
-
-func _build_cassette(prop: Node3D) -> void:
-	_add_box_visual(prop,"CassetteShell",Vector3.ZERO,Vector3(.112,.018,.071),_mat(Color(.48,.49,.44),.66))
-	_add_box_visual(prop,"CassetteFace",Vector3(0,.01,0),Vector3(.088,.004,.047),_mat(Color(.69,.65,.53),.94))
-	_add_box_visual(prop,"TapeWindow",Vector3(0,.013,-.004),Vector3(.057,.003,.025),_mat(Color(.17,.19,.17),.48,.08))
-	_add_box_visual(prop,"TapeRibbon",Vector3(0,.015,.004),Vector3(.027,.002,.003),_mat(Color(.65,.5,.29),.68,.12))
-	for side in [-1,1]:
-		var x := float(side)*.024
-		_add_cylinder(prop,"Reel%d"%side,Vector3(x,.016,-.004),.01,.004,Color(.68,.64,.52))
-		_add_cylinder(prop,"ReelHub%d"%side,Vector3(x,.019,-.004),.004,.002,Color(.19,.19,.17))
-	for i in 5:
-		_add_box_visual(prop,"LabelLine%d"%i,Vector3(-.017,.013,.013+float(i)*.004),Vector3(.025,.001,.0015),_mat(Color(.24,.21,.16),.95))
-	_add_box_visual(prop,"ScrewA",Vector3(-.047,.011,-.027),Vector3(.006,.002,.006),_mat(Color(.28,.29,.27),.65,.22))
-	_add_box_visual(prop,"ScrewB",Vector3(.047,.011,.027),Vector3(.006,.002,.006),_mat(Color(.28,.29,.27),.65,.22))
-
-func _build_shortwave_radio(prop: Node3D) -> void:
-	_add_box_visual(prop,"ReceiverBody",Vector3(0,0,0),Vector3(.48,.24,.32),_mat(Color(.16,.18,.17),.74,.2))
-	_add_box_visual(prop,"FrontPlate",Vector3(0,.005,.168),Vector3(.44,.19,.016),_mat(Color(.31,.32,.28),.82,.28))
-	_add_box_visual(prop,"Display",Vector3(.055,.052,.181),Vector3(.19,.055,.008),_mat(Color(.1,.13,.11),.52,.12))
-	receiver_display=_add_box_visual(prop,"DisplayGlass",Vector3(.055,.052,.186),Vector3(.17,.037,.002),_mat(Color(.1,.13,.11),.52,.12))
-	for tick in 11:
-		_add_box_visual(prop,"DialTick%d"%tick,Vector3(-.018+float(tick)*.014,.05,.188),Vector3(.002,.012,.002),_mat(Color(.78,.72,.55),.86))
-	_add_box_visual(prop,"DialNeedle",Vector3(.05,.05,.19),Vector3(.003,.021,.002),_mat(Color(.7,.35,.16),.65),Vector3(0,0,.38))
-	for row in 4:
-		for col in 5:
-			_add_cylinder(prop,"SpeakerHole%d_%d"%[row,col],Vector3(-.135+float(col)*.026,-.015+float(row)*.025,.187),.004,.003,Color(.09,.1,.09),Vector3(PI/2,0,0))
-	_add_cylinder(prop,"TuningKnob",Vector3(.165,-.025,.188),.035,.035,Color(.49,.4,.25),Vector3(PI/2,0,0),.42)
-	_add_cylinder(prop,"VolumeKnob",Vector3(.165,.055,.188),.023,.026,Color(.33,.34,.3),Vector3(PI/2,0,0),.36)
-	_add_box_visual(prop,"HandleLeft",Vector3(-.17,.135,0),Vector3(.035,.055,.035),_mat(Color(.09,.1,.09),.68,.28))
-	_add_box_visual(prop,"HandleRight",Vector3(.17,.135,0),Vector3(.035,.055,.035),_mat(Color(.09,.1,.09),.68,.28))
-	_add_box_visual(prop,"CarryGrip",Vector3(0,.17,0),Vector3(.34,.035,.035),_mat(Color(.12,.13,.12),.68,.25))
 
 func _build_hidden_panel(prop: Node3D) -> void:
 	var visuals := Node3D.new(); visuals.name="PanelVisuals"; prop.add_child(visuals)
@@ -425,9 +413,11 @@ func _build_kitchen_dressing() -> void:
 	_add_sphere(photo,"HeadB",Vector3(.065,.13,-.03),.5,Color(.2,.18,.15),Vector3(.03,.04,.01))
 	var counter_collision := CollisionShape3D.new(); var counter_shape := BoxShape3D.new(); counter_shape.size=Vector3(4.12,.86,.64)
 	counter_collision.position=Vector3(0,.43,.015); counter_collision.shape=counter_shape; counter.add_child(counter_collision)
-	# An open pocket notebook, an old coffee mug and a chipped plate share the table with the fuse.
+	# A worn kitchen notebook, an old coffee mug and a chipped plate share the table with the fuse.
 	var notebook := Node3D.new(); notebook.name="KitchenNotebook"; notebook.position=Vector3(-1.98,.834,-13.53); add_child(notebook)
-	_build_document(notebook,"document_2")
+	_add_box_visual(notebook,"WornCover",Vector3.ZERO,Vector3(.43,.018,.34),_mat(Color(.2,.14,.09),.96))
+	_add_box_visual(notebook,"PageBlock",Vector3(0,.01,0),Vector3(.405,.012,.32),_mat(Color(.63,.57,.45),.99))
+	_add_box_visual(notebook,"Spine",Vector3(0,.01,-.165),Vector3(.025,.018,.34),_mat(Color(.14,.1,.07),.95))
 	var mug := Node3D.new(); mug.name="KitchenMug"; mug.position=Vector3(-1.38,.815,-13.78); add_child(mug)
 	_add_cylinder(mug,"CeramicCup",Vector3(0,.052,0),.052,.104,Color(.39,.34,.27))
 	_add_cylinder(mug,"Coffee",Vector3(0,.105,0),.043,.004,Color(.12,.085,.052))
@@ -486,75 +476,99 @@ func _build_stairs() -> void:
 func handle_prop(key: String, prompt: String, line: String) -> void:
 	var allow_flag_update := true
 	var show_generic_message := true
+	var message_duration := -1.0
 	if key == "fuse_box":
 		if flags.power_restored:
-			line="El fusible está bien colocado. Las luces de la casa siguen encendidas."
+			line="La corriente ya funciona. Seguí la transmisión hasta el estudio."
 		elif flags.fuse_found:
 			flags.power_restored=true
 			flags.study_discovered=true
 			_set_scene_lighting(true)
-			line="El fusible encaja. Las luces de la casa despiertan con un zumbido eléctrico."
+			_play_first_warning_after_power()
+			show_generic_message=false
 		else:
-			line="Falta un fusible de repuesto."
+			line="Falta un fusible. Buscá el repuesto en la cocina y volvé a esta caja."
 	elif key == "fuse_found":
-		line="Guardás el fusible de repuesto. Ahora podés colocarlo en la caja eléctrica de la cocina."
+		line="Tenés el fusible. Volvé a la caja eléctrica de la cocina y presioná E para colocarlo."
 		if spare_fuse_body:
 			spare_fuse_body.queue_free()
+	elif key == "research_note_read":
+		if not flags.power_restored:
+			line="Está demasiado oscuro para leer. Encontrá el fusible y devolvé la corriente."
+			allow_flag_update=false
+		elif not flags.first_warning_heard:
+			line="Esperá la transmisión de la radio y volvé a leer el cuaderno."
+			allow_flag_update=false
+		else:
+			flags.research_note_read=true
+			flags.radio_tuning_unlocked=true
 	elif key == "photographs_examined":
 		if not flags.power_restored:
-			line="Está demasiado oscuro para distinguir las caras o leer la fecha."
+			line="Está oscuro. Restablecé la corriente con el fusible de la cocina para ver la foto."
+			allow_flag_update=false
+		elif not flags.research_note_read:
+			line="Leé el cuaderno junto a la radio; ahí vas a encontrar la frecuencia correcta."
+			allow_flag_update=false
+		elif not flags.correct_frequency_found:
+			line="Sintonizá la radio en 88,7 MHz para encontrar la pista de esta foto."
 			allow_flag_update=false
 		else:
 			flags.photographs_examined=true
-			line="La fecha tachada coincide con una marca en la pared. El panel cede y deja libre el paso a la escalera."
+			line="La foto revela el panel oculto. Ya podés bajar por las escaleras del pasillo."
 			_reveal_hidden_access()
-	elif key == "tune_radio":
-		show_generic_message=false
-		if not flags.power_restored:
-			get_tree().call_group("message_ui","show_message","El receptor no tiene corriente.",3.0)
-		elif not flags.cassette_played or not flags.documents_examined:
-			get_tree().call_group("message_ui","show_message","Las anotaciones y el casete podrían orientar la búsqueda.",4.0)
-		else:
-			_open_radio()
 	elif key == "hidden_access_revealed":
 		if not flags.power_restored:
-			line="La caja eléctrica sigue sin corriente."
+			line="No hay corriente. Colocá el fusible de repuesto en la caja de la cocina."
+			allow_flag_update=false
+		elif not flags.research_note_read:
+			line="Leé el cuaderno junto a la radio y buscá la frecuencia correcta."
+			allow_flag_update=false
+		elif not flags.correct_frequency_found:
+			line="Sintonizá la radio en 88,7 MHz para encontrar cómo abrir el panel."
 			allow_flag_update=false
 		elif not flags.photographs_examined:
-			line="La fotografía puede revelar cómo abrir este panel."
+			line="La transmisión señala la foto familiar del pasillo. Examinala para abrir el panel."
 			allow_flag_update=false
 		else:
 			_reveal_hidden_access()
-			line="El panel ya está abierto. El acceso a las escaleras está despejado."
+			line="El panel está abierto. Bajá por las escaleras para seguir la señal."
 	elif key == "chapter_completed":
 		show_generic_message=false
-		if flags.power_restored and flags.photographs_examined and flags.hidden_access_revealed:
+		if flags.power_restored and flags.research_note_read and flags.correct_frequency_found \
+				and flags.photographs_examined and flags.hidden_access_revealed:
 			flags.chapter_completed=true
 			_play_ending()
 		else:
-			line="La escalera sigue bloqueada. Restablecé la corriente y revisá las fotografías."
+			if not flags.power_restored:
+				line="Buscá el fusible en la cocina y colocálo en la caja eléctrica."
+			elif not flags.research_note_read:
+				line="Seguí la transmisión hasta el estudio y leé el cuaderno junto a la radio."
+			elif not flags.correct_frequency_found:
+				line="Sintonizá la radio en 88,7 MHz para encontrar la pista."
+			else:
+				line="Examiná la foto familiar del pasillo para abrir el panel oculto."
 			allow_flag_update=false
-	if key.begins_with("document_"):
-		inspected_documents[key]=true
-		flags.documents_examined=inspected_documents.size() >= 3
 	if key in flags and allow_flag_update:
 		flags[key]=true
-	if key == "cassette_played": flags.radio_tuning_unlocked=true
 	if show_generic_message and key != "chapter_completed":
-		get_tree().call_group("message_ui","show_message",line,7.0)
+		get_tree().call_group("message_ui","show_message",line,message_duration)
 
 func _reveal_hidden_access() -> void:
-	if flags.hidden_access_revealed:
-		return
 	flags.hidden_access_revealed=true
-	if hidden_panel_body == null:
+	if not is_instance_valid(hidden_panel_body):
+		hidden_panel_body=null
 		return
-	var collider := hidden_panel_body.get_node_or_null("CollisionShape3D") as CollisionShape3D
-	if collider:
-		collider.disabled=true
-	var panel_visuals := hidden_panel_body.get_node_or_null("PanelVisuals") as Node3D
-	if panel_visuals:
-		panel_visuals.visible=false
+	# Remove the whole panel body so no stale or nested collider can keep blocking
+	# the doorway after its visuals disappear.
+	hidden_panel_body.collision_layer=0
+	hidden_panel_body.collision_mask=0
+	for collider_node in hidden_panel_body.find_children("*", "CollisionShape3D", true, false):
+		var collider := collider_node as CollisionShape3D
+		if collider:
+			collider.disabled=true
+	hidden_panel_body.visible=false
+	hidden_panel_body.queue_free()
+	hidden_panel_body=null
 
 func _open_radio() -> void:
 	if radio_panel == null:
@@ -571,12 +585,12 @@ func _close_radio() -> void:
 
 func _build_radio_ui() -> void:
 	var layer:=CanvasLayer.new(); layer.layer=20; add_child(layer)
-	radio_panel=PanelContainer.new(); radio_panel.set_anchors_preset(Control.PRESET_CENTER); radio_panel.position=Vector2(-230,-120); radio_panel.size=Vector2(460,240); radio_panel.visible=false; layer.add_child(radio_panel)
+	radio_panel=PanelContainer.new(); radio_panel.set_anchors_preset(Control.PRESET_CENTER); radio_panel.position=Vector2(-250,-140); radio_panel.size=Vector2(500,280); radio_panel.visible=false; layer.add_child(radio_panel)
 	var box:=VBoxContainer.new(); box.add_theme_constant_override("separation",16); radio_panel.add_child(box)
 	var title:=Label.new(); title.text="RECEPTOR DE ONDA CORTA"; title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(title)
 	radio_readout=Label.new(); radio_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; radio_readout.add_theme_font_size_override("font_size",28); box.add_child(radio_readout)
 	radio_meter=ProgressBar.new(); radio_meter.max_value=100; radio_meter.show_percentage=false; box.add_child(radio_meter)
-	var controls:=Label.new(); controls.text="← / → o A / D: sintonizar     Enter / Esc: cerrar"; controls.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(controls)
+	var controls:=Label.new(); controls.text="← / → o A / D: sintonizar\nBuscá 88,7 MHz · Enter / Esc: cerrar"; controls.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(controls)
 
 func _update_radio_feedback() -> void:
 	if not radio_panel: return
@@ -587,7 +601,8 @@ func _update_radio_feedback() -> void:
 	radio_readout.text="%.1f MHz   •   %s" % [tuned_frequency, "SEÑAL" if locked else ("INTERFERENCIA" if strength>0.15 else "ESTÁTICA")]
 	if locked and not flags.correct_frequency_found and _transmission_conditions_met():
 		flags.correct_frequency_found=true
-		get_tree().call_group("message_ui","show_message",str(CHAPTER_TRANSMISSION.get("subtitles")),9.0)
+		if is_instance_valid(hidden_radio):
+			hidden_radio.play_transmission(str(CHAPTER_TRANSMISSION.get("subtitles")))
 		_close_radio()
 
 func _transmission_conditions_met() -> bool:
@@ -605,10 +620,3 @@ func _play_ending() -> void:
 	await tween.finished
 	await get_tree().create_timer(2.0).timeout
 	reveal.text="FIN DEL CAPÍTULO 1"; reveal.modulate.a=1.0
-
-func _add_phone_intro() -> void:
-	# Minimal opening uses the existing radio HUD; no identity metadata is shown.
-	await get_tree().create_timer(1.0).timeout
-	if is_inside_tree():
-		flags.original_message_heard=true
-		get_tree().call_group("message_ui","show_message","Brian... necesito que vuelvas a la casa de tus padres. Algo pasó ahí. Hay algo que tenés que encontrar.",8.0)

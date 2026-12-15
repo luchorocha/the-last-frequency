@@ -1,11 +1,10 @@
 class_name Radio
 extends Interactable
-## Radio: plays a placeholder static burst and shows the narrative line
-## "No deberías haber vuelto." for a few seconds. The message is displayed
-## through the "message_ui" group, so this class never references the HUD.
+## Hidden shortwave receiver. Its first warning plays automatically when power
+## returns; player interaction is then routed to Chapter One's tuner.
 
 @export var message: String = "No deberías haber vuelto."
-@export var message_duration: float = 4.0
+@export var message_duration: float = -1.0
 
 @onready var static_player: AudioStreamPlayer3D = $StaticPlayer
 
@@ -13,16 +12,20 @@ extends Interactable
 var activation_count := 0
 
 func _ready() -> void:
-	interaction_text = "Escuchar la transmisión"
+	interaction_text = "Sintonizar la radio"
 	static_player.stream = _build_static()
 
-## Interaction contract entry point (called by the player on E).
 func interact(_actor: Node3D) -> void:
 	activation_count += 1
-	print("RADIO: [static] ... ", message, " ... [static]")
-	static_player.play()
-	get_tree().call_group("message_ui", "show_message", message, message_duration)
+	get_tree().call_group("chapter_progression", "on_hidden_radio_interacted")
+
+func play_first_warning() -> void:
+	play_transmission(message, message_duration)
 	get_tree().call_group("chapter_progression", "on_first_warning")
+
+func play_transmission(subtitles: String, duration: float = -1.0) -> void:
+	static_player.play()
+	get_tree().call_group("message_ui", "show_message", subtitles, duration)
 
 ## One second of quiet white noise over a 120 Hz hum: placeholder audio for
 ## the transmission until a real asset exists.
