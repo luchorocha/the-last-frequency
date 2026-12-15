@@ -25,7 +25,6 @@ window/size/viewport_height=240
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
-window/stretch/aspect="keep"
 
 [input]
 
@@ -268,12 +267,8 @@ fullscreen={
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-anti_aliasing/quality/msaa_2d=0
-anti_aliasing/quality/msaa_3d=0
-anti_aliasing/quality/screen_space_aa=0
-anti_aliasing/quality/use_taa=false
-textures/canvas_textures/default_texture_filter=0
 textures/default_filters/anisotropic_filtering_level=0
 environment/defaults/default_clear_color=Color(0.012, 0.012, 0.018, 1)
