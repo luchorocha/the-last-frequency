@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RadioTransmission" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/radio_transmission.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+identifier = &"chapter_one_call"
+frequency_mhz = 88.7
+tolerance_mhz = 0.08
+subtitles = "[respiración]\n¿Brian? ¿Podés escucharme?\n\nHay algo que todavía no encontraste.\n\n[interferencia] No abras la puerta."
+required_flags = PackedStringArray("power_restored", "documents_examined", "cassette_played")
+priority = 10
+one_shot = true

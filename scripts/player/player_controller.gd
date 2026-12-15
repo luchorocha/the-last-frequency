@@ -38,6 +38,10 @@ func _apply_body_dimensions() -> void:
 	camera_pivot.position.y = camera_height
 
 func _physics_process(delta: float) -> void:
+	if get_tree().has_group("modal_interaction"):
+		velocity = Vector3.ZERO
+		_update_interaction_prompt()
+		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
@@ -57,6 +61,8 @@ func _physics_process(delta: float) -> void:
 	_update_interaction_prompt()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().has_group("modal_interaction"):
+		return
 	# Esc is owned by the pause menu (it opens the menu and releases the
 	# cursor); this controller only recaptures the mouse on click.
 	if event is InputEventMouseButton and event.pressed \

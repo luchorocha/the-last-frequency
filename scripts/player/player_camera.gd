@@ -16,6 +16,8 @@ func _ready() -> void:
 	camera.fov = fov
 
 func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().has_group("modal_interaction"):
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		apply_look(event.relative)
 

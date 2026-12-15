@@ -22,6 +22,7 @@ func interact(_actor: Node3D) -> void:
 	print("RADIO: [static] ... ", message, " ... [static]")
 	static_player.play()
 	get_tree().call_group("message_ui", "show_message", message, message_duration)
+	get_tree().call_group("chapter_progression", "on_first_warning")
 
 ## One second of quiet white noise over a 120 Hz hum: placeholder audio for
 ## the transmission until a real asset exists.
