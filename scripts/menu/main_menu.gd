@@ -6,8 +6,8 @@ const GAME_SCENE := "res://scenes/main/main.tscn"
 
 @onready var menu_panel: Control = $MenuPanel
 @onready var config_panel: Control = $ConfigPanel
-@onready var play_button: Button = $MenuPanel/MenuBox/PlayButton
-@onready var settings_button: Button = $MenuPanel/MenuBox/SettingsButton
+@onready var play_button: Button = $MenuPanel/MenuCenter/MenuBox/PlayButton
+@onready var settings_button: Button = $MenuPanel/MenuCenter/MenuBox/SettingsButton
 @onready var brightness_slider: HSlider = $ConfigPanel/ConfigBox/BrightnessRow/BrightnessSlider
 @onready var brightness_value: Label = $ConfigPanel/ConfigBox/BrightnessRow/BrightnessValue
 @onready var window_size_option: OptionButton = $ConfigPanel/ConfigBox/WindowRow/WindowSizeOption

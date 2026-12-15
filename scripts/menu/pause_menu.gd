@@ -6,7 +6,7 @@ extends CanvasLayer
 
 const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 
-@onready var continue_button: Button = $Panel/Center/Box/ContinueButton
+@onready var continue_button: Button = $Panel/Center/ContentCenter/Box/ContinueButton
 
 var is_open := false
 

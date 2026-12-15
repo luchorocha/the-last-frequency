@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/main_menu_background.jpeg" id="2_background"]
+[ext_resource type="FontFile" path="res://fonts/wanted-poster.otf" id="3_title_font"]
+[ext_resource type="FontFile" path="res://fonts/free-handstyle.otf" id="4_body_font"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -11,45 +14,60 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.02, 0.03, 1)
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="MenuPanel" type="CenterContainer" parent="."]
+[node name="MenuPanel" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
 
-[node name="MenuBox" type="VBoxContainer" parent="MenuPanel"]
+[node name="MenuCenter" type="CenterContainer" parent="MenuPanel"]
 layout_mode = 2
+
+[node name="MenuBox" type="VBoxContainer" parent="MenuPanel/MenuCenter"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="MenuPanel/MenuBox"]
+[node name="Title" type="Label" parent="MenuPanel/MenuCenter/MenuBox"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("3_title_font")
+autowrap_mode = 3
 text = "LA ÚLTIMA FRECUENCIA"
 horizontal_alignment = 1
 
-[node name="PlayButton" type="Button" parent="MenuPanel/MenuBox"]
+[node name="PlayButton" type="Button" parent="MenuPanel/MenuCenter/MenuBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(170, 0)
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 13
+theme_override_fonts/font = ExtResource("4_body_font")
 text = "Jugar"
 
-[node name="SettingsButton" type="Button" parent="MenuPanel/MenuBox"]
+[node name="SettingsButton" type="Button" parent="MenuPanel/MenuCenter/MenuBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(170, 0)
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 13
+theme_override_fonts/font = ExtResource("4_body_font")
 text = "Configuración"
 
 [node name="ConfigPanel" type="CenterContainer" parent="."]
@@ -68,6 +86,7 @@ theme_override_constants/separation = 8
 [node name="ConfigTitle" type="Label" parent="ConfigPanel/ConfigBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
+theme_override_fonts/font = ExtResource("3_title_font")
 text = "Configuración"
 horizontal_alignment = 1
 
@@ -79,6 +98,7 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("4_body_font")
 text = "Brillo"
 
 [node name="BrightnessSlider" type="HSlider" parent="ConfigPanel/ConfigBox/BrightnessRow"]
@@ -94,6 +114,7 @@ value = 1.0
 custom_minimum_size = Vector2(34, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("4_body_font")
 text = "1.00"
 
 [node name="WindowRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
@@ -104,11 +125,13 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("4_body_font")
 text = "Resolución de ventana"
 
 [node name="WindowSizeOption" type="OptionButton" parent="ConfigPanel/ConfigBox/WindowRow"]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
 
 [node name="InternalRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
 layout_mode = 2
@@ -118,11 +141,13 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("4_body_font")
 text = "Resolución interna"
 
 [node name="InternalSizeOption" type="OptionButton" parent="ConfigPanel/ConfigBox/InternalRow"]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
 
 [node name="FullscreenRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
 layout_mode = 2
@@ -132,18 +157,21 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("4_body_font")
 text = "Pantalla completa"
 
 [node name="FullscreenToggle" type="CheckButton" parent="ConfigPanel/ConfigBox/FullscreenRow"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
 
 [node name="BackButton" type="Button" parent="ConfigPanel/ConfigBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
+theme_override_fonts/font = ExtResource("4_body_font")
 text = "Volver"
 
-[connection signal="pressed" from="MenuPanel/MenuBox/PlayButton" to="." method="_on_play_pressed"]
-[connection signal="pressed" from="MenuPanel/MenuBox/SettingsButton" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="MenuPanel/MenuCenter/MenuBox/PlayButton" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="MenuPanel/MenuCenter/MenuBox/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="value_changed" from="ConfigPanel/ConfigBox/BrightnessRow/BrightnessSlider" to="." method="_on_brightness_changed"]
 [connection signal="item_selected" from="ConfigPanel/ConfigBox/WindowRow/WindowSizeOption" to="." method="_on_window_size_selected"]
 [connection signal="item_selected" from="ConfigPanel/ConfigBox/InternalRow/InternalSizeOption" to="." method="_on_internal_size_selected"]
