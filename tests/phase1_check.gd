@@ -3,16 +3,18 @@ extends SceneTree
 ##
 ##   godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
 ##
-## Verifies: main scene loads with no missing resources, the modular player
-## scene matches the spec, the radio interactable honors the interaction
-## contract, every input action is bound, and the existing controls work
-## (WASD movement, sprint, flashlight toggle, E interaction).
+## Verifies: main scene loads with no missing resources, the settings
+## manager applies and persists brightness plus both resolutions, the
+## modular player scene matches the spec, the radio interactable honors
+## the interaction contract, every input action is bound, and the existing
+## controls work (WASD movement, sprint, flashlight toggle, E interaction).
 ## Exits with code 0 when every check passes, 1 otherwise.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
 const RADIO_SCENE := "res://scenes/interactables/radio.tscn"
 const RADIO_MESSAGE := "No deberías haber vuelto."
+const SETTINGS_SCRIPT := "res://scripts/settings.gd"
 const REQUIRED_ACTIONS: Array[String] = [
 	"move_forward", "move_backward", "move_left", "move_right",
 	"run", "interact", "flashlight", "ui_cancel",
@@ -36,6 +38,7 @@ var phase := 0
 var frames := 0
 var setup_done := false
 var ready_wait := 0
+var settings_checked := false
 var player_scene_node: Node3D
 var player_scene_phase := 0
 var radio_scene_node: Node3D
@@ -68,6 +71,10 @@ func _initialize() -> void:
 	print("[phase1] main scene instantiated")
 
 func _process(_delta: float) -> bool:
+	if not settings_checked:
+		settings_checked = true
+		_verify_settings()
+		return false
 	if player_scene_phase == 0:
 		_start_player_scene_check()
 		return false
@@ -180,6 +187,79 @@ func _process(_delta: float) -> bool:
 				_finish()
 				return true
 	return false
+
+## Settings autoload: global brightness must reach the world environment,
+## both resolutions must apply, and everything must survive a save/load.
+func _verify_settings() -> void:
+	var settings: Node = root.get_node_or_null("Settings")
+	if settings == null:
+		failures.append("Settings autoload missing (expected Settings=\"*%s\")" % SETTINGS_SCRIPT)
+		return
+	# Start from known defaults: persistence must not leak between runs.
+	settings.call("reset_to_defaults")
+
+	# Brightness applies to the game world and is persisted.
+	settings.call("set_brightness", 1.3)
+	var env := _world_environment()
+	if env == null or env.environment == null:
+		failures.append("Main scene has no WorldEnvironment to receive brightness")
+	else:
+		if not env.environment.adjustment_enabled:
+			failures.append("Settings did not enable environment adjustment")
+		if absf(env.environment.adjustment_brightness - 1.3) > 0.001:
+			failures.append("Brightness not applied to world environment (got %s)" % str(env.environment.adjustment_brightness))
+	var cfg := ConfigFile.new()
+	if cfg.load("user://settings.cfg") != OK:
+		failures.append("settings.cfg was not written")
+	elif absf(float(cfg.get_value("video", "brightness", -1.0)) - 1.3) > 0.001:
+		failures.append("Brightness not persisted (got %s)" % str(cfg.get_value("video", "brightness", -1.0)))
+
+	# A WorldEnvironment added later (the game scene after the menu) must
+	# pick up the current brightness without knowing about the settings.
+	settings.call("set_brightness", 1.4)
+	var late_env := WorldEnvironment.new()
+	late_env.environment = Environment.new()
+	main.add_child(late_env)
+	if absf(late_env.environment.adjustment_brightness - 1.4) > 0.001:
+		failures.append("Late WorldEnvironment did not receive brightness (got %s)" % str(late_env.environment.adjustment_brightness))
+	late_env.queue_free()
+
+	# Window resolution reaches the OS window.
+	settings.call("set_window_size", Vector2i(960, 540))
+	if settings.get("window_size") != Vector2i(960, 540):
+		failures.append("window_size not stored (got %s)" % str(settings.get("window_size")))
+	if DisplayServer.window_get_size() != Vector2i(960, 540):
+		failures.append("Window resolution not applied (got %s)" % str(DisplayServer.window_get_size()))
+
+	# Internal render resolution resizes the render texture.
+	settings.call("set_internal_size", Vector2i(320, 180))
+	if settings.get("internal_size") != Vector2i(320, 180):
+		failures.append("internal_size not stored (got %s)" % str(settings.get("internal_size")))
+	var tex_size: Vector2 = root.get_texture().get_size()
+	if tex_size != Vector2(320, 180):
+		failures.append("Internal render texture not resized (got %s)" % str(tex_size))
+
+	# Restore defaults so the rest of the run (and the next boot) is clean.
+	settings.call("reset_to_defaults")
+	if settings.get("brightness") != 1.0:
+		failures.append("reset_to_defaults did not restore brightness")
+	if settings.get("window_size") != Vector2i(1280, 720):
+		failures.append("reset_to_defaults did not restore window size")
+	if settings.get("internal_size") != Vector2i(426, 240):
+		failures.append("reset_to_defaults did not restore internal size")
+	if DisplayServer.window_get_size() != Vector2i(1280, 720):
+		failures.append("reset_to_defaults did not restore the OS window size")
+	if root.get_texture().get_size() != Vector2(426, 240):
+		failures.append("reset_to_defaults did not restore the render texture")
+	if env != null and env.environment != null and absf(env.environment.adjustment_brightness - 1.0) > 0.001:
+		failures.append("reset_to_defaults did not restore world brightness")
+	print("[phase1] settings checks done (brightness, window and render resolution)")
+
+func _world_environment() -> WorldEnvironment:
+	var nodes: Array[Node] = main.find_children("*", "WorldEnvironment", true, false)
+	if nodes.is_empty():
+		return null
+	return nodes[0] as WorldEnvironment
 
 func _start_player_scene_check() -> void:
 	var packed: Resource = load(PLAYER_SCENE)
