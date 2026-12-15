@@ -1,0 +1,71 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/radio.gd" id="1_radio"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.36, 0.22, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="mat_body"]
+albedo_color = Color(0.16, 0.11, 0.08, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+size = Vector3(0.36, 0.22, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="mat_speaker"]
+albedo_color = Color(0.05, 0.05, 0.05, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_speaker"]
+size = Vector3(0.16, 0.12, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="mat_dial"]
+albedo_color = Color(0.55, 0.5, 0.42, 1)
+metallic = 0.6
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_dial"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.03
+
+[sub_resource type="StandardMaterial3D" id="mat_indicator"]
+albedo_color = Color(0.1, 0.9, 0.35, 1)
+emission_enabled = true
+emission = Color(0.1, 0.9, 0.35, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_indicator"]
+size = Vector3(0.03, 0.03, 0.02)
+
+[node name="Radio" type="StaticBody3D"]
+script = ExtResource("1_radio")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.11, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.11, 0)
+mesh = SubResource("BoxMesh_body")
+surface_material_override/0 = SubResource("mat_body")
+
+[node name="Speaker" type="MeshInstance3D" parent="."]
+position = Vector3(-0.05, 0.11, 0.078)
+mesh = SubResource("BoxMesh_speaker")
+surface_material_override/0 = SubResource("mat_speaker")
+
+[node name="Dial" type="MeshInstance3D" parent="."]
+position = Vector3(0.11, 0.11, 0.085)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_dial")
+surface_material_override/0 = SubResource("mat_dial")
+
+[node name="Indicator" type="MeshInstance3D" parent="."]
+position = Vector3(-0.14, 0.195, 0.076)
+mesh = SubResource("BoxMesh_indicator")
+surface_material_override/0 = SubResource("mat_indicator")
+
+[node name="StaticPlayer" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 0.15, 0.1)
+unit_size = 6.0

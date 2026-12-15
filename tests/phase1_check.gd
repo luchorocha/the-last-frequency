@@ -1,15 +1,18 @@
 extends SceneTree
-## Phase 1 acceptance check (runs headless, no window needed):
+## Sprint 01 acceptance check (runs headless, no window needed):
 ##
 ##   godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
 ##
-## Verifies: main scene loads with no missing resources, the player rig and
-## radio exist, every input action is bound, and the existing controls work
+## Verifies: main scene loads with no missing resources, the modular player
+## scene matches the spec, the radio interactable honors the interaction
+## contract, every input action is bound, and the existing controls work
 ## (WASD movement, sprint, flashlight toggle, E interaction).
 ## Exits with code 0 when every check passes, 1 otherwise.
 
 const MAIN_SCENE := "res://scenes/main.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
+const RADIO_SCENE := "res://scenes/interactables/radio.tscn"
+const RADIO_MESSAGE := "No deberías haber vuelto."
 const REQUIRED_ACTIONS: Array[String] = [
 	"move_forward", "move_backward", "move_left", "move_right",
 	"run", "interact", "flashlight", "ui_cancel",
@@ -35,6 +38,18 @@ var setup_done := false
 var ready_wait := 0
 var player_scene_node: Node3D
 var player_scene_phase := 0
+var radio_scene_node: Node3D
+var radio_scene_phase := 0
+
+## Stands in for the HUD so the radio's message dispatch can be asserted
+## without a full player in the scene.
+class MessageSpy extends Node:
+	var messages: Array[String] = []
+	var durations: Array[float] = []
+
+	func show_message(text: String, duration: float = -1.0) -> void:
+		messages.append(text)
+		durations.append(duration)
 var walk_from := Vector2.ZERO
 var walk_dist := 0.0
 var sprint_dist := 0.0
@@ -59,7 +74,16 @@ func _process(_delta: float) -> bool:
 		# _ready has run by now (deferred one frame after entering the tree).
 		_verify_player_scene()
 		player_scene_node.queue_free()
-		player_scene_phase = 3
+		player_scene_phase = 2
+		return false
+	if player_scene_phase == 2:
+		if radio_scene_phase == 0:
+			_start_radio_scene_check()
+		else:
+			if radio_scene_node != null:
+				_verify_radio_scene()
+				radio_scene_node.queue_free()
+			player_scene_phase = 3
 		return false
 	if not setup_done:
 		# The main scene builds its nodes in _ready, which is deferred until
@@ -214,6 +238,52 @@ func _verify_player_scene() -> void:
 		print("[phase1] player rig OK: fov=", pivot.camera.fov,
 				" sens=", pivot.mouse_sensitivity, " ray=", ray.target_position.z,
 				" flashlight=", flash != null, " hud_group=ok")
+
+func _start_radio_scene_check() -> void:
+	var packed: Resource = load(RADIO_SCENE)
+	if packed == null or not (packed is PackedScene):
+		failures.append("radio.tscn failed to load (missing resource or parse error)")
+		radio_scene_phase = 1
+		return
+	radio_scene_node = packed.instantiate()
+	root.add_child(radio_scene_node)
+	radio_scene_phase = 1
+
+## Phase 2 acceptance: radio scene implements the interaction contract and
+## shows the narrative message through the message_ui group.
+func _verify_radio_scene() -> void:
+	var r := radio_scene_node
+	print("[phase1] radio.tscn instantiated: ", r.get_child_count(), " children")
+
+	if not (r is Radio):
+		failures.append("radio.tscn root is missing radio.gd (Radio)")
+		return
+	var radio_node := r as Radio
+	if radio_node.interaction_text != "Escuchar la transmisión":
+		failures.append("radio interaction_text != 'Escuchar la transmisión' (got '%s')" % radio_node.interaction_text)
+	if r.get_node_or_null("CollisionShape3D") == null:
+		failures.append("radio.tscn missing CollisionShape3D")
+	var audio := r.get_node_or_null("StaticPlayer") as AudioStreamPlayer3D
+	if audio == null:
+		failures.append("radio.tscn missing StaticPlayer (AudioStreamPlayer3D)")
+	elif audio.stream == null:
+		failures.append("radio placeholder audio stream was not built")
+
+	# One interaction must dispatch exactly one message to the message_ui group.
+	var spy := MessageSpy.new()
+	root.add_child(spy)
+	spy.add_to_group("message_ui")
+	radio_node.interact(r)
+	if spy.messages.size() != 1:
+		failures.append("radio.interact() dispatched %d messages (expected 1)" % spy.messages.size())
+	elif spy.messages[0] != RADIO_MESSAGE:
+		failures.append("radio message != '%s' (got '%s')" % [RADIO_MESSAGE, spy.messages[0]])
+	elif spy.durations[0] <= 0.0 or spy.durations[0] > 10.0:
+		failures.append("radio message duration not 'a few seconds' (got %s)" % str(spy.durations[0]))
+	else:
+		print("[phase1] radio contract OK: message='", spy.messages[0],
+				"' duration=", spy.durations[0], "s audio=", audio != null and audio.stream != null)
+	spy.queue_free()
 
 func _run_setup() -> void:
 	setup_done = true
