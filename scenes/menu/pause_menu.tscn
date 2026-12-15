@@ -1,0 +1,69 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/menu/pause_menu.gd" id="1_pause"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 2
+process_mode = 3
+visible = false
+script = ExtResource("1_pause")
+
+[node name="Panel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Panel/Center"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Panel/Center/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Pausa"
+horizontal_alignment = 1
+
+[node name="ContinueButton" type="Button" parent="Panel/Center/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(170, 0)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 13
+text = "Continuar"
+
+[node name="MenuButton" type="Button" parent="Panel/Center/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(170, 0)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 13
+text = "Menú principal"
+
+[node name="QuitButton" type="Button" parent="Panel/Center/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(170, 0)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 13
+text = "Salir"
+
+[connection signal="pressed" from="Panel/Center/Box/ContinueButton" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Panel/Center/Box/MenuButton" to="." method="_on_main_menu_pressed"]
+[connection signal="pressed" from="Panel/Center/Box/QuitButton" to="." method="_on_quit_pressed"]

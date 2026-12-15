@@ -57,9 +57,8 @@ func _physics_process(delta: float) -> void:
 	_update_interaction_prompt()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		return
+	# Esc is owned by the pause menu (it opens the menu and releases the
+	# cursor); this controller only recaptures the mouse on click.
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT \
 			and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:

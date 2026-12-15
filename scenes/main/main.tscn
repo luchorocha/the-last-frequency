@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/environment/room.tscn" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/environment/desk.tscn" id="2_desk"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/environment/ceiling_lamp.tscn" id="6_lamp"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/radio.tscn" id="7_radio"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="8_player"]
+[ext_resource type="PackedScene" path="res://scenes/menu/pause_menu.tscn" id="9_pause"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 1
@@ -54,3 +55,5 @@ position = Vector3(-3.625, 0.78, -1)
 [node name="Player" parent="." instance=ExtResource("8_player")]
 position = Vector3(3, 0.1, -2)
 rotation = Vector3(0, 2.35619, 0)
+
+[node name="PauseMenu" parent="." instance=ExtResource("9_pause")]

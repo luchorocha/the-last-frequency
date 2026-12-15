@@ -199,8 +199,25 @@ func _process(_delta: float) -> bool:
 				else:
 					print("[phase1] single activation while E held for 65 frames")
 				_release_key(KEY_E)
-				_finish()
-				return true
+				_press_key(KEY_ESCAPE) # open the pause menu
+				phase = 10
+				frames = 0
+		10: # Esc must open the pause menu and freeze the world
+			if frames >= 3:
+				_assert_pause_open()
+				_release_key(KEY_ESCAPE)
+				_press_key(KEY_ESCAPE) # close it again
+				phase = 11
+				frames = 0
+		11: # a second Esc must resume the game
+			if frames >= 3:
+				_assert_pause_closed()
+				_release_key(KEY_ESCAPE)
+				phase = 12
+				frames = 0
+		12:
+			_finish()
+			return true
 	return false
 
 func _start_menu_check() -> void:
@@ -621,6 +638,49 @@ func _assert_radio_message() -> void:
 		print("[phase1] radio message shown: '", hud.message_label.text,
 				"' activation=", radio_obj.activation_count)
 
+## Pause menu must be on screen with the world frozen and all three
+## actions wired. Mouse state is not observable under the headless runner.
+func _assert_pause_open() -> void:
+	var pause := main.get_node_or_null("PauseMenu")
+	if pause == null:
+		failures.append("PauseMenu missing from main scene")
+		return
+	if not pause.visible:
+		failures.append("Pause menu not visible after Esc")
+	if not paused:
+		failures.append("Tree not paused when the pause menu opened")
+	if pause.process_mode != Node.PROCESS_MODE_ALWAYS:
+		failures.append("Pause menu process_mode != ALWAYS (input dies while paused)")
+	var cont := pause.get_node_or_null("Panel/Center/Box/ContinueButton") as Button
+	var menu_btn := pause.get_node_or_null("Panel/Center/Box/MenuButton") as Button
+	var quit_btn := pause.get_node_or_null("Panel/Center/Box/QuitButton") as Button
+	if cont == null or menu_btn == null or quit_btn == null:
+		failures.append("Pause menu is missing buttons")
+		return
+	if cont.text != "Continuar" or menu_btn.text != "Menú principal" or quit_btn.text != "Salir":
+		failures.append("Pause menu labels wrong ('%s' / '%s' / '%s')" % [
+				cont.text, menu_btn.text, quit_btn.text])
+	if cont.pressed.get_connections().is_empty() \
+			or menu_btn.pressed.get_connections().is_empty() \
+			or quit_btn.pressed.get_connections().is_empty():
+		failures.append("Pause menu buttons not wired")
+	var constants: Dictionary = (pause.get_script() as Script).get_script_constant_map()
+	if constants.get("MENU_SCENE", "") != MENU_SCENE:
+		failures.append("Pause menu MENU_SCENE is '%s' (expected '%s')" % [
+				str(constants.get("MENU_SCENE", "")), MENU_SCENE])
+	print("[phase1] pause menu open: world frozen, controls wired")
+
+func _assert_pause_closed() -> void:
+	var pause := main.get_node_or_null("PauseMenu")
+	if pause == null:
+		failures.append("PauseMenu missing from main scene")
+		return
+	if pause.visible:
+		failures.append("Pause menu still visible after second Esc")
+	if paused:
+		failures.append("Tree still paused after closing the pause menu")
+	print("[phase1] pause menu closed: game resumed")
+
 func _hold(action: StringName, pressed: bool) -> void:
 	if pressed:
 		Input.action_press(action)
@@ -629,6 +689,9 @@ func _hold(action: StringName, pressed: bool) -> void:
 
 func _press_key(code: Key) -> void:
 	var down := InputEventKey.new()
+	# Carry both codes: built-in actions (ui_cancel) bind the logical
+	# keycode while project actions bind the physical one.
+	down.keycode = code
 	down.physical_keycode = code
 	down.pressed = true
 	Input.parse_input_event(down)
@@ -636,6 +699,7 @@ func _press_key(code: Key) -> void:
 
 func _release_key(code: Key) -> void:
 	var up := InputEventKey.new()
+	up.keycode = code
 	up.physical_keycode = code
 	up.pressed = false
 	Input.parse_input_event(up)
