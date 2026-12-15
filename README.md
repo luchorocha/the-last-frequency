@@ -1,6 +1,6 @@
 # The Last Frequency — Prototype 0.1
 
-A tiny first-person retro horror prototype built with Godot 4 and GDScript. No external assets or addons are required.
+A first-person horror prototype built with Godot 4 and GDScript. The graphics use native primitives and generated tileable textures; no downloaded assets or addons are required.
 
 ## Run
 1. Install Godot 4.x (validated with Godot 4.8-stable).
@@ -8,16 +8,24 @@ A tiny first-person retro horror prototype built with Godot 4 and GDScript. No e
 3. Press F6/F5 or the Play button.
 
 ## Validation
-Headless acceptance check — walks the main menu and configuration screen
-(brightness, window and render resolution), instantiates the standalone
-player and radio scenes, loads the room main scene, then exercises
-movement, sprinting, the flashlight, the contextual prompt and the radio
-interaction (message shown, and a single held E key press activates exactly
-once). Exit code 0 = pass:
+Run the gameplay/settings acceptance check and graphics configuration check
+with Godot 4.8:
 
 ```sh
 godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/graphics_check.gd
 ```
+
+For visual review, run the fixed camera capture harness on a machine with a
+desktop display and GPU. It saves lamp, window, corridor and flashlight views
+for Low, Medium and High to `user://captures` by default:
+
+```sh
+godot --path . --resolution 1280x720 -s res://tools/capture_graphics.gd
+```
+
+Optional capture arguments go after `--`, for example
+`--out=user://captures --presets=medium --width=1920 --height=1080`.
 
 ## Controls
 Menu (mouse or keyboard):
@@ -41,20 +49,32 @@ scenes/
   main/          level composition: room, props, player and radio
   player/        reusable first-person player rig
   interactables/ reusable interactables (radio)
-  environment/   room shell and furniture scenes
+  environment/   room shell, furniture, lighting and exterior scenes
+  fx/            world post-processing layer
 scripts/
   menu/          main menu logic, pause menu
   player/        player controller, camera, flashlight and HUD
   interactables/ Interactable contract base class + radio
-  world/         code-built room shell
-  settings.gd    Settings autoload (brightness, resolutions, fullscreen, persistence)
-tests/           headless acceptance check
+  graphics/      graphics quality profiles and runtime application
+  world/         code-built room shell and metre-scaled UV meshes
+  settings.gd    persisted video and graphics settings
+materials/       shared PBR material library
+assets/textures/ generated albedo, roughness and normal maps
+shaders/         restrained screen-space finish
+tools/           texture generation and visual capture tools
+tests/           gameplay/settings and graphics acceptance checks
 ```
 
 ## Prototype scope
 - Main menu with Jugar/Configuración and a configuration screen for global
-  brightness, window resolution, internal render resolution and fullscreen
-  (persisted to `user://settings.cfg`), plus an F11 fullscreen hotkey
+  brightness, window resolution, 3D render scale, graphics quality and
+  fullscreen (persisted to `user://settings.cfg`), plus an F11 fullscreen hotkey
+- Desktop Forward+ rendering with a 1280x720 UI reference canvas. At the
+  default 100% scale, 3D follows the actual window render target on resize and
+  fullscreen; optional 75% and 50% scales are explicit performance choices.
+- Low, Medium and High graphics profiles. They scale shadow-map budget,
+  antialiasing, anisotropic filtering, SSAO, glow, reflection probes,
+  volumetric fog and film grain independently of the window resolution.
 - Pause menu on Esc: Continuar, Menú principal (back to the boot menu) and
   Salir; the world freezes while it is open
 - Explorable 8x6 m room with doorway, exit corridor, desk, chair, door,
@@ -66,10 +86,13 @@ tests/           headless acceptance check
   concrete interactable classes
 - Radio that shows "No deberías haber vuelto." for a few seconds through
   the HUD and plays placeholder static audio
-- PS1-style rendering: 426x240 internal viewport upscaled with
-  nearest-neighbor filtering, no anti-aliasing, desaturated high-contrast
-  grading, fog, very dim ambient light plus one warm ceiling lamp and the
-  player flashlight
+- Textured plaster, wood, metal and fabric materials with generated albedo,
+  roughness and normal maps, plus room trim and an exterior night backdrop
+- Warm ceiling practical, cool moonlight through the window, a corridor fill
+  light and a shaped player flashlight, with configurable shadows and
+  atmospheric effects
+- AgX tone mapping, depth and volumetric fog, restrained glow, and a subtle
+  vignette/grain layer drawn below the HUD
 
 ## Next milestones
 1. Add footsteps, ambient loops and real radio audio.

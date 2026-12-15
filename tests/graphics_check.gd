@@ -1,0 +1,468 @@
+extends SceneTree
+## Graphics acceptance check (headless, no window needed):
+##
+##   godot --headless --path . --fixed-fps 60 -s res://tests/graphics_check.gd
+##
+## Verifies the Forward+ desktop configuration, the native-resolution default,
+## the quality-preset data and its application to viewport/environment/
+## reflection probe/post-FX, the independent 3D render scale, the lighting rig
+## (moon/window/lamp/flashlight shadows), textured surfaces and their import
+## settings, the exterior backdrop, and the UI layer ordering.
+## Exits with code 0 when every check passes, 1 otherwise.
+
+const MAIN_SCENE := "res://scenes/main/main.tscn"
+const QUALITY_PROFILES := preload("res://scripts/graphics/quality_profiles.gd")
+const TEXTURE_BASES: Array[String] = [
+	"plaster_wall", "plaster_ceiling", "floor_wood",
+	"furniture_wood", "painted_metal", "fabric",
+]
+const MATERIAL_BASES: Array[String] = [
+	"plaster_wall", "plaster_ceiling", "floor_wood",
+	"furniture_wood", "painted_metal", "fabric",
+]
+
+var failures: Array[String] = []
+var main: Node3D
+var settings: Node
+var graphics: Node
+var env: Environment
+var post_material: ShaderMaterial
+var probe: ReflectionProbe
+var frames := 0
+var checks_done := false
+
+func _initialize() -> void:
+	_check_project_settings()
+	_check_asset_files()
+	settings = root.get_node_or_null("Settings")
+	graphics = root.get_node_or_null("Graphics")
+	if settings == null:
+		failures.append("Settings autoload missing")
+	if graphics == null:
+		failures.append("Graphics autoload missing")
+	if settings == null or graphics == null:
+		_finish()
+		return
+	var packed: Resource = load(MAIN_SCENE)
+	if packed == null or not (packed is PackedScene):
+		failures.append("main.tscn failed to load")
+		_finish()
+		return
+	main = packed.instantiate()
+	root.add_child(main)
+
+func _process(_delta: float) -> bool:
+	if checks_done:
+		return false
+	frames += 1
+	# Room and lamp build their visual nodes in _ready, which runs after the
+	# first tree iteration when the scene is added from _initialize.
+	if frames < 3:
+		return false
+	checks_done = true
+	_run_checks()
+	return false
+
+func _run_checks() -> void:
+	# Let the Settings autoload finish loading first. Resetting during
+	# SceneTree._initialize would be overwritten by its later _ready() load.
+	settings.call("reset_to_defaults")
+	_check_settings_defaults()
+	_check_scene_structure()
+	_check_materials()
+	_check_quality_profiles()
+	_check_quality_application()
+	_check_render_scale_independence()
+	_check_brightness_isolation()
+	await _check_native_window_follow()
+	settings.call("reset_to_defaults")
+	_finish()
+
+## canvas_items keeps the UI reference canvas fixed while the 3D target follows
+## the drawable window size at 100% render scale.
+func _check_native_window_follow() -> void:
+	var original_size := DisplayServer.window_get_size()
+	var resized := Vector2i(960, 540)
+	DisplayServer.window_set_size(resized)
+	for i in 3:
+		await process_frame
+	var actual_size := DisplayServer.window_get_size()
+	_expect(actual_size == resized, "window resize did not reach 960x540")
+	# Godot's headless display driver exposes a 64x64 root and a 4x4 dummy
+	# texture, so only a real display can validate the physical render target.
+	if DisplayServer.get_name() != "headless":
+		_expect(root.size == actual_size,
+				"root viewport size %s does not follow the window %s" % [str(root.size), str(actual_size)])
+		var texture_size := Vector2i(root.get_texture().get_size())
+		_expect(texture_size == actual_size,
+				"native 3D target %s does not match the window %s" % [str(texture_size), str(actual_size)])
+	_expect(is_equal_approx(root.scaling_3d_scale, 1.0),
+			"quality settings changed native render scale during resize")
+	_expect(root.content_scale_size == Vector2i(1280, 720),
+			"window resize changed the 1280x720 UI reference canvas")
+	DisplayServer.window_set_size(original_size)
+	for i in 3:
+		await process_frame
+
+func _check_project_settings() -> void:
+	_expect(
+			str(ProjectSettings.get_setting("rendering/renderer/rendering_method", "")) == "forward_plus",
+			"renderer is not forward_plus")
+	_expect(
+			int(ProjectSettings.get_setting("display/window/size/viewport_width", 0)) == 1280
+			and int(ProjectSettings.get_setting("display/window/size/viewport_height", 0)) == 720,
+			"UI reference viewport is not 1280x720")
+	_expect(
+			str(ProjectSettings.get_setting("display/window/stretch/mode", "")) == "canvas_items",
+			"stretch mode is not canvas_items")
+	_expect(
+			str(ProjectSettings.get_setting("display/window/stretch/aspect", "")) == "expand",
+			"stretch aspect is not expand")
+	_expect(
+			bool(ProjectSettings.get_setting("rendering/anti_aliasing/quality/use_debanding", false)),
+			"debanding is disabled")
+	_expect(
+			int(ProjectSettings.get_setting("rendering/textures/default_filters/anisotropic_filtering_level", 0)) >= 2,
+			"default anisotropic filtering is below 4x")
+	_expect(
+			int(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter", 0)) == 1,
+			"canvas textures are not using linear filtering")
+
+func _check_asset_files() -> void:
+	for base: String in TEXTURE_BASES:
+		for suffix: String in ["albedo", "roughness", "normal"]:
+			var path := "res://assets/textures/%s_%s.png" % [base, suffix]
+			var texture := load(path) as Texture2D
+			if texture == null:
+				failures.append("Missing generated texture: " + path)
+				continue
+			if texture.get_width() != 512 or texture.get_height() != 512:
+				failures.append("%s is not 512x512" % path)
+			var import_cfg := ConfigFile.new()
+			if import_cfg.load(path + ".import") != OK:
+				failures.append("Missing import settings for " + path)
+				continue
+			if not bool(import_cfg.get_value("params", "mipmaps/generate", false)):
+				failures.append("%s does not generate mipmaps" % path)
+			var expected_normal := 1 if suffix == "normal" else 0
+			if int(import_cfg.get_value("params", "compress/normal_map", -1)) != expected_normal:
+				failures.append("%s has the wrong normal-map import flag" % path)
+	for extra: String in [
+			"res://assets/textures/flashlight_cookie.png",
+			"res://assets/textures/night_backdrop.png",
+	]:
+		_expect(load(extra) != null, "Missing generated texture: " + extra)
+	var cookie_texture := load("res://assets/textures/flashlight_cookie.png") as Texture2D
+	var cookie := cookie_texture.get_image() if cookie_texture != null else null
+	if cookie == null or cookie.is_empty():
+		failures.append("Flashlight cookie image could not be read")
+	else:
+		_expect(cookie.get_pixel(cookie.get_width() / 2, cookie.get_height() / 2).r > 0.8,
+				"flashlight cookie hotspot is too dim")
+		_expect(cookie.get_pixel(0, 0).r < 0.05,
+				"flashlight cookie edge does not fade out")
+	_expect(
+			FileAccess.file_exists("res://tools/generate_graphics_assets.py"),
+			"Texture generator tool is missing")
+	_expect(
+			FileAccess.file_exists("res://tools/capture_graphics.gd"),
+			"Visual capture tool is missing")
+
+func _check_settings_defaults() -> void:
+	_expect(settings.get("quality") == "medium", "default quality is not medium")
+	_expect(settings.get("render_scale") == 1.0, "default 3D render scale is not native")
+	_expect(settings.get("brightness") == 1.0, "default brightness is not 1.0")
+	var scales: Array = (load("res://scripts/settings.gd") as Script).get_script_constant_map().get("RENDER_SCALES", [])
+	_expect(scales.size() == 3 and scales[0] == 1.0 and scales[1] == 0.75 and scales[2] == 0.5,
+			"render scale choices are not [1.0, 0.75, 0.5]")
+	var labels: Dictionary = (load("res://scripts/settings.gd") as Script).get_script_constant_map().get("QUALITY_LABELS", {})
+	_expect(labels.get("low") == "Baja" and labels.get("medium") == "Media" and labels.get("high") == "Alta",
+			"quality labels are not the Spanish Baja/Media/Alta")
+	var profile: Dictionary = graphics.get("profile")
+	_expect(not profile.is_empty() and int(profile.get("positional_shadow_atlas_size", 0)) == 4096,
+			"Graphics did not apply the medium profile at boot")
+
+func _check_scene_structure() -> void:
+	var world_env := main.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world_env == null or world_env.environment == null:
+		failures.append("Main scene has no WorldEnvironment")
+	else:
+		env = world_env.environment
+		_expect(int(env.tonemap_mode) == 4, "environment does not use AgX tone mapping")
+		_expect(env.glow_enabled and env.glow_hdr_threshold > 1.0,
+				"glow is not enabled above the HDR threshold")
+		_expect(env.ssao_enabled, "SSAO is not enabled in the medium profile")
+		_expect(env.fog_enabled and int(env.fog_mode) == 1,
+				"depth fog is not enabled")
+		_expect(env.fog_depth_end > env.fog_depth_begin and env.fog_depth_end >= 15.0,
+				"depth fog range is too short")
+		_expect(env.volumetric_fog_enabled and env.volumetric_fog_density > 0.0,
+				"volumetric fog is not enabled in the medium profile")
+		_expect(env.adjustment_enabled, "environment adjustments are disabled")
+		_expect(env.ambient_light_energy <= 0.2, "ambient light is too strong for the horror mood")
+
+	var moon := main.get_node_or_null("LightingRig/Moonlight") as DirectionalLight3D
+	if moon == null:
+		failures.append("Missing shadowed moonlight")
+	else:
+		_expect(moon.shadow_enabled, "moonlight does not cast shadows")
+		_expect(moon.light_energy <= 1.5, "moonlight is overbright")
+		_expect(moon.light_color.b > moon.light_color.r, "moonlight is not cool-tinted")
+		_expect(moon.is_in_group("graphics_quality_light"), "moonlight is not in the quality-light group")
+
+	var window_fill := main.get_node_or_null("LightingRig/WindowFill") as SpotLight3D
+	_expect(window_fill != null, "Missing window fill light")
+	if window_fill != null:
+		_expect(window_fill.spot_range >= 5.0 and window_fill.spot_angle >= 40.0,
+				"window fill light does not cover the room")
+
+	var lamp_light := main.get_node_or_null("CeilingLamp/Light") as OmniLight3D
+	if lamp_light == null:
+		failures.append("Ceiling lamp has no OmniLight3D")
+	else:
+		_expect(lamp_light.shadow_enabled, "ceiling lamp does not cast shadows")
+		_expect(lamp_light.omni_range >= 6.0, "ceiling lamp range is too small")
+		_expect(lamp_light.light_color.r > lamp_light.light_color.b + 0.2,
+				"ceiling lamp is not warm-tinted")
+		_expect(lamp_light.is_in_group("graphics_quality_light"), "ceiling lamp is not in the quality-light group")
+	_expect(main.get_node_or_null("CeilingLamp/Shade") != null, "ceiling lamp shade missing")
+	_expect(main.get_node_or_null("CeilingLamp/Bulb") != null, "ceiling lamp bulb missing")
+
+	var flash := main.get_node_or_null("Player/CameraPivot/Camera3D/Flashlight") as SpotLight3D
+	if flash == null:
+		failures.append("Player flashlight missing")
+	else:
+		_expect(flash.light_projector != null, "flashlight has no soft cookie texture")
+		_expect(flash.shadow_enabled, "flashlight does not cast shadows")
+		_expect(flash.light_energy >= 3.8, "flashlight beam energy is too low to read against the ceiling practical")
+		_expect(flash.spot_range >= 10.0, "flashlight range is too short")
+		_expect(flash.spot_angle <= 40.0, "flashlight cone is too wide")
+		_expect(flash.light_color.b >= flash.light_color.r, "flashlight is not neutral-cool")
+		_expect(flash.is_in_group("graphics_quality_light"), "flashlight is not in the quality-light group")
+
+	var glass := main.get_node_or_null("Window/Glass") as MeshInstance3D
+	if glass == null:
+		failures.append("Window glass mesh missing")
+	else:
+		_expect(glass.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				"window glass still casts a solid shadow")
+	_expect(main.get_node_or_null("Window/FrameTop") != null, "window frame top missing")
+	_expect(main.get_node_or_null("Window/CasingTop") != null, "window casing missing")
+	_expect(main.get_node_or_null("Window/Sill") != null, "window sill missing")
+
+	var backdrop := main.get_node_or_null("Exterior/NightBackdrop") as MeshInstance3D
+	if backdrop == null:
+		failures.append("Night backdrop outside the window is missing")
+	else:
+		_expect(backdrop.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+				"night backdrop casts shadows")
+		var backdrop_material := backdrop.get_surface_override_material(0) as StandardMaterial3D
+		_expect(backdrop_material != null and int(backdrop_material.shading_mode) == 0,
+				"night backdrop is not unshaded")
+	_expect(main.get_node_or_null("Exterior/RoofSilhouette") != null,
+			"exterior roof silhouette missing")
+
+	probe = main.get_node_or_null("LightingRig/ReflectionProbe") as ReflectionProbe
+	if probe == null:
+		failures.append("Reflection probe missing")
+	else:
+		_expect(probe.is_in_group("graphics_reflection_probe"), "reflection probe is not registered")
+		_expect(probe.box_projection and probe.interior and probe.enable_shadows,
+				"reflection probe is not configured for an interior box")
+		_expect(probe.visible, "reflection probe is hidden in the medium profile")
+
+	var room := main.get_node_or_null("Room")
+	_expect(room != null, "procedural room missing")
+	if room != null:
+		_expect(room.get_node_or_null("SkirtingSouth") is MeshInstance3D,
+				"room skirting is missing or should be visual-only")
+		var floor_body := room.get_node_or_null("Floor") as StaticBody3D
+		if floor_body == null:
+			failures.append("room floor collision body missing")
+		else:
+			var floor_meshes := floor_body.find_children("*", "MeshInstance3D", true, false)
+			if floor_meshes.is_empty():
+				failures.append("room floor mesh missing")
+			else:
+				var floor_mesh := (floor_meshes[0] as MeshInstance3D).mesh as ArrayMesh
+				if floor_mesh == null:
+					failures.append("room floor does not use a generated metre-UV mesh")
+				else:
+					var arrays := floor_mesh.surface_get_arrays(0)
+					var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+					var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+					var max_u := 0.0
+					for uv: Vector2 in uvs:
+						max_u = maxf(max_u, absf(uv.x))
+					_expect(max_u > 1.1, "room floor UVs are not measured in metres")
+					_expect(tangents.size() == uvs.size() * 4,
+							"room floor mesh is missing tangents for normal maps")
+		_expect(room.get_node_or_null("CorridorEndWall") != null, "exit corridor is incomplete")
+
+	var post := main.get_node_or_null("PostFX") as CanvasLayer
+	if post == null:
+		failures.append("PostFX layer missing")
+	else:
+		_expect(post.layer == 1, "PostFX layer is not between 3D and the HUD")
+		var overlay := post.get_node_or_null("Overlay") as ColorRect
+		_expect(overlay != null, "PostFX overlay missing")
+		if overlay != null:
+			post_material = overlay.material as ShaderMaterial
+			_expect(post_material != null and post_material.shader != null,
+					"PostFX shader material missing")
+	var hud := main.get_node_or_null("Player/UI") as CanvasLayer
+	_expect(hud != null and hud.layer == 10, "HUD is not on layer 10")
+	var pause := main.get_node_or_null("PauseMenu") as CanvasLayer
+	_expect(pause != null and pause.layer == 20, "pause menu is not on layer 20")
+
+	var light_group := get_nodes_in_group("graphics_quality_light")
+	_expect(light_group.size() >= 3, "quality-light group is missing lights")
+	if post_material != null:
+		_expect(absf(float(post_material.get_shader_parameter("grain_strength"))) > 0.0,
+				"medium grain was not applied to PostFX")
+	var shader := load("res://shaders/post_process.gdshader") as Shader
+	if shader == null:
+		failures.append("post_process.gdshader failed to load")
+	else:
+		_expect(shader.code.contains("hint_screen_texture"), "post shader does not sample the screen")
+		_expect(not shader.code.contains("TIME"), "post grain must be static, not time-animated")
+
+func _check_materials() -> void:
+	for base: String in MATERIAL_BASES:
+		var path := "res://materials/%s.tres" % base
+		var material := load(path) as StandardMaterial3D
+		if material == null:
+			failures.append("Missing material: " + path)
+			continue
+		_expect(material.albedo_texture != null, "%s has no albedo texture" % path)
+		_expect(material.normal_enabled and material.normal_texture != null,
+				"%s has no normal map" % path)
+		_expect(material.roughness_texture != null, "%s has no roughness map" % path)
+		_expect(material.roughness_texture_channel == 0,
+				"%s does not read roughness from the red channel" % path)
+		_expect(material.texture_filter >= 3,
+				"%s does not use linear filtering with mipmaps" % path)
+	var glass := load("res://materials/glass.tres") as StandardMaterial3D
+	_expect(glass != null and glass.transparency == 1 and glass.roughness <= 0.2,
+			"window glass is not transparent and smooth")
+	var lamp_metal := load("res://materials/lamp_metal.tres") as StandardMaterial3D
+	_expect(lamp_metal != null and int(lamp_metal.cull_mode) == 2,
+			"lamp shade does not render both faces")
+
+func _check_quality_profiles() -> void:
+	var low: Dictionary = QUALITY_PROFILES.get_profile("low")
+	var medium: Dictionary = QUALITY_PROFILES.get_profile("medium")
+	var high: Dictionary = QUALITY_PROFILES.get_profile("high")
+	_expect(int(low["positional_shadow_atlas_size"]) < int(medium["positional_shadow_atlas_size"]),
+			"low shadow atlas is not smaller than medium")
+	_expect(int(medium["positional_shadow_atlas_size"]) <= int(high["positional_shadow_atlas_size"]),
+			"high shadow atlas is smaller than medium")
+	_expect(int(low["msaa_3d"]) == 0 and int(medium["msaa_3d"]) == 0 and int(high["msaa_3d"]) == 1,
+			"MSAA is not off/off/2x for low/medium/high")
+	_expect(int(low["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_FXAA
+			and int(medium["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_SMAA
+			and int(high["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_DISABLED,
+			"screen-space AA is not FXAA/SMAA/off for low/medium/high")
+	_expect(not bool(low["ssao"]) and not bool(low["glow"]) and not bool(low["volumetric_fog"]),
+			"low quality still enables expensive effects")
+	_expect(bool(medium["ssao"]) and bool(medium["glow"]) and bool(medium["volumetric_fog"]),
+			"medium quality is missing effects")
+	_expect(bool(high["reflection_probe"]) and bool(medium["reflection_probe"]),
+			"reflection probe is disabled above low")
+	_expect(float(low["grain_strength"]) == 0.0, "low quality still applies film grain")
+	var unknown: Dictionary = QUALITY_PROFILES.get_profile("bogus")
+	_expect(int(unknown["positional_shadow_atlas_size"]) == int(medium["positional_shadow_atlas_size"]),
+			"unknown quality id does not fall back to medium")
+
+func _check_quality_application() -> void:
+	settings.call("set_quality", "low")
+	_expect(graphics.get("profile") != null and str(graphics.get("profile").get("label", "")) == "Baja",
+			"Graphics profile did not switch to low")
+	_expect(root.msaa_3d == Viewport.MSAA_DISABLED, "low profile did not disable MSAA")
+	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA, "FXAA is not enabled")
+	_expect(root.positional_shadow_atlas_size == 2048, "low profile shadow atlas is not 2048")
+	_expect(root.anisotropic_filtering_level == Viewport.ANISOTROPY_2X,
+			"low profile anisotropy is not 2x")
+	_expect(root.use_debanding, "viewport debanding is disabled")
+	_check_environment_switches(false, "low")
+	if probe != null:
+		_expect(not probe.visible, "low profile leaves the reflection probe visible")
+	if post_material != null:
+		_expect(absf(float(post_material.get_shader_parameter("grain_strength"))) < 0.0001,
+				"low profile leaves grain enabled")
+		_expect(float(post_material.get_shader_parameter("vignette_strength")) > 0.0,
+				"low profile removed the vignette")
+
+	settings.call("set_quality", "high")
+	_expect(root.msaa_3d == Viewport.MSAA_2X, "high profile did not enable 2x MSAA")
+	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED,
+			"high profile still blurs the MSAA image with screen-space AA")
+	_expect(root.positional_shadow_atlas_size == 8192, "high profile shadow atlas is not 8192")
+	_expect(root.anisotropic_filtering_level == Viewport.ANISOTROPY_8X,
+			"high profile anisotropy is not 8x")
+	_check_environment_switches(true, "high")
+	if probe != null:
+		_expect(probe.visible, "high profile does not show the reflection probe")
+	if post_material != null:
+		_expect(float(post_material.get_shader_parameter("grain_strength")) > 0.0,
+				"high profile did not configure grain")
+
+	settings.call("set_quality", "medium")
+	_expect(root.msaa_3d == Viewport.MSAA_DISABLED and root.positional_shadow_atlas_size == 4096,
+			"medium profile did not restore the default viewport settings")
+	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA,
+			"medium profile did not restore SMAA")
+	_check_environment_switches(true, "medium")
+
+func _check_environment_switches(enabled: bool, label: String) -> void:
+	if env == null:
+		failures.append("Cannot check %s environment switches without WorldEnvironment" % label)
+		return
+	_expect(env.ssao_enabled == enabled, "%s profile SSAO state wrong" % label)
+	_expect(env.glow_enabled == enabled, "%s profile glow state wrong" % label)
+	_expect(env.volumetric_fog_enabled == enabled,
+			"%s profile volumetric fog state wrong" % label)
+
+func _check_render_scale_independence() -> void:
+	settings.call("set_quality", "low")
+	settings.call("set_render_scale", 0.5)
+	_expect(settings.get("quality") == "low", "changing render scale changed the quality preset")
+	_expect(is_equal_approx(root.scaling_3d_scale, 0.5), "3D render scale not applied to the viewport")
+	_expect(root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR,
+			"3D upscale is not smooth bilinear")
+	_expect(is_equal_approx(root.content_scale_size.x, 1280.0)
+			and is_equal_approx(root.content_scale_size.y, 720.0),
+			"3D render scale altered the UI reference size")
+	settings.call("set_quality", "high")
+	_expect(is_equal_approx(root.scaling_3d_scale, 0.5), "quality change silently altered 3D resolution")
+	settings.call("set_render_scale", 1.0)
+	settings.call("set_quality", "medium")
+
+func _check_brightness_isolation() -> void:
+	if env == null:
+		return
+	var grain_before := 0.0
+	if post_material != null:
+		grain_before = float(post_material.get_shader_parameter("grain_strength"))
+	settings.call("set_brightness", 1.2)
+	_expect(absf(env.adjustment_brightness - 1.2) < 0.001, "brightness did not reach the environment")
+	_expect(absf(env.adjustment_contrast - 1.05) < 0.001,
+			"brightness changed the authored contrast grade")
+	if post_material != null:
+		_expect(absf(float(post_material.get_shader_parameter("grain_strength")) - grain_before) < 0.0001,
+				"brightness altered the post-process profile")
+	settings.call("set_brightness", 1.0)
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
+
+func _finish() -> void:
+	if failures.is_empty():
+		print("[graphics] RESULT: PASS (all checks green)")
+		quit(0)
+	else:
+		for failure: String in failures:
+			print("[graphics] FAIL: ", failure)
+		print("[graphics] RESULT: FAIL (", failures.size(), " problem(s))")
+		quit(1)

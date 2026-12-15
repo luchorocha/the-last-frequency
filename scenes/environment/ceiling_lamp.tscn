@@ -1,51 +1,89 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
-[sub_resource type="StandardMaterial3D" id="mat_metal"]
-albedo_color = Color(0.09, 0.1, 0.09, 1)
-metallic = 0.5
-roughness = 0.5
+[ext_resource type="Material" path="res://materials/lamp_metal.tres" id="1_metal"]
 
 [sub_resource type="StandardMaterial3D" id="mat_bulb"]
 albedo_color = Color(1, 0.9, 0.7, 1)
 emission_enabled = true
-emission = Color(1, 0.85, 0.6, 1)
-emission_energy_multiplier = 4.0
+emission = Color(1, 0.8, 0.52, 1)
+emission_energy_multiplier = 5.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_canopy"]
+top_radius = 0.09
+bottom_radius = 0.1
+height = 0.035
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_rod"]
-top_radius = 0.02
-bottom_radius = 0.02
+top_radius = 0.018
+bottom_radius = 0.018
 height = 0.3
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_shade"]
-top_radius = 0.06
-bottom_radius = 0.2
-height = 0.16
+top_radius = 0.07
+bottom_radius = 0.27
+height = 0.2
+cap_bottom = false
+
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+inner_radius = 0.24
+outer_radius = 0.275
+rings = 24
+ring_segments = 10
 
 [sub_resource type="SphereMesh" id="SphereMesh_bulb"]
 radius = 0.05
 height = 0.1
 
+[sub_resource type="SphereMesh" id="SphereMesh_filament"]
+radius = 0.022
+height = 0.07
+
 [node name="CeilingLamp" type="Node3D"]
+
+[node name="Canopy" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0175, 0)
+mesh = SubResource("CylinderMesh_canopy")
+surface_material_override/0 = ExtResource("1_metal")
 
 [node name="Rod" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.15, 0)
 mesh = SubResource("CylinderMesh_rod")
-surface_material_override/0 = SubResource("mat_metal")
+surface_material_override/0 = ExtResource("1_metal")
 
 [node name="Shade" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.38, 0)
+position = Vector3(0, -0.37, 0)
+cast_shadow = 0
 mesh = SubResource("CylinderMesh_shade")
-surface_material_override/0 = SubResource("mat_metal")
+surface_material_override/0 = ExtResource("1_metal")
+
+[node name="ShadeRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.47, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_rim")
+surface_material_override/0 = ExtResource("1_metal")
 
 [node name="Bulb" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.47, 0)
+position = Vector3(0, -0.49, 0)
 cast_shadow = 0
 mesh = SubResource("SphereMesh_bulb")
 surface_material_override/0 = SubResource("mat_bulb")
 
-[node name="Light" type="OmniLight3D" parent="."]
-position = Vector3(0, -0.56, 0)
-light_color = Color(1, 0.78, 0.55, 1)
-light_energy = 2.5
-omni_range = 8.0
+[node name="Filament" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.53, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_filament")
+surface_material_override/0 = SubResource("mat_bulb")
+
+[node name="Light" type="OmniLight3D" parent="." groups=["graphics_quality_light"]]
+position = Vector3(0, -0.6, 0)
+light_color = Color(1, 0.76, 0.5, 1)
+light_energy = 2.7
+light_specular = 0.6
+light_volumetric_fog_energy = 1.4
+light_size = 0.14
 shadow_enabled = true
+shadow_bias = 0.08
+shadow_normal_bias = 1.2
+shadow_blur = 1.5
+omni_range = 8.5
+omni_attenuation = 1.1

@@ -1,8 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=12 format=3]
 
-[sub_resource type="StandardMaterial3D" id="mat_wood"]
-albedo_color = Color(0.15, 0.11, 0.07, 1)
-roughness = 0.9
+[ext_resource type="Script" path="res://scripts/world/uv_box_auto.gd" id="1_uv"]
+[ext_resource type="Material" path="res://materials/furniture_wood.tres" id="2_wood"]
+[ext_resource type="Material" path="res://materials/fabric.tres" id="3_fabric"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_seat"]
 size = Vector3(0.44, 0.05, 0.44)
@@ -13,40 +13,57 @@ size = Vector3(0.44, 0.5, 0.05)
 [sub_resource type="BoxMesh" id="BoxMesh_leg"]
 size = Vector3(0.05, 0.43, 0.05)
 
+[sub_resource type="BoxMesh" id="BoxMesh_cushion"]
+size = Vector3(0.38, 0.035, 0.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_backpad"]
+size = Vector3(0.36, 0.38, 0.03)
+
 [sub_resource type="BoxShape3D" id="BoxShape_chair"]
 size = Vector3(0.44, 0.97, 0.44)
 
 [node name="Chair" type="StaticBody3D"]
+script = ExtResource("1_uv")
 
 [node name="Seat" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.45, 0)
 mesh = SubResource("BoxMesh_seat")
-surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="SeatCushion" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.487, -0.01)
+mesh = SubResource("BoxMesh_cushion")
+surface_material_override/0 = ExtResource("3_fabric")
 
 [node name="Back" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.72, 0.2)
 mesh = SubResource("BoxMesh_back")
-surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="BackPad" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.73, 0.168)
+mesh = SubResource("BoxMesh_backpad")
+surface_material_override/0 = ExtResource("3_fabric")
 
 [node name="Leg1" type="MeshInstance3D" parent="."]
 position = Vector3(-0.19, 0.215, -0.19)
 mesh = SubResource("BoxMesh_leg")
-surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/0 = ExtResource("2_wood")
 
 [node name="Leg2" type="MeshInstance3D" parent="."]
 position = Vector3(0.19, 0.215, -0.19)
 mesh = SubResource("BoxMesh_leg")
-surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/0 = ExtResource("2_wood")
 
 [node name="Leg3" type="MeshInstance3D" parent="."]
 position = Vector3(-0.19, 0.215, 0.19)
 mesh = SubResource("BoxMesh_leg")
-surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/0 = ExtResource("2_wood")
 
 [node name="Leg4" type="MeshInstance3D" parent="."]
 position = Vector3(0.19, 0.215, 0.19)
 mesh = SubResource("BoxMesh_leg")
-surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/0 = ExtResource("2_wood")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.485, 0)

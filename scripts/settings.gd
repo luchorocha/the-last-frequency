@@ -1,17 +1,22 @@
 extends Node
-## Global game settings autoload: brightness, window resolution, internal
-## render resolution and fullscreen. Persisted to user://settings.cfg so
-## choices survive between runs, and re-applied to any WorldEnvironment
-## that enters the tree. Also owns the F11 fullscreen hotkey.
+## Global game settings autoload: brightness, window resolution, 3D render
+## scale, graphics quality and fullscreen. Persisted to user://settings.cfg
+## so choices survive between runs. Display-mode settings are applied here;
+## the Graphics autoload listens for `changed` and applies rendering quality,
+## brightness and viewport settings. Also owns the F11 fullscreen hotkey.
+
+signal changed
 
 const CONFIG_PATH := "user://settings.cfg"
 const SECTION := "video"
+const CONFIG_VERSION := 2
 const BRIGHTNESS_MIN := 0.5
 const BRIGHTNESS_MAX := 1.5
 
 const DEFAULT_BRIGHTNESS := 1.0
 const DEFAULT_WINDOW_SIZE := Vector2i(1280, 720)
-const DEFAULT_INTERNAL_SIZE := Vector2i(426, 240)
+const DEFAULT_RENDER_SCALE := 1.0
+const DEFAULT_QUALITY := "medium"
 const DEFAULT_FULLSCREEN := false
 
 ## Preset OS window resolutions offered in the configuration screen.
@@ -21,16 +26,20 @@ const WINDOW_SIZES: Array[Vector2i] = [
 	Vector2i(1600, 900),
 	Vector2i(1920, 1080),
 ]
-## Preset internal render resolutions (the PS1-style pixel grid).
-const INTERNAL_SIZES: Array[Vector2i] = [
-	Vector2i(320, 180),
-	Vector2i(426, 240),
-	Vector2i(640, 360),
-]
+## Explicit 3D render scales. 1.0 renders 3D at the real window resolution.
+const RENDER_SCALES: Array[float] = [1.0, 0.75, 0.5]
+const RENDER_SCALE_LABELS: Array[String] = ["Nativa (100%)", "75%", "50%"]
+const QUALITY_IDS: Array[String] = ["low", "medium", "high"]
+const QUALITY_LABELS := {
+	"low": "Baja",
+	"medium": "Media",
+	"high": "Alta",
+}
 
 var brightness: float = DEFAULT_BRIGHTNESS
 var window_size: Vector2i = DEFAULT_WINDOW_SIZE
-var internal_size: Vector2i = DEFAULT_INTERNAL_SIZE
+var render_scale: float = DEFAULT_RENDER_SCALE
+var quality: String = DEFAULT_QUALITY
 var fullscreen: bool = DEFAULT_FULLSCREEN
 
 func _ready() -> void:
@@ -38,8 +47,7 @@ func _ready() -> void:
 	# frozen, so this autoload keeps processing input.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load()
-	get_tree().node_added.connect(_on_node_added)
-	apply()
+	_apply_display()
 
 func _unhandled_input(event: InputEvent) -> void:
 	# is_action_pressed() ignores key echo events: holding F11 toggles once.
@@ -48,62 +56,56 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_brightness(value: float) -> void:
 	brightness = clampf(value, BRIGHTNESS_MIN, BRIGHTNESS_MAX)
-	_apply_brightness()
 	_save()
+	changed.emit()
 
 func set_window_size(value: Vector2i) -> void:
+	if value.x <= 0 or value.y <= 0:
+		return
 	window_size = value
 	_apply_window_size()
 	_save()
+	changed.emit()
 
-func set_internal_size(value: Vector2i) -> void:
-	internal_size = value
-	_apply_internal_size()
+func set_render_scale(value: float) -> void:
+	var scale := _sanitize_render_scale(value)
+	render_scale = scale
 	_save()
+	changed.emit()
+
+func set_quality(value: String) -> void:
+	quality = _sanitize_quality(value)
+	_save()
+	changed.emit()
 
 func set_fullscreen(value: bool) -> void:
 	fullscreen = value
 	_apply_fullscreen()
 	_save()
+	changed.emit()
 
 ## Restores every setting to its default and persists the result.
 func reset_to_defaults() -> void:
 	brightness = DEFAULT_BRIGHTNESS
 	window_size = DEFAULT_WINDOW_SIZE
-	internal_size = DEFAULT_INTERNAL_SIZE
+	render_scale = DEFAULT_RENDER_SCALE
+	quality = DEFAULT_QUALITY
 	fullscreen = DEFAULT_FULLSCREEN
-	apply()
+	_apply_display()
 	_save()
+	changed.emit()
 
-func apply() -> void:
-	_apply_brightness()
-	_apply_internal_size()
+## Reloads persisted settings and reapplies them. Useful after external
+## configuration changes and for exercising migration paths.
+func reload() -> void:
+	_load()
+	_apply_display()
+	changed.emit()
+
+func _apply_display() -> void:
 	_apply_window_size()
 	# Mode last: leaving fullscreen must restore the chosen window size.
 	_apply_fullscreen()
-
-func _on_node_added(node: Node) -> void:
-	# Settings made in the menu must apply to the game world as soon as it
-	# loads, without the world having to know about the settings manager.
-	if node is WorldEnvironment:
-		_apply_brightness_to(node.environment)
-
-func _apply_brightness() -> void:
-	for node in get_tree().root.find_children("*", "WorldEnvironment", true, false):
-		_apply_brightness_to((node as WorldEnvironment).environment)
-
-func _apply_brightness_to(env: Environment) -> void:
-	if env == null:
-		return
-	env.adjustment_enabled = true
-	env.adjustment_brightness = brightness
-
-func _apply_internal_size() -> void:
-	# In viewport stretch mode the internal render resolution is the root
-	# window's content scale size: the scene renders into that texture and
-	# the stretch transform scales it up to the OS window (which is kept
-	# separate via DisplayServer.window_set_size).
-	get_window().content_scale_size = internal_size
 
 func _apply_window_size() -> void:
 	DisplayServer.window_set_size(window_size)
@@ -115,9 +117,11 @@ func _apply_fullscreen() -> void:
 
 func _save() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value(SECTION, "version", CONFIG_VERSION)
 	cfg.set_value(SECTION, "brightness", brightness)
 	cfg.set_value(SECTION, "window_size", window_size)
-	cfg.set_value(SECTION, "internal_size", internal_size)
+	cfg.set_value(SECTION, "render_scale", render_scale)
+	cfg.set_value(SECTION, "quality", quality)
 	cfg.set_value(SECTION, "fullscreen", fullscreen)
 	cfg.save(CONFIG_PATH)
 
@@ -125,9 +129,34 @@ func _load() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(CONFIG_PATH) != OK:
 		return
+	var version := int(cfg.get_value(SECTION, "version", 0))
 	brightness = clampf(
-			cfg.get_value(SECTION, "brightness", DEFAULT_BRIGHTNESS),
+			float(cfg.get_value(SECTION, "brightness", DEFAULT_BRIGHTNESS)),
 			BRIGHTNESS_MIN, BRIGHTNESS_MAX)
-	window_size = cfg.get_value(SECTION, "window_size", DEFAULT_WINDOW_SIZE)
-	internal_size = cfg.get_value(SECTION, "internal_size", DEFAULT_INTERNAL_SIZE)
+	var loaded_window: Variant = cfg.get_value(SECTION, "window_size", DEFAULT_WINDOW_SIZE)
+	if loaded_window is Vector2i and loaded_window.x > 0 and loaded_window.y > 0:
+		window_size = loaded_window
+	else:
+		window_size = DEFAULT_WINDOW_SIZE
 	fullscreen = bool(cfg.get_value(SECTION, "fullscreen", DEFAULT_FULLSCREEN))
+	if version < CONFIG_VERSION or cfg.has_section_key(SECTION, "internal_size"):
+		# Version 1 stored a fixed low internal resolution (for example
+		# 426x240). Migrate to native rendering; never reuse the old key.
+		render_scale = DEFAULT_RENDER_SCALE
+		quality = DEFAULT_QUALITY
+		_save()
+	else:
+		render_scale = _sanitize_render_scale(
+				cfg.get_value(SECTION, "render_scale", DEFAULT_RENDER_SCALE))
+		quality = _sanitize_quality(
+				str(cfg.get_value(SECTION, "quality", DEFAULT_QUALITY)))
+
+func _sanitize_render_scale(value: Variant) -> float:
+	var candidate := float(value)
+	for supported: float in RENDER_SCALES:
+		if absf(candidate - supported) < 0.001:
+			return supported
+	return DEFAULT_RENDER_SCALE
+
+func _sanitize_quality(value: String) -> String:
+	return value if QUALITY_IDS.has(value) else DEFAULT_QUALITY
