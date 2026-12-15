@@ -22,7 +22,6 @@ var hidden_panel_body: StaticBody3D
 func _ready() -> void:
 	add_to_group("chapter_progression")
 	_build_wings()
-	_add_prop("Phone message", Vector3(3, 1.1, -1.8), "Escuchar el mensaje", "Brian... necesito que vuelvas a la casa de tus padres. Algo pasó ahí. Hay algo que tenés que encontrar.", "original_message_heard")
 	_add_prop("Clock", Vector3(1.35, 1.4, -5.1), "Examinar el reloj", "El mecanismo intenta avanzar. Las agujas siguen detenidas.", "hall_explored")
 	_add_prop("Family photographs", Vector3(2.55, 1.55, -10.7), "Mirar las fotografías", "Brian entre sus padres. La imagen está desteñida; detrás, alguien anotó una fecha y luego la tachó.", "hall_explored")
 	_add_prop("Spare fuse", Vector3(-2.7, 0.7, -14.0), "Tomar el fusible", "Un fusible de repuesto, envuelto en papel. Todavía parece utilizable.", "fuse_found")

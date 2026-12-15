@@ -23,6 +23,9 @@ func open() -> void:
 		return
 	is_open = true
 	visible = true
+	var player := get_parent().get_node_or_null("Player") as CharacterBody3D
+	if player != null:
+		player.velocity = Vector3.ZERO
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	continue_button.grab_focus()
@@ -31,7 +34,10 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
-	SceneTransition.change_scene("res://scenes/main/main.tscn")
+	visible = false
+	get_tree().paused = false
+	get_viewport().gui_release_focus()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _on_continue_pressed() -> void:
 	close()
