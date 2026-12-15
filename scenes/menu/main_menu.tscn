@@ -1,0 +1,137 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/menu/main_menu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.03, 1)
+
+[node name="MenuPanel" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuBox" type="VBoxContainer" parent="MenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MenuPanel/MenuBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "LA ÚLTIMA FRECUENCIA"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="MenuPanel/MenuBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(170, 0)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 13
+text = "Jugar"
+
+[node name="SettingsButton" type="Button" parent="MenuPanel/MenuBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(170, 0)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 13
+text = "Configuración"
+
+[node name="ConfigPanel" type="CenterContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConfigBox" type="VBoxContainer" parent="ConfigPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ConfigTitle" type="Label" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Configuración"
+horizontal_alignment = 1
+
+[node name="BrightnessRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BrightnessLabel" type="Label" parent="ConfigPanel/ConfigBox/BrightnessRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Brillo"
+
+[node name="BrightnessSlider" type="HSlider" parent="ConfigPanel/ConfigBox/BrightnessRow"]
+custom_minimum_size = Vector2(110, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.5
+max_value = 1.5
+step = 0.05
+value = 1.0
+
+[node name="BrightnessValue" type="Label" parent="ConfigPanel/ConfigBox/BrightnessRow"]
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "1.00"
+
+[node name="WindowRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="WindowLabel" type="Label" parent="ConfigPanel/ConfigBox/WindowRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Resolución de ventana"
+
+[node name="WindowSizeOption" type="OptionButton" parent="ConfigPanel/ConfigBox/WindowRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+
+[node name="InternalRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="InternalLabel" type="Label" parent="ConfigPanel/ConfigBox/InternalRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Resolución interna"
+
+[node name="InternalSizeOption" type="OptionButton" parent="ConfigPanel/ConfigBox/InternalRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Volver"
+
+[connection signal="pressed" from="MenuPanel/MenuBox/PlayButton" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="MenuPanel/MenuBox/SettingsButton" to="." method="_on_settings_pressed"]
+[connection signal="value_changed" from="ConfigPanel/ConfigBox/BrightnessRow/BrightnessSlider" to="." method="_on_brightness_changed"]
+[connection signal="item_selected" from="ConfigPanel/ConfigBox/WindowRow/WindowSizeOption" to="." method="_on_window_size_selected"]
+[connection signal="item_selected" from="ConfigPanel/ConfigBox/InternalRow/InternalSizeOption" to="." method="_on_internal_size_selected"]
+[connection signal="pressed" from="ConfigPanel/ConfigBox/BackButton" to="." method="_on_back_pressed"]

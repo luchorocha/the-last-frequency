@@ -8,16 +8,24 @@ A tiny first-person retro horror prototype built with Godot 4 and GDScript. No e
 3. Press F6/F5 or the Play button.
 
 ## Validation
-Headless acceptance check — instantiates the standalone player and radio
-scenes, loads the room main scene, then exercises movement, sprinting, the
-flashlight, the contextual prompt and the radio interaction (message shown,
-and a single held E key press activates exactly once). Exit code 0 = pass:
+Headless acceptance check — walks the main menu and configuration screen
+(brightness, window and render resolution), instantiates the standalone
+player and radio scenes, loads the room main scene, then exercises
+movement, sprinting, the flashlight, the contextual prompt and the radio
+interaction (message shown, and a single held E key press activates exactly
+once). Exit code 0 = pass:
 
 ```sh
 godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
 ```
 
 ## Controls
+Menu (mouse or keyboard):
+- Jugar: start the game
+- Configuración: brightness and resolution settings
+- Volver: back to the main menu
+
+In game:
 - WASD: move
 - Mouse: look
 - Shift: run
@@ -28,18 +36,24 @@ godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
 ## Structure
 ```
 scenes/
+  menu/          main menu and configuration screen
   main/          level composition: room, props, player and radio
   player/        reusable first-person player rig
   interactables/ reusable interactables (radio)
   environment/   room shell and furniture scenes
 scripts/
+  menu/          main menu logic
   player/        player controller, camera, flashlight and HUD
   interactables/ Interactable contract base class + radio
   world/         code-built room shell
+  settings.gd    Settings autoload (brightness, resolutions, persistence)
 tests/           headless acceptance check
 ```
 
 ## Prototype scope
+- Main menu with Jugar/Configuración and a configuration screen for global
+  brightness, window resolution and internal render resolution (persisted
+  to `user://settings.cfg`)
 - Explorable 8x6 m room with doorway, exit corridor, desk, chair, door,
   window and ceiling lamp — native primitives only
 - Modular FPS controller: WASD, sprint, mouse look, gravity, collision,

@@ -3,14 +3,17 @@ extends SceneTree
 ##
 ##   godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
 ##
-## Verifies: main scene loads with no missing resources, the settings
-## manager applies and persists brightness plus both resolutions, the
-## modular player scene matches the spec, the radio interactable honors
-## the interaction contract, every input action is bound, and the existing
-## controls work (WASD movement, sprint, flashlight toggle, E interaction).
+## Verifies: the game boots into the main menu (Jugar/Configuración) with a
+## working configuration screen, the settings manager applies and persists
+## brightness plus both resolutions, the main scene loads with no missing
+## resources, the modular player scene matches the spec, the radio
+## interactable honors the interaction contract, every input action is
+## bound, and the existing controls work (WASD movement, sprint,
+## flashlight toggle, E interaction).
 ## Exits with code 0 when every check passes, 1 otherwise.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
 const RADIO_SCENE := "res://scenes/interactables/radio.tscn"
 const RADIO_MESSAGE := "No deberías haber vuelto."
@@ -39,6 +42,8 @@ var frames := 0
 var setup_done := false
 var ready_wait := 0
 var settings_checked := false
+var menu_phase := 0
+var menu_node: Control
 var player_scene_node: Node3D
 var player_scene_phase := 0
 var radio_scene_node: Node3D
@@ -74,6 +79,16 @@ func _process(_delta: float) -> bool:
 	if not settings_checked:
 		settings_checked = true
 		_verify_settings()
+		return false
+	if menu_phase == 0:
+		_start_menu_check()
+		return false
+	if menu_phase == 1:
+		# _ready has run by now (deferred one frame after entering the tree).
+		_verify_menu()
+		if menu_node != null:
+			menu_node.queue_free()
+		menu_phase = 2
 		return false
 	if player_scene_phase == 0:
 		_start_player_scene_check()
@@ -187,6 +202,141 @@ func _process(_delta: float) -> bool:
 				_finish()
 				return true
 	return false
+
+func _start_menu_check() -> void:
+	var packed: Resource = load(MENU_SCENE)
+	if packed == null or not (packed is PackedScene):
+		failures.append("main_menu.tscn failed to load (missing resource or parse error)")
+		menu_phase = 2
+		return
+	menu_node = packed.instantiate()
+	root.add_child(menu_node)
+	menu_phase = 1
+
+## Main menu: boots the game, opens the configuration screen, and drives
+## the Settings manager from its controls.
+func _verify_menu() -> void:
+	# The game must boot into the menu, not straight into the room.
+	var boot: String = ProjectSettings.get_setting("application/run/main_scene", "")
+	if boot != MENU_SCENE:
+		failures.append("main_scene is '%s' (expected the menu '%s')" % [boot, MENU_SCENE])
+
+	var settings: Node = root.get_node_or_null("Settings")
+	if settings == null:
+		failures.append("Settings autoload missing while checking the menu")
+		return
+	if menu_node == null:
+		return
+
+	var menu_panel: Control = menu_node.get_node_or_null("MenuPanel")
+	var config_panel: Control = menu_node.get_node_or_null("ConfigPanel")
+	var play: Button = menu_node.get_node_or_null("MenuPanel/MenuBox/PlayButton")
+	var settings_btn: Button = menu_node.get_node_or_null("MenuPanel/MenuBox/SettingsButton")
+	var back: Button = menu_node.get_node_or_null("ConfigPanel/ConfigBox/BackButton")
+	var slider: HSlider = menu_node.get_node_or_null("ConfigPanel/ConfigBox/BrightnessRow/BrightnessSlider")
+	var value_label: Label = menu_node.get_node_or_null("ConfigPanel/ConfigBox/BrightnessRow/BrightnessValue")
+	var win_opt: OptionButton = menu_node.get_node_or_null("ConfigPanel/ConfigBox/WindowRow/WindowSizeOption")
+	var int_opt: OptionButton = menu_node.get_node_or_null("ConfigPanel/ConfigBox/InternalRow/InternalSizeOption")
+	if menu_panel == null or config_panel == null or play == null or settings_btn == null \
+			or back == null or slider == null or value_label == null \
+			or win_opt == null or int_opt == null:
+		failures.append("main_menu.tscn is missing menu or configuration controls")
+		return
+
+	# Boot state: main menu visible, configuration hidden.
+	if not menu_panel.visible:
+		failures.append("Main menu panel hidden at boot")
+	if config_panel.visible:
+		failures.append("Configuration panel visible at boot")
+
+	# Spanish UI labels.
+	if play.text != "Jugar":
+		failures.append("Play button label wrong (got '%s')" % play.text)
+	if settings_btn.text != "Configuración":
+		failures.append("Settings button label wrong (got '%s')" % settings_btn.text)
+	if back.text != "Volver":
+		failures.append("Back button label wrong (got '%s')" % back.text)
+
+	# Brightness slider range and preset-driven resolution options.
+	if slider.min_value != 0.5 or slider.max_value != 1.5:
+		failures.append("Brightness slider range wrong (%s..%s)" % [str(slider.min_value), str(slider.max_value)])
+	var settings_constants: Dictionary = (load(SETTINGS_SCRIPT) as Script).get_script_constant_map()
+	var window_sizes: Array = settings_constants.get("WINDOW_SIZES", [])
+	var internal_sizes: Array = settings_constants.get("INTERNAL_SIZES", [])
+	if win_opt.item_count != window_sizes.size():
+		failures.append("Window resolution options %d (expected %d)" % [win_opt.item_count, window_sizes.size()])
+	if int_opt.item_count != internal_sizes.size():
+		failures.append("Internal resolution options %d (expected %d)" % [int_opt.item_count, internal_sizes.size()])
+	if win_opt.selected != 1 or int_opt.selected != 1:
+		failures.append("Default resolutions not preselected (window=%d internal=%d)" % [win_opt.selected, int_opt.selected])
+
+	# Every control is wired to the menu script.
+	if play.pressed.get_connections().is_empty():
+		failures.append("Jugar button is not wired")
+	if settings_btn.pressed.get_connections().is_empty():
+		failures.append("Configuración button is not wired")
+	if back.pressed.get_connections().is_empty():
+		failures.append("Volver button is not wired")
+	if slider.value_changed.get_connections().is_empty():
+		failures.append("Brightness slider is not wired")
+	if win_opt.item_selected.get_connections().is_empty():
+		failures.append("Window resolution option is not wired")
+	if int_opt.item_selected.get_connections().is_empty():
+		failures.append("Internal resolution option is not wired")
+
+	# Jugar must point at the real game scene.
+	var menu_constants: Dictionary = (menu_node.get_script() as Script).get_script_constant_map()
+	if menu_constants.get("GAME_SCENE", "") != MAIN_SCENE:
+		failures.append("GAME_SCENE is '%s' (expected '%s')" % [str(menu_constants.get("GAME_SCENE", "")), MAIN_SCENE])
+
+	# Navigation: Configuración opens the configuration screen.
+	settings_btn.pressed.emit()
+	if menu_panel.visible or not config_panel.visible:
+		failures.append("Configuración button did not open the configuration screen")
+
+	# Brightness: slider -> Settings -> world environment -> persistence.
+	slider.value_changed.emit(1.3)
+	if absf(float(settings.get("brightness")) - 1.3) > 0.001:
+		failures.append("Brightness slider did not update Settings (got %s)" % str(settings.get("brightness")))
+	if value_label.text != "1.30":
+		failures.append("Brightness value label wrong (got '%s')" % value_label.text)
+	var env := _world_environment()
+	if env == null or env.environment == null:
+		failures.append("No WorldEnvironment to receive menu brightness")
+	elif absf(env.environment.adjustment_brightness - 1.3) > 0.001:
+		failures.append("Menu brightness not applied to world (got %s)" % str(env.environment.adjustment_brightness))
+
+	# Window resolution: option -> Settings -> OS window.
+	win_opt.item_selected.emit(0)
+	if settings.get("window_size") != Vector2i(960, 540):
+		failures.append("Window option did not update Settings (got %s)" % str(settings.get("window_size")))
+	if DisplayServer.window_get_size() != Vector2i(960, 540):
+		failures.append("Window option did not resize the OS window (got %s)" % str(DisplayServer.window_get_size()))
+
+	# Internal resolution: option -> Settings -> render texture.
+	int_opt.item_selected.emit(0)
+	if settings.get("internal_size") != Vector2i(320, 180):
+		failures.append("Internal option did not update Settings (got %s)" % str(settings.get("internal_size")))
+	if root.get_texture().get_size() != Vector2(320, 180):
+		failures.append("Internal option did not resize the render texture (got %s)" % str(root.get_texture().get_size()))
+
+	# Navigation: Volver returns to the main menu.
+	back.pressed.emit()
+	if not menu_panel.visible or config_panel.visible:
+		failures.append("Volver button did not return to the main menu")
+
+	# Leave defaults behind for the rest of the run and the next boot.
+	settings.call("reset_to_defaults")
+	if settings.get("brightness") != 1.0 or settings.get("window_size") != Vector2i(1280, 720) \
+			or settings.get("internal_size") != Vector2i(426, 240):
+		failures.append("Menu checks did not restore default settings")
+	if DisplayServer.window_get_size() != Vector2i(1280, 720):
+		failures.append("Menu checks did not restore the OS window size")
+	if root.get_texture().get_size() != Vector2(426, 240):
+		failures.append("Menu checks did not restore the render texture")
+	if env != null and env.environment != null and absf(env.environment.adjustment_brightness - 1.0) > 0.001:
+		failures.append("Menu checks did not restore world brightness")
+	print("[phase1] menu checks done (boot scene, navigation, settings controls)")
 
 ## Settings autoload: global brightness must reach the world environment,
 ## both resolutions must apply, and everything must survive a save/load.
