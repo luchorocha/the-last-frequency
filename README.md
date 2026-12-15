@@ -8,8 +8,10 @@ A tiny first-person retro horror prototype built with Godot 4 and GDScript. No e
 3. Press F6/F5 or the Play button.
 
 ## Validation
-Headless acceptance check — loads the main scene and exercises movement,
-sprinting, the flashlight and the radio interaction (exit code 0 = pass):
+Headless acceptance check — instantiates the standalone player and radio
+scenes, loads the room main scene, then exercises movement, sprinting, the
+flashlight, the contextual prompt and the radio interaction (message shown,
+and a single held E key press activates exactly once). Exit code 0 = pass:
 
 ```sh
 godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
@@ -20,22 +22,41 @@ godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
 - Mouse: look
 - Shift: run
 - F: toggle flashlight
-- E: interact with the radio
+- E: interact (the `[E] ...` prompt appears while aiming at the radio)
 - Esc: release mouse; click to recapture
 
+## Structure
+```
+scenes/
+  main/          level composition: room, props, player and radio
+  player/        reusable first-person player rig
+  interactables/ reusable interactables (radio)
+  environment/   room shell and furniture scenes
+scripts/
+  player/        player controller, camera, flashlight and HUD
+  interactables/ Interactable contract base class + radio
+  world/         code-built room shell
+tests/           headless acceptance check
+```
+
 ## Prototype scope
-- Procedurally-built corridor environment
-- First-person controller with collision and gravity
-- Flashlight
-- Interaction ray and contextual prompt
-- A radio interaction that prints a narrative line to the Output panel
-- Low internal viewport resolution and Compatibility renderer
+- Explorable 8x6 m room with doorway, exit corridor, desk, chair, door,
+  window and ceiling lamp — native primitives only
+- Modular FPS controller: WASD, sprint, mouse look, gravity, collision,
+  normalized diagonals, independent yaw/pitch
+- Flashlight and camera interaction ray with a contextual prompt
+- Interaction contract `interact(actor)` — the player never couples to
+  concrete interactable classes
+- Radio that shows "No deberías haber vuelto." for a few seconds through
+  the HUD and plays placeholder static audio
+- PS1-style rendering: 426x240 internal viewport upscaled with
+  nearest-neighbor filtering, no anti-aliasing, desaturated high-contrast
+  grading, fog, very dim ambient light plus one warm ceiling lamp and the
+  player flashlight
 
 ## Next milestones
-1. Replace blockout geometry with modular environment scenes.
-2. Add footsteps, ambient loops and radio audio.
-3. Implement a proper interaction interface and dialogue/subtitle UI.
-4. Add inventory and objective tracking.
-5. Add a simple enemy state machine and a short playable chapter.
+1. Add footsteps, ambient loops and real radio audio.
+2. Add inventory and objective tracking.
+3. Add a simple enemy state machine and a short playable chapter.
 
-This is a graybox prototype, not a finished art pass.
+This is a prototype, not a finished art pass.
