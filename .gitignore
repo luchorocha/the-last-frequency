@@ -5,3 +5,7 @@
 *.pck
 *.zip
 export_presets.cfg
+
+# Godot Android export-template output (regenerated locally)
+/android/build/
+/android/.build_version
