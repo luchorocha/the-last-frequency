@@ -22,8 +22,8 @@ var hidden_panel_body: StaticBody3D
 func _ready() -> void:
 	add_to_group("chapter_progression")
 	_build_wings()
-	_add_prop("Clock", Vector3(1.35, 1.4, -5.1), "Examinar el reloj", "El mecanismo intenta avanzar. Las agujas siguen detenidas.", "hall_explored")
-	_add_prop("Family photographs", Vector3(2.55, 1.55, -10.7), "Mirar las fotografías", "Brian entre sus padres. La imagen está desteñida; detrás, alguien anotó una fecha y luego la tachó.", "hall_explored")
+	_add_prop("Clock", Vector3(3.65, 1.4, -1.5), "Examinar el reloj", "El mecanismo intenta avanzar. Las agujas siguen detenidas.", "hall_explored")
+	_add_prop("Family photographs", Vector3(3.65, 1.55, -10.7), "Mirar las fotografías", "Brian entre sus padres. La imagen está desteñida; detrás, alguien anotó una fecha y luego la tachó.", "hall_explored")
 	_add_prop("Spare fuse", Vector3(-2.7, 0.7, -14.0), "Tomar el fusible", "Un fusible de repuesto, envuelto en papel. Todavía parece utilizable.", "fuse_found")
 	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "El circuito del estudio está abierto. [E] de nuevo para instalar el repuesto.", "fuse_box")
 	_add_prop("Research note 1", Vector3(-2.0, 0.85, -18.4), "Leer la anotación", "NO ES UNA EMISORA. ESTÁ RESPONDIENDO.", "document_1")
@@ -69,8 +69,8 @@ func _input(event: InputEvent) -> void:
 
 func _build_wings() -> void:
 	# Extension from the original bedroom corridor. Open thresholds keep navigation legible.
-	_box("Hall floor", Vector3(2.5,-0.12,-14), Vector3(3,0.24,15), Color(0.16,0.11,0.08))
-	_box("Hall ceiling", Vector3(2.5,3.08,-14), Vector3(3,0.2,15), Color(0.13,0.12,0.12))
+	_box("Hall floor", Vector3(2.5,-0.12,-13.875), Vector3(3,0.24,15), Color(0.16,0.11,0.08))
+	_box("Hall ceiling", Vector3(2.5,3.08,-13.875), Vector3(3,0.2,15), Color(0.13,0.12,0.12))
 	# West wall sections leave clear doorways into the kitchen and study.
 	_box("Hall west north", Vector3(1,1.5,-8.75), Vector3(.12,3,3.5), Color(0.22,0.2,0.18))
 	_box("Hall west middle", Vector3(1,1.5,-16.75), Vector3(.12,3,1.0), Color(0.22,0.2,0.18))

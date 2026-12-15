@@ -110,6 +110,7 @@ script = ExtResource("12_chapter")
 environment = SubResource("Environment_main")
 
 [node name="Room" parent="." instance=ExtResource("1_room")]
+corridor_open_ended = true
 
 [node name="Desk" parent="." instance=ExtResource("2_desk")]
 position = Vector3(-3.68, 0, -1)
@@ -120,7 +121,7 @@ rotation = Vector3(0, 1.5708, 0)
 
 [node name="Door" parent="." instance=ExtResource("4_door")]
 position = Vector3(2, 0, -3.05)
-rotation = Vector3(0, -1.2217, 0)
+rotation = Vector3(0, -1.5708, 0)
 
 [node name="Window" parent="." instance=ExtResource("5_window")]
 position = Vector3(4.125, 1.6, 0)
@@ -191,8 +192,8 @@ enable_shadows = true
 ambient_mode = 1
 
 [node name="Player" parent="." instance=ExtResource("9_player")]
-position = Vector3(3, 0, -2)
-rotation = Vector3(0, 2.35619, 0)
+position = Vector3(2.5, 0, -1.8)
+rotation = Vector3(0, 0, 0)
 
 [node name="PauseMenu" parent="." instance=ExtResource("10_pause")]
 

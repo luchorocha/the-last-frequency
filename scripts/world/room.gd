@@ -23,6 +23,8 @@ const MAT_TRIM := preload("res://materials/furniture_wood.tres")
 @export var doorway_right: float = 3.0  # opening ends here (x)
 @export var doorway_height: float = 2.1
 @export var corridor_length: float = 3.0
+## Leave the corridor open when another room/level extends from its end.
+@export var corridor_open_ended: bool = false
 
 @export_group("Window (east wall)")
 @export var window_center_z: float = 0.0
@@ -88,8 +90,9 @@ func _build_shell() -> void:
 			Vector3(t, height, corridor_length), MAT_WALL)
 	_add_box("CorridorWallEast", Vector3(doorway_right + t * 0.5, half_h, corridor_cz),
 			Vector3(t, height, corridor_length), MAT_WALL)
-	_add_box("CorridorEndWall", Vector3(door_cx, half_h, corridor_end_z),
-			Vector3(doorway_w + 2.0 * t, height, t), MAT_WALL)
+	if not corridor_open_ended:
+		_add_box("CorridorEndWall", Vector3(door_cx, half_h, corridor_end_z),
+				Vector3(doorway_w + 2.0 * t, height, t), MAT_WALL)
 
 func _add_trim() -> void:
 	var hw := width * 0.5
