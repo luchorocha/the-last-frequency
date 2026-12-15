@@ -9,6 +9,7 @@ extends SceneTree
 ## Exits with code 0 when every check passes, 1 otherwise.
 
 const MAIN_SCENE := "res://scenes/main.tscn"
+const PLAYER_SCENE := "res://scenes/player/player.tscn"
 const REQUIRED_ACTIONS: Array[String] = [
 	"move_forward", "move_backward", "move_left", "move_right",
 	"run", "interact", "flashlight", "ui_cancel",
@@ -32,6 +33,8 @@ var phase := 0
 var frames := 0
 var setup_done := false
 var ready_wait := 0
+var player_scene_node: Node3D
+var player_scene_phase := 0
 var walk_from := Vector2.ZERO
 var walk_dist := 0.0
 var sprint_dist := 0.0
@@ -49,6 +52,15 @@ func _initialize() -> void:
 	print("[phase1] main scene instantiated")
 
 func _process(_delta: float) -> bool:
+	if player_scene_phase == 0:
+		_start_player_scene_check()
+		return false
+	if player_scene_phase == 1:
+		# _ready has run by now (deferred one frame after entering the tree).
+		_verify_player_scene()
+		player_scene_node.queue_free()
+		player_scene_phase = 3
+		return false
 	if not setup_done:
 		# The main scene builds its nodes in _ready, which is deferred until
 		# the tree has processed at least once.
@@ -127,6 +139,81 @@ func _process(_delta: float) -> bool:
 				_finish()
 				return true
 	return false
+
+func _start_player_scene_check() -> void:
+	var packed: Resource = load(PLAYER_SCENE)
+	if packed == null or not (packed is PackedScene):
+		failures.append("player.tscn failed to load (missing resource or parse error)")
+		player_scene_phase = 3
+		return
+	player_scene_node = packed.instantiate()
+	root.add_child(player_scene_node)
+	player_scene_phase = 1
+
+## Phase 2 acceptance: modular player scene with the spec's initial values.
+func _verify_player_scene() -> void:
+	var p := player_scene_node
+	print("[phase1] player.tscn instantiated: ", p.get_child_count(), " children")
+
+	var ctrl := p as PlayerController
+	if ctrl == null:
+		failures.append("player.tscn root is missing player_controller.gd")
+		return
+
+	# Spec initial configuration, all exported.
+	if not is_equal_approx(ctrl.walk_speed, 3.0):
+		failures.append("walk_speed != 3.0 (got %s)" % str(ctrl.walk_speed))
+	if not is_equal_approx(ctrl.sprint_speed, 4.8):
+		failures.append("sprint_speed != 4.8 (got %s)" % str(ctrl.sprint_speed))
+	if not is_equal_approx(ctrl.acceleration, 12.0):
+		failures.append("acceleration != 12.0 (got %s)" % str(ctrl.acceleration))
+	if not is_equal_approx(ctrl.deceleration, 14.0):
+		failures.append("deceleration != 14.0 (got %s)" % str(ctrl.deceleration))
+	if not is_equal_approx(ctrl.player_height, 1.7):
+		failures.append("player_height != 1.7 (got %s)" % str(ctrl.player_height))
+	if not is_equal_approx(ctrl.camera_height, 1.58):
+		failures.append("camera_height != 1.58 (got %s)" % str(ctrl.camera_height))
+
+	# Scene hierarchy: Player > CollisionShape3D, CameraPivot > Camera3D >
+	# {InteractionRay, Flashlight}, plus the UI CanvasLayer.
+	if p.get_node_or_null("CollisionShape3D") == null:
+		failures.append("player.tscn missing CollisionShape3D")
+	var capsule_shape := p.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if capsule_shape != null:
+		var capsule := capsule_shape.shape as CapsuleShape3D
+		if capsule == null or not is_equal_approx(capsule.height, 1.7):
+			failures.append("capsule height != 1.7")
+
+	var pivot := p.get_node_or_null("CameraPivot") as PlayerCamera
+	if pivot == null:
+		failures.append("player.tscn missing CameraPivot with player_camera.gd")
+		return
+	if not is_equal_approx(pivot.mouse_sensitivity, 0.002):
+		failures.append("mouse_sensitivity != 0.002 (got %s)" % str(pivot.mouse_sensitivity))
+	if not is_equal_approx(pivot.position.y, 1.58):
+		failures.append("CameraPivot height != 1.58 (got %s)" % str(pivot.position.y))
+	if not is_equal_approx(pivot.camera.fov, 75.0):
+		failures.append("camera FOV != 75 (got %s)" % str(pivot.camera.fov))
+
+	var ray := pivot.camera.get_node_or_null("InteractionRay") as RayCast3D
+	if ray == null:
+		failures.append("player.tscn missing InteractionRay under Camera3D")
+	elif not is_equal_approx(ray.target_position.z, -2.5):
+		failures.append("interaction ray length != 2.5 m")
+
+	var flash := pivot.camera.get_node_or_null("Flashlight") as PlayerFlashlight
+	if flash == null:
+		failures.append("player.tscn missing Flashlight under Camera3D")
+
+	var hud := p.get_node_or_null("UI") as PlayerHud
+	if hud == null:
+		failures.append("player.tscn missing UI HUD")
+	elif not hud.is_in_group("message_ui"):
+		failures.append("HUD is not registered in the message_ui group")
+	else:
+		print("[phase1] player rig OK: fov=", pivot.camera.fov,
+				" sens=", pivot.mouse_sensitivity, " ray=", ray.target_position.z,
+				" flashlight=", flash != null, " hud_group=ok")
 
 func _run_setup() -> void:
 	setup_done = true
