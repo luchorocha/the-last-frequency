@@ -9,7 +9,7 @@ extends SceneTree
 ## (WASD movement, sprint, flashlight toggle, E interaction).
 ## Exits with code 0 when every check passes, 1 otherwise.
 
-const MAIN_SCENE := "res://scenes/main.tscn"
+const MAIN_SCENE := "res://scenes/main/main.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
 const RADIO_SCENE := "res://scenes/interactables/radio.tscn"
 const RADIO_MESSAGE := "No deberías haber vuelto."
@@ -50,11 +50,12 @@ class MessageSpy extends Node:
 	func show_message(text: String, duration: float = -1.0) -> void:
 		messages.append(text)
 		durations.append(duration)
+
 var walk_from := Vector2.ZERO
 var walk_dist := 0.0
 var sprint_dist := 0.0
 var flashlight_original := true
-var radio_text_original := ""
+var radio_activation_baseline := 0
 
 func _initialize() -> void:
 	var packed: Resource = load(MAIN_SCENE)
@@ -143,23 +144,39 @@ func _process(_delta: float) -> bool:
 				_tap_key(KEY_F) # restore original state
 				phase = 6
 				frames = 0
-		6: # place the player in front of the radio and interact with E
+		6: # place the player in front of the radio
 			if frames >= 5:
 				_setup_radio_interaction()
 				phase = 7
 				frames = 0
-		7:
+		7: # contextual prompt must appear while aimed at the radio
 			if frames >= 5:
-				_tap_key(KEY_E)
+				_assert_prompt_in_range()
+				_press_key(KEY_E) # key stays held for the rest of the test
+				# stop() in the same frame as play(): the stream is only
+				# registered with the audio server on the next physics step,
+				# and the headless dummy driver never completes removals,
+				# which would leak the WAV + playback pair at exit.
+				var sp := radio.get_node_or_null("StaticPlayer") as AudioStreamPlayer3D
+				if sp != null:
+					sp.stop()
 				phase = 8
 				frames = 0
-		8:
+		8: # first interaction: the narrative message must be on screen
 			if frames >= 5:
-				var after := str(radio.get("interaction_text"))
-				if after == radio_text_original:
-					failures.append("E press did not trigger radio.interact() (interaction_text unchanged)")
+				_assert_radio_message()
+				phase = 9
+				frames = 0
+		9: # E has been held for over a second: must not activate a second time
+			if frames >= 65:
+				var radio_obj := radio as Radio
+				if radio_obj == null or radio_obj.activation_count != radio_activation_baseline + 1:
+					failures.append("Radio re-triggered while E held: %s activations (expected %d)" % [
+							str(radio_obj.activation_count) if radio_obj != null else "n/a",
+							radio_activation_baseline + 1])
 				else:
-					print("[phase1] radio interacted via E: interaction_text = ", after)
+					print("[phase1] single activation while E held for 65 frames")
+				_release_key(KEY_E)
 				_finish()
 				return true
 	return false
@@ -306,8 +323,8 @@ func _run_setup() -> void:
 		failures.append("Radio node not found in main scene")
 	elif not radio.has_method("interact"):
 		failures.append("Radio does not expose interact()")
-	else:
-		radio_text_original = str(radio.get("interaction_text"))
+	elif not (radio is Radio):
+		failures.append("Radio node does not use scripts/interactables/radio.gd")
 
 	for action in REQUIRED_ACTIONS:
 		if not InputMap.has_action(action):
@@ -324,6 +341,9 @@ func _run_setup() -> void:
 	phase = 1
 
 func _setup_radio_interaction() -> void:
+	var radio_obj := radio as Radio
+	if radio_obj != null:
+		radio_activation_baseline = radio_obj.activation_count
 	player.velocity = Vector3.ZERO
 	player.position = Vector3(radio.position.x, player.position.y, radio.position.z + 1.5)
 	player.velocity = Vector3.ZERO
@@ -334,22 +354,66 @@ func _setup_radio_interaction() -> void:
 	if not ray.is_colliding() or ray.get_collider() != radio:
 		failures.append("Interaction ray does not reach the radio from 1.5 m")
 
+## First HUD in the message_ui group (the player's), or null.
+func _hud() -> PlayerHud:
+	for node in get_nodes_in_group("message_ui"):
+		var hud := node as PlayerHud
+		if hud != null:
+			return hud
+	return null
+
+func _assert_prompt_in_range() -> void:
+	var hud := _hud()
+	if hud == null:
+		failures.append("No PlayerHud found in main scene")
+		return
+	if hud.prompt_label.text != "[E] Escuchar la transmisión":
+		failures.append("Interaction prompt wrong while aiming at radio: '%s'" % hud.prompt_label.text)
+	else:
+		print("[phase1] prompt in range: ", hud.prompt_label.text)
+
+func _assert_radio_message() -> void:
+	var hud := _hud()
+	if hud == null:
+		failures.append("No PlayerHud found in main scene")
+		return
+	if not hud.message_label.visible or hud.message_label.text != RADIO_MESSAGE:
+		failures.append("Radio message not displayed (visible=%s text='%s')" % [
+				str(hud.message_label.visible), hud.message_label.text])
+		return
+	var radio_obj := radio as Radio
+	if radio_obj == null:
+		failures.append("Radio node does not use scripts/interactables/radio.gd")
+		return
+	if radio_obj.activation_count != radio_activation_baseline + 1:
+		failures.append("Expected exactly 1 radio activation, got %d" % radio_obj.activation_count)
+	else:
+		print("[phase1] radio message shown: '", hud.message_label.text,
+				"' activation=", radio_obj.activation_count)
+
 func _hold(action: StringName, pressed: bool) -> void:
 	if pressed:
 		Input.action_press(action)
 	else:
 		Input.action_release(action)
 
-func _tap_key(code: Key) -> void:
+func _press_key(code: Key) -> void:
 	var down := InputEventKey.new()
 	down.physical_keycode = code
 	down.pressed = true
 	Input.parse_input_event(down)
+	Input.flush_buffered_events()
+
+func _release_key(code: Key) -> void:
 	var up := InputEventKey.new()
 	up.physical_keycode = code
 	up.pressed = false
 	Input.parse_input_event(up)
 	Input.flush_buffered_events()
+
+func _tap_key(code: Key) -> void:
+	_press_key(code)
+	_release_key(code)
 
 func _find_by_type(node: Node, type_name: String) -> Variant:
 	if node.get_class() == type_name:

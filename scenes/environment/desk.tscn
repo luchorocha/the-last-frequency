@@ -1,0 +1,45 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat_wood"]
+albedo_color = Color(0.13, 0.09, 0.06, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+size = Vector3(0.64, 0.04, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_leg"]
+size = Vector3(0.06, 0.74, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape_desk"]
+size = Vector3(0.64, 0.78, 1.4)
+
+[node name="Desk" type="StaticBody3D"]
+
+[node name="Top" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.76, 0)
+mesh = SubResource("BoxMesh_top")
+surface_material_override/0 = SubResource("mat_wood")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.29, 0.37, -0.67)
+mesh = SubResource("BoxMesh_leg")
+surface_material_override/0 = SubResource("mat_wood")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+position = Vector3(0.29, 0.37, -0.67)
+mesh = SubResource("BoxMesh_leg")
+surface_material_override/0 = SubResource("mat_wood")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.29, 0.37, 0.67)
+mesh = SubResource("BoxMesh_leg")
+surface_material_override/0 = SubResource("mat_wood")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+position = Vector3(0.29, 0.37, 0.67)
+mesh = SubResource("BoxMesh_leg")
+surface_material_override/0 = SubResource("mat_wood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.39, 0)
+shape = SubResource("BoxShape_desk")

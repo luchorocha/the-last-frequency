@@ -9,12 +9,16 @@ extends Interactable
 
 @onready var static_player: AudioStreamPlayer3D = $StaticPlayer
 
+## Times interact() has run; lets tests prove a held key does not re-trigger.
+var activation_count := 0
+
 func _ready() -> void:
 	interaction_text = "Escuchar la transmisión"
 	static_player.stream = _build_static()
 
 ## Interaction contract entry point (called by the player on E).
 func interact(_actor: Node3D) -> void:
+	activation_count += 1
 	print("RADIO: [static] ... ", message, " ... [static]")
 	static_player.play()
 	get_tree().call_group("message_ui", "show_message", message, message_duration)

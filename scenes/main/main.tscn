@@ -1,0 +1,56 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/room.tscn" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/environment/desk.tscn" id="2_desk"]
+[ext_resource type="PackedScene" path="res://scenes/environment/chair.tscn" id="3_chair"]
+[ext_resource type="PackedScene" path="res://scenes/environment/door.tscn" id="4_door"]
+[ext_resource type="PackedScene" path="res://scenes/environment/window.tscn" id="5_window"]
+[ext_resource type="PackedScene" path="res://scenes/environment/ceiling_lamp.tscn" id="6_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/radio.tscn" id="7_radio"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="8_player"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.012, 0.012, 0.018, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.28, 0.3, 0.38, 1)
+ambient_light_energy = 0.12
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.03, 0.035, 0.05, 1)
+fog_density = 0.035
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.15
+adjustment_saturation = 0.8
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Room" parent="." instance=ExtResource("1_room")]
+
+[node name="Desk" parent="." instance=ExtResource("2_desk")]
+position = Vector3(-3.68, 0, -1)
+
+[node name="Chair" parent="." instance=ExtResource("3_chair")]
+position = Vector3(-3, 0, -1)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Door" parent="." instance=ExtResource("4_door")]
+position = Vector3(2, 0, -3.05)
+rotation = Vector3(0, -1.2217, 0)
+
+[node name="Window" parent="." instance=ExtResource("5_window")]
+position = Vector3(4.125, 1.6, 0)
+
+[node name="CeilingLamp" parent="." instance=ExtResource("6_lamp")]
+position = Vector3(0, 3, 0)
+
+[node name="Radio" parent="." instance=ExtResource("7_radio")]
+position = Vector3(-3.625, 0.78, -1)
+
+[node name="Player" parent="." instance=ExtResource("8_player")]
+position = Vector3(3, 0.1, -2)
+rotation = Vector3(0, 2.35619, 0)

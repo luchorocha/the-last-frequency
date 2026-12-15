@@ -1,0 +1,47 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat_wood"]
+albedo_color = Color(0.17, 0.12, 0.08, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="mat_metal"]
+albedo_color = Color(0.5, 0.45, 0.35, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_leaf"]
+size = Vector3(1, 2.1, 0.05)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_knob"]
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.05
+
+[sub_resource type="BoxShape3D" id="BoxShape_leaf"]
+size = Vector3(1, 2.1, 0.05)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_knob"]
+radius = 0.035
+height = 0.05
+
+[node name="Door" type="StaticBody3D"]
+
+[node name="Leaf" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 1.05, 0)
+mesh = SubResource("BoxMesh_leaf")
+surface_material_override/0 = SubResource("mat_wood")
+
+[node name="Knob" type="MeshInstance3D" parent="."]
+position = Vector3(0.88, 1.05, 0.05)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_knob")
+surface_material_override/0 = SubResource("mat_metal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0.5, 1.05, 0)
+shape = SubResource("BoxShape_leaf")
+
+[node name="KnobShape" type="CollisionShape3D" parent="."]
+position = Vector3(0.88, 1.05, 0.05)
+rotation = Vector3(1.5708, 0, 0)
+shape = SubResource("CylinderShape_knob")
