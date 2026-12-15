@@ -4,12 +4,13 @@ extends SceneTree
 ##   godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
 ##
 ## Verifies: the game boots into the main menu (Jugar/Configuración) with a
-## working configuration screen, the settings manager applies and persists
-## brightness plus both resolutions, the main scene loads with no missing
-## resources, the modular player scene matches the spec, the radio
-## interactable honors the interaction contract, every input action is
-## bound, and the existing controls work (WASD movement, sprint,
-## flashlight toggle, E interaction).
+## working configuration screen (brightness, both resolutions, fullscreen),
+## the settings manager applies and persists every setting, the game scene
+## pauses on Esc with resume/main-menu/quit actions and an F11 fullscreen
+## hotkey, the main scene loads with no missing resources, the modular
+## player scene matches the spec, the radio interactable honors the
+## interaction contract, every input action is bound, and the existing
+## controls work (WASD movement, sprint, flashlight toggle, E interaction).
 ## Exits with code 0 when every check passes, 1 otherwise.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
@@ -20,7 +21,7 @@ const RADIO_MESSAGE := "No deberías haber vuelto."
 const SETTINGS_SCRIPT := "res://scripts/settings.gd"
 const REQUIRED_ACTIONS: Array[String] = [
 	"move_forward", "move_backward", "move_left", "move_right",
-	"run", "interact", "flashlight", "ui_cancel",
+	"run", "interact", "flashlight", "ui_cancel", "fullscreen",
 ]
 
 const WALK_FRAMES := 60
@@ -205,12 +206,20 @@ func _process(_delta: float) -> bool:
 		10: # Esc must open the pause menu and freeze the world
 			if frames >= 3:
 				_assert_pause_open()
+				_press_key(KEY_F11) # hotkey must work while the tree is paused
 				_release_key(KEY_ESCAPE)
-				_press_key(KEY_ESCAPE) # close it again
+				_press_key(KEY_ESCAPE) # close the menu again
 				phase = 11
 				frames = 0
-		11: # a second Esc must resume the game
+		11: # F11 toggled fullscreen while paused; a second Esc resumes
 			if frames >= 3:
+				var settings := root.get_node_or_null("Settings")
+				if settings == null or settings.get("fullscreen") != true:
+					failures.append("F11 did not toggle fullscreen while paused")
+				else:
+					print("[phase1] F11 toggled fullscreen while paused")
+					settings.call("set_fullscreen", false) # leave defaults behind
+				_release_key(KEY_F11)
 				_assert_pause_closed()
 				_release_key(KEY_ESCAPE)
 				phase = 12
@@ -254,9 +263,10 @@ func _verify_menu() -> void:
 	var value_label: Label = menu_node.get_node_or_null("ConfigPanel/ConfigBox/BrightnessRow/BrightnessValue")
 	var win_opt: OptionButton = menu_node.get_node_or_null("ConfigPanel/ConfigBox/WindowRow/WindowSizeOption")
 	var int_opt: OptionButton = menu_node.get_node_or_null("ConfigPanel/ConfigBox/InternalRow/InternalSizeOption")
+	var fs_toggle: CheckButton = menu_node.get_node_or_null("ConfigPanel/ConfigBox/FullscreenRow/FullscreenToggle")
 	if menu_panel == null or config_panel == null or play == null or settings_btn == null \
 			or back == null or slider == null or value_label == null \
-			or win_opt == null or int_opt == null:
+			or win_opt == null or int_opt == null or fs_toggle == null:
 		failures.append("main_menu.tscn is missing menu or configuration controls")
 		return
 
@@ -300,6 +310,10 @@ func _verify_menu() -> void:
 		failures.append("Window resolution option is not wired")
 	if int_opt.item_selected.get_connections().is_empty():
 		failures.append("Internal resolution option is not wired")
+	if fs_toggle.toggled.get_connections().is_empty():
+		failures.append("Fullscreen toggle is not wired")
+	if fs_toggle.button_pressed:
+		failures.append("Fullscreen toggle not synced to the default (windowed)")
 
 	# Jugar must point at the real game scene.
 	var menu_constants: Dictionary = (menu_node.get_script() as Script).get_script_constant_map()
@@ -337,6 +351,14 @@ func _verify_menu() -> void:
 	if root.get_texture().get_size() != Vector2(320, 180):
 		failures.append("Internal option did not resize the render texture (got %s)" % str(root.get_texture().get_size()))
 
+	# Fullscreen: toggle -> Settings -> persistence.
+	fs_toggle.toggled.emit(true)
+	if settings.get("fullscreen") != true:
+		failures.append("Fullscreen toggle did not update Settings (got %s)" % str(settings.get("fullscreen")))
+	var fs_cfg := ConfigFile.new()
+	if fs_cfg.load("user://settings.cfg") != OK or bool(fs_cfg.get_value("video", "fullscreen", false)) != true:
+		failures.append("Fullscreen not persisted from the configuration screen")
+
 	# Navigation: Volver returns to the main menu.
 	back.pressed.emit()
 	if not menu_panel.visible or config_panel.visible:
@@ -345,7 +367,7 @@ func _verify_menu() -> void:
 	# Leave defaults behind for the rest of the run and the next boot.
 	settings.call("reset_to_defaults")
 	if settings.get("brightness") != 1.0 or settings.get("window_size") != Vector2i(1280, 720) \
-			or settings.get("internal_size") != Vector2i(426, 240):
+			or settings.get("internal_size") != Vector2i(426, 240) or settings.get("fullscreen") != false:
 		failures.append("Menu checks did not restore default settings")
 	if DisplayServer.window_get_size() != Vector2i(1280, 720):
 		failures.append("Menu checks did not restore the OS window size")
@@ -406,6 +428,14 @@ func _verify_settings() -> void:
 	if tex_size != Vector2(320, 180):
 		failures.append("Internal render texture not resized (got %s)" % str(tex_size))
 
+	# Fullscreen flag is stored and persisted. The headless DisplayServer
+	# cannot observe the real window mode (verified windowed instead).
+	settings.call("set_fullscreen", true)
+	if settings.get("fullscreen") != true:
+		failures.append("fullscreen flag not stored (got %s)" % str(settings.get("fullscreen")))
+	if cfg.load("user://settings.cfg") != OK or bool(cfg.get_value("video", "fullscreen", false)) != true:
+		failures.append("fullscreen not persisted to settings.cfg")
+
 	# Restore defaults so the rest of the run (and the next boot) is clean.
 	settings.call("reset_to_defaults")
 	if settings.get("brightness") != 1.0:
@@ -414,6 +444,8 @@ func _verify_settings() -> void:
 		failures.append("reset_to_defaults did not restore window size")
 	if settings.get("internal_size") != Vector2i(426, 240):
 		failures.append("reset_to_defaults did not restore internal size")
+	if settings.get("fullscreen") != false:
+		failures.append("reset_to_defaults did not restore windowed mode")
 	if DisplayServer.window_get_size() != Vector2i(1280, 720):
 		failures.append("reset_to_defaults did not restore the OS window size")
 	if root.get_texture().get_size() != Vector2(426, 240):

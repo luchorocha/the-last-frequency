@@ -12,6 +12,7 @@ const GAME_SCENE := "res://scenes/main/main.tscn"
 @onready var brightness_value: Label = $ConfigPanel/ConfigBox/BrightnessRow/BrightnessValue
 @onready var window_size_option: OptionButton = $ConfigPanel/ConfigBox/WindowRow/WindowSizeOption
 @onready var internal_size_option: OptionButton = $ConfigPanel/ConfigBox/InternalRow/InternalSizeOption
+@onready var fullscreen_toggle: CheckButton = $ConfigPanel/ConfigBox/FullscreenRow/FullscreenToggle
 @onready var back_button: Button = $ConfigPanel/ConfigBox/BackButton
 
 func _ready() -> void:
@@ -46,6 +47,9 @@ func _on_internal_size_selected(index: int) -> void:
 		return
 	Settings.set_internal_size(Settings.INTERNAL_SIZES[index])
 
+func _on_fullscreen_toggled(toggled_on: bool) -> void:
+	Settings.set_fullscreen(toggled_on)
+
 func _populate_resolution_options() -> void:
 	for size: Vector2i in Settings.WINDOW_SIZES:
 		window_size_option.add_item("%dx%d" % [size.x, size.y])
@@ -57,3 +61,4 @@ func _sync_controls_from_settings() -> void:
 	brightness_value.text = "%.2f" % Settings.brightness
 	window_size_option.selected = maxi(Settings.WINDOW_SIZES.find(Settings.window_size), 0)
 	internal_size_option.selected = maxi(Settings.INTERNAL_SIZES.find(Settings.internal_size), 0)
+	fullscreen_toggle.button_pressed = Settings.fullscreen

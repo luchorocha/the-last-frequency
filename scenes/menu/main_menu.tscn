@@ -124,6 +124,19 @@ text = "Resolución interna"
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 
+[node name="FullscreenRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FullscreenLabel" type="Label" parent="ConfigPanel/ConfigBox/FullscreenRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Pantalla completa"
+
+[node name="FullscreenToggle" type="CheckButton" parent="ConfigPanel/ConfigBox/FullscreenRow"]
+layout_mode = 2
+
 [node name="BackButton" type="Button" parent="ConfigPanel/ConfigBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
@@ -134,4 +147,5 @@ text = "Volver"
 [connection signal="value_changed" from="ConfigPanel/ConfigBox/BrightnessRow/BrightnessSlider" to="." method="_on_brightness_changed"]
 [connection signal="item_selected" from="ConfigPanel/ConfigBox/WindowRow/WindowSizeOption" to="." method="_on_window_size_selected"]
 [connection signal="item_selected" from="ConfigPanel/ConfigBox/InternalRow/InternalSizeOption" to="." method="_on_internal_size_selected"]
+[connection signal="toggled" from="ConfigPanel/ConfigBox/FullscreenRow/FullscreenToggle" to="." method="_on_fullscreen_toggled"]
 [connection signal="pressed" from="ConfigPanel/ConfigBox/BackButton" to="." method="_on_back_pressed"]

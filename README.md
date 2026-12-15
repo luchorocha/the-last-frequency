@@ -22,7 +22,7 @@ godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
 ## Controls
 Menu (mouse or keyboard):
 - Jugar: start the game
-- Configuración: brightness and resolution settings
+- Configuración: brightness, resolution and fullscreen settings
 - Volver: back to the main menu
 
 In game:
@@ -31,29 +31,32 @@ In game:
 - Shift: run
 - F: toggle flashlight
 - E: interact (the `[E] ...` prompt appears while aiming at the radio)
-- Esc: release mouse; click to recapture
+- Esc: pause menu (Continuar, Menú principal, Salir)
+- F11: toggle fullscreen
 
 ## Structure
 ```
 scenes/
-  menu/          main menu and configuration screen
+  menu/          main menu, configuration and pause screens
   main/          level composition: room, props, player and radio
   player/        reusable first-person player rig
   interactables/ reusable interactables (radio)
   environment/   room shell and furniture scenes
 scripts/
-  menu/          main menu logic
+  menu/          main menu logic, pause menu
   player/        player controller, camera, flashlight and HUD
   interactables/ Interactable contract base class + radio
   world/         code-built room shell
-  settings.gd    Settings autoload (brightness, resolutions, persistence)
+  settings.gd    Settings autoload (brightness, resolutions, fullscreen, persistence)
 tests/           headless acceptance check
 ```
 
 ## Prototype scope
 - Main menu with Jugar/Configuración and a configuration screen for global
-  brightness, window resolution and internal render resolution (persisted
-  to `user://settings.cfg`)
+  brightness, window resolution, internal render resolution and fullscreen
+  (persisted to `user://settings.cfg`), plus an F11 fullscreen hotkey
+- Pause menu on Esc: Continuar, Menú principal (back to the boot menu) and
+  Salir; the world freezes while it is open
 - Explorable 8x6 m room with doorway, exit corridor, desk, chair, door,
   window and ceiling lamp — native primitives only
 - Modular FPS controller: WASD, sprint, mouse look, gravity, collision,
