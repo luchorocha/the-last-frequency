@@ -1,7 +1,7 @@
 extends Control
 ## Plays the opening movie before loading the first playable scene.
 
-const GAME_SCENE := "res://scenes/main/main.tscn"
+const GAME_SCENE := "res://scenes/main/arrival.tscn"
 const SUBTITLE_DELAY := 3.5
 const OPENING_SUBTITLE := "Brian... necesito que vuelvas a la casa de tus padres. Algo pasó ahí. Hay algo que tenés que encontrar."
 

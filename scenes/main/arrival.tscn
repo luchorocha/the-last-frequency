@@ -1,0 +1,75 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/arrival.gd" id="1_arrival"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/menu/pause_menu.tscn" id="3_pause"]
+[ext_resource type="PackedScene" path="res://scenes/fx/post_fx.tscn" id="4_post"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_arrival"]
+sky_top_color = Color(0.001, 0.002, 0.008, 1)
+sky_horizon_color = Color(0.008, 0.014, 0.028, 1)
+sky_curve = 0.18
+sky_energy_multiplier = 0.4
+ground_bottom_color = Color(0.001, 0.002, 0.004, 1)
+ground_horizon_color = Color(0.006, 0.009, 0.015, 1)
+ground_curve = 0.12
+ground_energy_multiplier = 0.3
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="Sky_arrival"]
+sky_material = SubResource("SkyMaterial_arrival")
+
+[sub_resource type="Environment" id="Environment_arrival"]
+background_mode = 2
+sky = SubResource("Sky_arrival")
+background_energy_multiplier = 0.5
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.2, 0.3, 1)
+ambient_light_energy = 0.08
+tonemap_mode = 4
+tonemap_exposure = 0.92
+tonemap_agx_white = 6.0
+tonemap_agx_contrast = 1.05
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.025, 0.04, 0.07, 1)
+fog_light_energy = 0.2
+fog_density = 0.012
+fog_depth_begin = 18.0
+fog_depth_end = 70.0
+fog_sky_affect = 0.0
+fog_aerial_perspective = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.006
+volumetric_fog_albedo = Color(0.18, 0.24, 0.36, 1)
+volumetric_fog_emission = Color(0, 0, 0, 1)
+volumetric_fog_emission_energy = 0.0
+volumetric_fog_anisotropy = 0.38
+volumetric_fog_length = 48.0
+volumetric_fog_ambient_inject = 0.04
+volumetric_fog_gi_inject = 0.0
+volumetric_fog_sky_affect = 0.0
+
+[node name="Arrival" type="Node3D"]
+script = ExtResource("1_arrival")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arrival")
+
+[node name="Moonlight" type="DirectionalLight3D" parent="." groups=["graphics_quality_light"]]
+rotation = Vector3(-0.5585, 1.5708, 0)
+light_color = Color(0.38, 0.5, 0.78, 1)
+light_energy = 0.7
+light_volumetric_fog_energy = 0.35
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.2
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector3(0, 0, 5.5)
+
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
+
+[node name="PostFX" parent="." instance=ExtResource("4_post")]

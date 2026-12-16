@@ -1,0 +1,207 @@
+extends Node3D
+## Playable arrival yard. The side fences funnel the player to the front door,
+## whose doorway loads the existing interior start scene.
+
+const INTERIOR_SCENE := "res://scenes/main/main.tscn"
+
+var transition_started := false
+
+func _ready() -> void:
+	_build_ground_and_path()
+	_build_forest()
+	_build_house_front()
+	_build_fences()
+	_build_doorway_trigger()
+	_show_arrival_guidance()
+
+func _build_ground_and_path() -> void:
+	_add_box("Yard", Vector3(0, -0.2, 2), Vector3(100, 0.4, 100), Color(0.018, 0.028, 0.022))
+	# These strips sit almost level with the yard floor and overlap at the porch,
+	# leaving a continuous collision surface from the spawn point to the doorway.
+	_add_box("Front walk", Vector3(0, -0.005, -0.25), Vector3(2.0, 0.04, 14.5), Color(0.075, 0.073, 0.067), false)
+	_add_box("Porch", Vector3(0, -0.005, -7.7), Vector3(3.8, 0.04, 1.7), Color(0.09, 0.075, 0.06))
+	for index in 6:
+		var step_z := 4.4 - float(index) * 1.65
+		_add_box("Walk stone %02d" % index, Vector3(0, 0.014, step_z),
+				Vector3(1.55, 0.018, 0.9), Color(0.12, 0.115, 0.10), false)
+
+func _build_forest() -> void:
+	# Keep the immediate yard open while surrounding the house and the approach
+	# with uneven rows of low-poly pines.
+	var trees: Array[Vector3] = [
+		Vector3(-8.5, 0, -12), Vector3(8.5, 0, -12),
+		Vector3(-12, 0, -18), Vector3(13, 0, -20),
+		Vector3(-18, 0, -12), Vector3(19, 0, -16),
+		Vector3(-10, 0, -3), Vector3(11, 0, -2),
+		Vector3(-16, 0, 3), Vector3(17, 0, 5),
+		Vector3(-9, 0, 13), Vector3(10, 0, 14),
+		Vector3(-17, 0, 20), Vector3(16, 0, 19),
+		Vector3(-24, 0, -27), Vector3(-17, 0, -31), Vector3(-8, 0, -29),
+		Vector3(7, 0, -32), Vector3(17, 0, -28), Vector3(25, 0, -32),
+		Vector3(-27, 0, -4), Vector3(27, 0, -10),
+		Vector3(-26, 0, 14), Vector3(25, 0, 16),
+		Vector3(-25, 0, 31), Vector3(-16, 0, 35), Vector3(-7, 0, 32),
+		Vector3(8, 0, 35), Vector3(17, 0, 32), Vector3(26, 0, 36),
+	]
+	for index in trees.size():
+		var tree_height: float = 8.0 + float((index * 7) % 5)
+		_add_pine(trees[index], tree_height)
+
+func _add_pine(origin: Vector3, tree_height: float) -> void:
+	var trunk_height := tree_height * 0.48
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.13
+	trunk_mesh.bottom_radius = 0.25
+	trunk_mesh.height = trunk_height
+	trunk_mesh.radial_segments = 7
+	_add_visual_mesh("Pine trunk", Vector3(origin.x, trunk_height * 0.5, origin.z), trunk_mesh, Color(0.055, 0.038, 0.028))
+	for tier in 3:
+		var cone_height := tree_height * (0.48 - float(tier) * 0.055)
+		var radius := tree_height * (0.22 - float(tier) * 0.035)
+		var crown := CylinderMesh.new()
+		crown.top_radius = 0.015
+		crown.bottom_radius = radius
+		crown.height = cone_height
+		crown.radial_segments = 7
+		var crown_center := tree_height * (0.48 + float(tier) * 0.18) + cone_height * 0.28
+		_add_visual_mesh("Pine crown", Vector3(origin.x, crown_center, origin.z), crown,
+				Color(0.018 + float(tier) * 0.003, 0.055 + float(tier) * 0.004, 0.035 + float(tier) * 0.003))
+
+func _add_visual_mesh(mesh_name: String, pos: Vector3, mesh: PrimitiveMesh, color: Color) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = mesh_name
+	instance.position = pos
+	instance.mesh = mesh
+	instance.material_override = _material(color)
+	add_child(instance)
+
+func _build_house_front() -> void:
+	# A low, plain facade with the doorway left open so the trigger can be crossed.
+	_add_box("Facade left", Vector3(-3.2, 2.0, -8.5), Vector3(4.6, 4.0, 0.38), Color(0.16, 0.15, 0.14))
+	_add_box("Facade right", Vector3(3.2, 2.0, -8.5), Vector3(4.6, 4.0, 0.38), Color(0.16, 0.15, 0.14))
+	_add_box("Facade above doorway", Vector3(0, 3.12, -8.5), Vector3(1.8, 1.76, 0.38), Color(0.16, 0.15, 0.14))
+
+	# Simple pitched roof silhouette and front eaves.
+	_add_visual_box("Roof left", Vector3(-2.65, 4.15, -8.5), Vector3(5.9, 0.28, 0.68),
+			Color(0.035, 0.04, 0.05), Vector3(0, 0, -0.31))
+	_add_visual_box("Roof right", Vector3(2.65, 4.15, -8.5), Vector3(5.9, 0.28, 0.68),
+			Color(0.035, 0.04, 0.05), Vector3(0, 0, 0.31))
+	_add_visual_box("Front eaves", Vector3(0, 3.92, -8.08), Vector3(11.3, 0.22, 0.88), Color(0.045, 0.05, 0.06))
+
+	# Door frame, an ajar leaf on the left, and two dark front windows.
+	_add_visual_box("Door jamb left", Vector3(-1.0, 1.1, -8.19), Vector3(0.12, 2.2, 0.12), Color(0.23, 0.17, 0.12))
+	_add_visual_box("Door jamb right", Vector3(1.0, 1.1, -8.19), Vector3(0.12, 2.2, 0.12), Color(0.23, 0.17, 0.12))
+	_add_visual_box("Door lintel", Vector3(0, 2.22, -8.19), Vector3(2.12, 0.12, 0.12), Color(0.23, 0.17, 0.12))
+	_add_visual_box("Dark entry", Vector3(0, 1.08, -9.14), Vector3(1.7, 2.05, 0.04), Color(0.012, 0.012, 0.016))
+	_add_visual_box("Open front door", Vector3(-0.91, 1.08, -8.88), Vector3(0.1, 2.08, 1.5), Color(0.12, 0.075, 0.05))
+	_add_visual_box("Left window", Vector3(-2.65, 2.15, -8.27), Vector3(1.45, 1.15, 0.045), Color(0.025, 0.035, 0.05))
+	_add_visual_box("Right window", Vector3(2.65, 2.15, -8.27), Vector3(1.45, 1.15, 0.045), Color(0.025, 0.035, 0.05))
+	_add_visual_box("Left window divider", Vector3(-2.65, 2.15, -8.22), Vector3(0.045, 1.15, 0.04), Color(0.12, 0.11, 0.1))
+	_add_visual_box("Right window divider", Vector3(2.65, 2.15, -8.22), Vector3(0.045, 1.15, 0.04), Color(0.12, 0.11, 0.1))
+
+	_add_box("Porch post left", Vector3(-1.55, 1.45, -7.65), Vector3(0.16, 2.9, 0.16), Color(0.1, 0.085, 0.07))
+	_add_box("Porch post right", Vector3(1.55, 1.45, -7.65), Vector3(0.16, 2.9, 0.16), Color(0.1, 0.085, 0.07))
+	_add_visual_box("Porch lamp", Vector3(1.42, 2.72, -8.16), Vector3(0.22, 0.3, 0.18), Color(0.8, 0.45, 0.2), Vector3.ZERO, true)
+	var lamp := OmniLight3D.new()
+	lamp.name = "PorchLight"
+	lamp.position = Vector3(1.4, 2.65, -7.75)
+	lamp.light_color = Color(1.0, 0.62, 0.32)
+	lamp.light_energy = 1.6
+	lamp.omni_range = 6.0
+	lamp.shadow_enabled = true
+	lamp.add_to_group("graphics_quality_light")
+	add_child(lamp)
+
+func _build_fences() -> void:
+	# Continuous collision rails keep the player in the yard lane; spaced posts
+	# retain the look of a basic wooden picket fence.
+	for side in [-1.0, 1.0]:
+		var x: float = float(side) * 3.05
+		_add_collision_barrier("Fence boundary", Vector3(x, 0.82, 1.0), Vector3(0.16, 1.64, 19.0))
+		for post_index in 20:
+			var z := -8.0 + float(post_index) * 0.95
+			_add_visual_box("Fence post", Vector3(x, 0.78, z), Vector3(0.14, 1.56, 0.14), Color(0.12, 0.09, 0.065))
+		for rail_y in [0.3, 1.05, 1.46]:
+			_add_visual_box("Fence rail", Vector3(x, rail_y, 1.0), Vector3(0.12, 0.12, 19.0), Color(0.14, 0.105, 0.075))
+	# Close the far edge of the yard so the player cannot walk around the ends
+	# of the side fences and bypass the house entrance.
+	_add_collision_barrier("Back fence boundary", Vector3(0, 0.82, 10.5), Vector3(6.1, 1.64, 0.16))
+	for post_index in 7:
+		var x := -3.0 + float(post_index) * 1.0
+		_add_visual_box("Back fence post", Vector3(x, 0.78, 10.5), Vector3(0.14, 1.56, 0.14), Color(0.12, 0.09, 0.065))
+	for rail_y in [0.3, 1.05, 1.46]:
+		_add_visual_box("Back fence rail", Vector3(0, rail_y, 10.5), Vector3(6.1, 0.12, 0.12), Color(0.14, 0.105, 0.075))
+
+func _build_doorway_trigger() -> void:
+	var doorway := Area3D.new()
+	doorway.name = "FrontDoorway"
+	doorway.position = Vector3(0, 1.1, -8.45)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.9, 2.3, 1.4)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	doorway.add_child(collision)
+	doorway.body_entered.connect(_on_doorway_body_entered)
+	add_child(doorway)
+
+func _on_doorway_body_entered(body: Node3D) -> void:
+	if transition_started or body.name != "Player":
+		return
+	transition_started = true
+	SceneTransition.change_scene(INTERIOR_SCENE)
+
+func _show_arrival_guidance() -> void:
+	await get_tree().create_timer(0.8).timeout
+	if is_inside_tree():
+		get_tree().call_group("message_ui", "show_message", "Acercate a la puerta principal para entrar a la casa.")
+
+func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color, collision_enabled := true) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = box_name
+	body.position = pos
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = _material(color)
+	body.add_child(instance)
+	if collision_enabled:
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		collision.shape = shape
+		body.add_child(collision)
+	add_child(body)
+	return body
+
+func _add_collision_barrier(barrier_name: String, pos: Vector3, size: Vector3) -> void:
+	var barrier := StaticBody3D.new()
+	barrier.name = barrier_name
+	barrier.position = pos
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	barrier.add_child(collision)
+	add_child(barrier)
+
+func _add_visual_box(box_name: String, pos: Vector3, size: Vector3, color: Color, angles := Vector3.ZERO, emissive := false) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = box_name
+	instance.position = pos
+	instance.rotation = angles
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	instance.mesh = mesh
+	instance.material_override = _material(color, emissive)
+	add_child(instance)
+
+func _material(color: Color, emissive := false) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.94
+	if emissive:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = 2.0
+	return material
