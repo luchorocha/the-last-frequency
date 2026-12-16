@@ -430,7 +430,7 @@ Brian sigue el sonido hasta el estudio.
 
 ### 3. El cuaderno y la segunda transmisión
 
-Junto a la radio hay un único cuaderno con las anotaciones de los padres. El texto reúne las pistas: la radio responde, sus transmisiones cambian al mover el dial, la señal se distingue en 88,7 MHz y no hay que contestar si se reconoce una voz.
+Junto a la radio hay un único cuaderno con las anotaciones de los padres. Una anotación destaca 88,7 MHz; el cuaderno no da otras pistas sobre la señal ni sobre las fotografías.
 
 Brian lee el cuaderno, vuelve al receptor y ajusta la sintonía. La señal especial le indica que busque la fotografía familiar del pasillo, porque hay algo en ella que no debería estar ahí.
 

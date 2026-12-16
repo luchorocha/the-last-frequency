@@ -12,6 +12,8 @@ const THOUGHT_FREQUENCY_HINT = preload("res://assets/audio/thoughts/frequency_hi
 const THOUGHT_PHOTO_HINT = preload("res://assets/audio/thoughts/photo_hint.wav")
 const THOUGHT_BUTTON_HINT = preload("res://assets/audio/thoughts/button_hint.wav")
 const THOUGHT_STAIRS_HINT = preload("res://assets/audio/thoughts/stairs_hint.wav")
+const POWER_HINT_SUBTITLE := "¿Qué habrá pasado? ¿Dónde estaba el tablero eléctrico...?"
+const FREQUENCY_HINT_SUBTITLE := "Ochenta y ocho coma siete megahercios."
 var flags := {"first_warning_heard": false,
 	"hall_explored": false, "fuse_found": false, "power_restored": false,
 	"study_discovered": false, "study_hint_shown": false, "research_note_read": false,
@@ -41,9 +43,9 @@ func _ready() -> void:
 	_add_prop("Clock", Vector3(3.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
 	family_photographs_body = _add_prop("Family photographs", Vector3(3.65, 1.55, -9.8), "Examinar las fotografías", "En la foto aparecen Brian y sus padres. Al dorso, una fecha tachada y una anotación casi borrada: «no abras».", "photographs_examined")
 	hidden_button_body = _add_prop("Hidden button", Vector3(3.93, 1.55, -9.8), "Presionar el botón", "", "hidden_button")
-	spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.7, 0.833, -14.0), "Tomar el fusible", "El repuesto cabe en tu mano. El tablero de la cocina tiene un soporte del mismo tamaño.", "fuse_found")
+	spare_fuse_body = _add_prop("Spare fuse", Vector3(-3.68, 0.798, -1.0), "Tomar el fusible", "El repuesto cabe en tu mano. El tablero de la cocina tiene un soporte del mismo tamaño.", "fuse_found")
 	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "El interruptor no responde. Falta una pieza en el tablero; una etiqueta señala la cocina.", "fuse_box")
-	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "Una nota rodea la frecuencia 88,7 MHz. En el margen, alguien dibujó las fotografías del pasillo y una marca detrás del marco.", "research_note_read")
+	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "Una anotación señala la frecuencia 88,7 MHz.", "research_note_read")
 	hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
 	hidden_radio.name="HiddenShortwaveRadio"
 	hidden_radio.position=Vector3(-1.15,.78,-19.95)
@@ -60,8 +62,7 @@ func _show_initial_guidance() -> void:
 		"WASD: moverte · mouse: mirar · F: linterna · E: interactuar.", 4.0)
 	await get_tree().create_timer(4.2).timeout
 	if is_inside_tree() and not flags.power_restored:
-		_show_thought(THOUGHT_POWER_HINT,
-			"No hay luz... el tablero de la cocina tiene un espacio vacío.")
+		_show_thought(THOUGHT_POWER_HINT, POWER_HINT_SUBTITLE)
 
 func _show_thought(stream: AudioStream, subtitles: String) -> void:
 	get_tree().call_group("player_voice", "narrate_thought", stream, subtitles)
@@ -101,8 +102,7 @@ func _show_study_hint_after_warning() -> void:
 
 func on_hidden_radio_interacted() -> void:
 	if not flags.power_restored:
-		_show_thought(THOUGHT_POWER_HINT,
-			"No hay luz... el tablero de la cocina tiene un espacio vacío.")
+		_show_thought(THOUGHT_POWER_HINT, POWER_HINT_SUBTITLE)
 	elif not flags.first_warning_heard:
 		get_tree().call_group("message_ui","show_message","Solo responde con estática. La radio parece estar calentándose.")
 	elif not flags.research_note_read:
@@ -527,7 +527,7 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			_play_first_warning_after_power()
 			show_generic_message=false
 		else:
-			line="No hay luz... el tablero de la cocina tiene un espacio vacío."
+			line=POWER_HINT_SUBTITLE
 			thought_stream=THOUGHT_POWER_HINT
 	elif key == "fuse_found":
 		line="El vidrio del repuesto refleja las luces apagadas de la cocina."
@@ -543,11 +543,11 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 		else:
 			flags.research_note_read=true
 			flags.radio_tuning_unlocked=true
-			line="Ochenta y ocho coma siete megahercios... y un dibujo de las fotos del pasillo. Nada de esto está ahí por casualidad."
+			line=FREQUENCY_HINT_SUBTITLE
 			thought_stream=THOUGHT_FREQUENCY_HINT
 	elif key == "photographs_examined":
 		if not flags.power_restored:
-			line="No hay luz... el tablero de la cocina tiene un espacio vacío."
+			line=POWER_HINT_SUBTITLE
 			thought_stream=THOUGHT_POWER_HINT
 			allow_flag_update=false
 		elif not flags.research_note_read:
@@ -555,7 +555,7 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			thought_stream=THOUGHT_STUDY_HINT
 			allow_flag_update=false
 		elif not flags.correct_frequency_found:
-			line="Ochenta y ocho coma siete megahercios... y un dibujo de las fotos del pasillo. Nada de esto está ahí por casualidad."
+			line=FREQUENCY_HINT_SUBTITLE
 			thought_stream=THOUGHT_FREQUENCY_HINT
 			allow_flag_update=false
 		else:
@@ -569,7 +569,7 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 		thought_stream=THOUGHT_STAIRS_HINT
 	elif key == "hidden_access_revealed":
 		if not flags.power_restored:
-			line="No hay luz... el tablero de la cocina tiene un espacio vacío."
+			line=POWER_HINT_SUBTITLE
 			thought_stream=THOUGHT_POWER_HINT
 			allow_flag_update=false
 		elif not flags.research_note_read:
@@ -577,7 +577,7 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			thought_stream=THOUGHT_STUDY_HINT
 			allow_flag_update=false
 		elif not flags.correct_frequency_found:
-			line="Ochenta y ocho coma siete megahercios... y un dibujo de las fotos del pasillo. Nada de esto está ahí por casualidad."
+			line=FREQUENCY_HINT_SUBTITLE
 			thought_stream=THOUGHT_FREQUENCY_HINT
 			allow_flag_update=false
 		elif not flags.photographs_examined:
@@ -600,13 +600,13 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			_play_ending()
 		else:
 			if not flags.power_restored:
-				line="No hay luz... el tablero de la cocina tiene un espacio vacío."
+				line=POWER_HINT_SUBTITLE
 				thought_stream=THOUGHT_POWER_HINT
 			elif not flags.research_note_read:
 				line="El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo."
 				thought_stream=THOUGHT_STUDY_HINT
 			elif not flags.correct_frequency_found:
-				line="Ochenta y ocho coma siete megahercios... y un dibujo de las fotos del pasillo. Nada de esto está ahí por casualidad."
+				line=FREQUENCY_HINT_SUBTITLE
 				thought_stream=THOUGHT_FREQUENCY_HINT
 			elif not flags.photographs_examined:
 				line="Debajo de mí... el dibujo del cuaderno marcaba las fotos del pasillo."
@@ -689,7 +689,7 @@ func _build_radio_ui() -> void:
 	var title:=Label.new(); title.text="RECEPTOR DE ONDA CORTA"; title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(title)
 	radio_readout=Label.new(); radio_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; radio_readout.add_theme_font_size_override("font_size",28); box.add_child(radio_readout)
 	radio_meter=ProgressBar.new(); radio_meter.max_value=100; radio_meter.show_percentage=false; box.add_child(radio_meter)
-	var controls:=Label.new(); controls.text="← / → o A / D: sintonizar\nLa señal se afirma cerca de 88,7 MHz · Enter / Esc: cerrar"; controls.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(controls)
+	var controls:=Label.new(); controls.text="← / → o A / D: sintonizar\nEnter / Esc: cerrar"; controls.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(controls)
 
 func _update_radio_feedback() -> void:
 	if not radio_panel: return
