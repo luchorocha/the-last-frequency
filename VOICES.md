@@ -32,10 +32,10 @@ godot --headless --editor --path . --import --quit
 | Archivo | Texto sintetizado |
 | --- | --- |
 | `return_home.wav` | «Volver a esta casa... pensé que nunca iba a hacerlo.» |
-| `power_hint.wav` | «No hay luz... el tablero de la cocina tiene un espacio vacío.» |
+| `power_hint.wav` | «¿Qué habrá pasado? ¿Dónde estaba el tablero eléctrico...?» |
 | `radio_reaction.wav` | «¿De dónde ha venido eso?» |
 | `study_hint.wav` | «El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo.» |
-| `frequency_hint.wav` | «Ochenta y ocho coma siete megahercios... y un dibujo de las fotos del pasillo. Nada de esto está ahí por casualidad.» |
+| `frequency_hint.wav` | «Ochenta y ocho coma siete megahercios.» |
 | `photo_hint.wav` | «Debajo de mí... el dibujo del cuaderno marcaba las fotos del pasillo.» |
 | `button_hint.wav` | «Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?» |
 | `stairs_hint.wav` | «La radio decía debajo de ti... y ahora el eco viene de esas escaleras.» |
