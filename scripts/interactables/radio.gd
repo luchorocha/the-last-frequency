@@ -3,6 +3,8 @@ extends Interactable
 ## Hidden shortwave receiver. Its first warning plays automatically when power
 ## returns; player interaction is then routed to Chapter One's tuner.
 
+static var _cached_static_stream: AudioStreamWAV
+
 @onready var static_player: AudioStreamPlayer3D = $StaticPlayer
 @onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
 @onready var power_indicator: MeshInstance3D = $UVCorrection/PowerIndicator
@@ -46,6 +48,8 @@ func _set_powered(powered: bool) -> void:
 
 ## Short static and a 120 Hz hum under the spoken transmission.
 func _build_static() -> AudioStreamWAV:
+	if _cached_static_stream != null:
+		return _cached_static_stream
 	var rate := 11025
 	var sample_count := rate # 1 second
 	var stream := AudioStreamWAV.new()
@@ -64,4 +68,5 @@ func _build_static() -> AudioStreamWAV:
 		var noise := rng.randf_range(-1.0, 1.0) * 4500.0
 		bytes.encode_s16(i * 2, int((hum + noise) * fade))
 	stream.data = bytes
-	return stream
+	_cached_static_stream = stream
+	return _cached_static_stream

@@ -3,7 +3,7 @@ extends Node
 ## scale, graphics quality and fullscreen. Persisted to user://settings.cfg
 ## so choices survive between runs. Display-mode settings are applied here;
 ## the Graphics autoload listens for `changed` and applies rendering quality,
-## brightness and viewport settings. Also owns the F11 fullscreen hotkey.
+## brightness and viewport settings. Also owns the F11 fullscreen and F3 FPS hotkeys.
 
 signal changed
 
@@ -18,6 +18,8 @@ const DEFAULT_WINDOW_SIZE := Vector2i(1280, 720)
 const DEFAULT_RENDER_SCALE := 1.0
 const DEFAULT_QUALITY := "medium"
 const DEFAULT_FULLSCREEN := false
+const DEFAULT_VSYNC := true
+const DEFAULT_SHOW_FPS := false
 
 ## Preset OS window resolutions offered in the configuration screen.
 const WINDOW_SIZES: Array[Vector2i] = [
@@ -41,6 +43,8 @@ var window_size: Vector2i = DEFAULT_WINDOW_SIZE
 var render_scale: float = DEFAULT_RENDER_SCALE
 var quality: String = DEFAULT_QUALITY
 var fullscreen: bool = DEFAULT_FULLSCREEN
+var vsync: bool = DEFAULT_VSYNC
+var show_fps: bool = DEFAULT_SHOW_FPS
 
 func _ready() -> void:
 	# F11 must toggle fullscreen even while the pause menu has the tree
@@ -53,6 +57,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# is_action_pressed() ignores key echo events: holding F11 toggles once.
 	if event.is_action_pressed("fullscreen"):
 		set_fullscreen(not fullscreen)
+	elif event.is_action_pressed("toggle_fps"):
+		set_show_fps(not show_fps)
 
 func set_brightness(value: float) -> void:
 	brightness = clampf(value, BRIGHTNESS_MIN, BRIGHTNESS_MAX)
@@ -84,6 +90,17 @@ func set_fullscreen(value: bool) -> void:
 	_save()
 	changed.emit()
 
+func set_vsync(value: bool) -> void:
+	vsync = value
+	_apply_vsync()
+	_save()
+	changed.emit()
+
+func set_show_fps(value: bool) -> void:
+	show_fps = value
+	_save()
+	changed.emit()
+
 ## Restores every setting to its default and persists the result.
 func reset_to_defaults() -> void:
 	brightness = DEFAULT_BRIGHTNESS
@@ -91,6 +108,8 @@ func reset_to_defaults() -> void:
 	render_scale = DEFAULT_RENDER_SCALE
 	quality = DEFAULT_QUALITY
 	fullscreen = DEFAULT_FULLSCREEN
+	vsync = DEFAULT_VSYNC
+	show_fps = DEFAULT_SHOW_FPS
 	_apply_display()
 	_save()
 	changed.emit()
@@ -106,6 +125,7 @@ func _apply_display() -> void:
 	_apply_window_size()
 	# Mode last: leaving fullscreen must restore the chosen window size.
 	_apply_fullscreen()
+	_apply_vsync()
 
 func _apply_window_size() -> void:
 	DisplayServer.window_set_size(window_size)
@@ -115,6 +135,10 @@ func _apply_fullscreen() -> void:
 			DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen
 			else DisplayServer.WINDOW_MODE_WINDOWED)
 
+func _apply_vsync() -> void:
+	DisplayServer.window_set_vsync_mode(
+			DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+
 func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION, "version", CONFIG_VERSION)
@@ -123,6 +147,8 @@ func _save() -> void:
 	cfg.set_value(SECTION, "render_scale", render_scale)
 	cfg.set_value(SECTION, "quality", quality)
 	cfg.set_value(SECTION, "fullscreen", fullscreen)
+	cfg.set_value(SECTION, "vsync", vsync)
+	cfg.set_value(SECTION, "show_fps", show_fps)
 	cfg.save(CONFIG_PATH)
 
 func _load() -> void:
@@ -139,6 +165,8 @@ func _load() -> void:
 	else:
 		window_size = DEFAULT_WINDOW_SIZE
 	fullscreen = bool(cfg.get_value(SECTION, "fullscreen", DEFAULT_FULLSCREEN))
+	vsync = bool(cfg.get_value(SECTION, "vsync", DEFAULT_VSYNC))
+	show_fps = bool(cfg.get_value(SECTION, "show_fps", DEFAULT_SHOW_FPS))
 	if version < CONFIG_VERSION or cfg.has_section_key(SECTION, "internal_size"):
 		# Version 1 stored a fixed low internal resolution (for example
 		# 426x240). Migrate to native rendering; never reuse the old key.

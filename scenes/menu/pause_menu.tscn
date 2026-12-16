@@ -223,6 +223,38 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_body_font")
 
+[node name="VsyncRow" type="HBoxContainer" parent="Panel/SettingsCenter/SettingsBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VsyncLabel" type="Label" parent="Panel/SettingsCenter/SettingsBox/VsyncRow"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+theme_override_font_sizes/font_size = 20
+text = "Sincronización vertical"
+
+[node name="VsyncToggle" type="CheckButton" parent="Panel/SettingsCenter/SettingsBox/VsyncRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+
+[node name="FpsRow" type="HBoxContainer" parent="Panel/SettingsCenter/SettingsBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="FpsLabel" type="Label" parent="Panel/SettingsCenter/SettingsBox/FpsRow"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+theme_override_font_sizes/font_size = 20
+text = "Mostrar FPS"
+
+[node name="FpsToggle" type="CheckButton" parent="Panel/SettingsCenter/SettingsBox/FpsRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+
 [node name="SettingsSpacer" type="Control" parent="Panel/SettingsCenter/SettingsBox"]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
@@ -245,3 +277,5 @@ text = "Volver"
 [connection signal="item_selected" from="Panel/SettingsCenter/SettingsBox/WindowRow/WindowSizeOption" to="." method="_on_window_size_selected"]
 [connection signal="value_changed" from="Panel/SettingsCenter/SettingsBox/BrightnessRow/BrightnessSlider" to="." method="_on_brightness_changed"]
 [connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/FullscreenRow/FullscreenToggle" to="." method="_on_fullscreen_toggled"]
+[connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/VsyncRow/VsyncToggle" to="." method="_on_vsync_toggled"]
+[connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/FpsRow/FpsToggle" to="." method="_on_fps_toggled"]

@@ -12,6 +12,10 @@ const THOUGHT_FREQUENCY_HINT = preload("res://assets/audio/thoughts/frequency_hi
 const THOUGHT_PHOTO_HINT = preload("res://assets/audio/thoughts/photo_hint.wav")
 const THOUGHT_BUTTON_HINT = preload("res://assets/audio/thoughts/button_hint.wav")
 const THOUGHT_STAIRS_HINT = preload("res://assets/audio/thoughts/stairs_hint.wav")
+static var _cylinder_cache: Dictionary = {}
+static var _sphere_cache: Dictionary = {}
+static var _box_mesh_cache: Dictionary = {}
+
 var flags := {"first_warning_heard": false,
 	"hall_explored": false, "fuse_found": false, "power_restored": false,
 	"study_discovered": false, "study_hint_shown": false, "research_note_read": false,
@@ -19,7 +23,9 @@ var flags := {"first_warning_heard": false,
 	"photographs_examined": false, "hidden_button_found": false,
 	"hidden_access_revealed": false, "chapter_completed": false}
 var power_lights: Array[OmniLight3D] = []
-var power_bulbs: Array[MeshInstance3D] = []
+var power_bulb_material: StandardMaterial3D
+var static_batch_meshes: Array[MeshInstance3D] = []
+var _batching_static_visuals := true
 var radio_open := false
 var tuned_frequency := 87.5
 var radio_panel: PanelContainer
@@ -35,8 +41,12 @@ var hidden_radio: Radio
 var generated_materials: Dictionary = {}
 
 func _ready() -> void:
+	set_process(false)
 	add_to_group("chapter_progression")
 	_build_wings()
+	StaticMeshBatcher.batch_meshes(self, static_batch_meshes, "BatchedChapterOne")
+	static_batch_meshes.clear()
+	_batching_static_visuals = false
 	_set_scene_lighting(false)
 	_add_prop("Clock", Vector3(3.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
 	family_photographs_body = _add_prop("Family photographs", Vector3(3.65, 1.55, -9.8), "Examinar las fotografías", "En la foto aparecen Brian y sus padres. Al dorso, una fecha tachada y una anotación casi borrada: «no abras».", "photographs_examined")
@@ -65,10 +75,6 @@ func _show_initial_guidance() -> void:
 
 func _show_thought(stream: AudioStream, subtitles: String) -> void:
 	get_tree().call_group("player_voice", "narrate_thought", stream, subtitles)
-
-func _process(_delta: float) -> void:
-	if radio_open:
-		_update_radio_feedback()
 
 func on_first_warning() -> void:
 	if flags.first_warning_heard or not flags.power_restored:
@@ -171,11 +177,31 @@ func _build_wings() -> void:
 			Vector3(-1.3,2.76,-12.4), Vector3(-1.3,2.76,-15.6),
 			Vector3(-1.3,2.76,-18.4), Vector3(-1.3,2.76,-20.5), Vector3(5.7,2.76,-10.5)]:
 		_add_practical_light(p)
+	for mesh in find_children("*", "MeshInstance3D", true, false):
+		var instance := mesh as MeshInstance3D
+		if instance != null and _batching_static_visuals and not static_batch_meshes.has(instance):
+			static_batch_meshes.append(instance)
+
+func _box_mesh(size: Vector3) -> ArrayMesh:
+	var key := Vector3(snappedf(size.x, 0.0005), snappedf(size.y, 0.0005), snappedf(size.z, 0.0005))
+	if not _box_mesh_cache.has(key):
+		_box_mesh_cache[key] = UVMeshFactory.make_box(size)
+	return _box_mesh_cache[key] as ArrayMesh
 
 func _box(n: String, p: Vector3, s: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new(); body.name=n; body.position=p
-	var mesh := MeshInstance3D.new(); var m := BoxMesh.new(); m.size=s; mesh.mesh=m
-	var mat := StandardMaterial3D.new(); mat.albedo_color=color; mat.roughness=.95; mesh.material_override=mat; body.add_child(mesh)
+	var mesh := MeshInstance3D.new(); mesh.mesh=_box_mesh(s)
+	mesh.material_override=_mat(color,.95); body.add_child(mesh)
+	if n in ["Hall west north", "Hall west middle", "Hall east north", "Hall east south", "Hall end",
+			"Kitchen north wall", "Kitchen study divider", "Study west wall", "Study far wall",
+			"Service far wall", "Service north wall", "Service south wall"]:
+		var occluder := OccluderInstance3D.new()
+		var box_occluder := BoxOccluder3D.new()
+		box_occluder.size=s
+		occluder.occluder=box_occluder
+		body.add_child(occluder)
+	if _batching_static_visuals:
+		static_batch_meshes.append(mesh)
 	var collision:=CollisionShape3D.new(); var shape:=BoxShape3D.new(); shape.size=s; collision.shape=shape; body.add_child(collision); add_child(body)
 
 func _add_practical_light(p: Vector3) -> void:
@@ -183,32 +209,37 @@ func _add_practical_light(p: Vector3) -> void:
 	light.position=p
 	light.light_color=Color(1.0,.69,.42)
 	light.light_energy=0.0
-	light.omni_range=7.0
+	light.omni_range=4.6
 	light.omni_attenuation=1.35
+	light.distance_fade_enabled=true
+	light.distance_fade_begin=9.0
+	light.distance_fade_length=3.0
 	light.shadow_enabled=false
 	light.add_to_group("graphics_quality_light")
 	add_child(light)
 	power_lights.append(light)
+	if power_bulb_material == null:
+		power_bulb_material=StandardMaterial3D.new()
+		power_bulb_material.albedo_color=Color(1.0,.72,.48)
+		power_bulb_material.emission_enabled=true
+		power_bulb_material.emission=Color(1.0,.48,.2)
+		power_bulb_material.emission_energy_multiplier=0.0
 	var bulb:=MeshInstance3D.new()
 	bulb.name="PracticalBulb"
 	bulb.position=p
-	var sphere:=SphereMesh.new(); sphere.radius=.055; sphere.height=.11; bulb.mesh=sphere
-	var material:=StandardMaterial3D.new()
-	material.albedo_color=Color(1.0,.72,.48)
-	material.emission_enabled=true
-	material.emission=Color(1.0,.48,.2)
-	material.emission_energy_multiplier=0.0
-	bulb.material_override=material
+	bulb.mesh=_sphere_mesh(.055,.11,8,6)
+	bulb.material_override=power_bulb_material
+	bulb.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(bulb)
-	power_bulbs.append(bulb)
+	if _batching_static_visuals:
+		static_batch_meshes.append(bulb)
 
 func _set_scene_lighting(powered: bool) -> void:
 	for light in power_lights:
 		light.light_energy=3.2 if powered else 0.0
-	for bulb in power_bulbs:
-		var material := bulb.material_override as StandardMaterial3D
-		if material:
-			material.emission_energy_multiplier=2.2 if powered else 0.0
+		light.visible=powered
+	if power_bulb_material != null:
+		power_bulb_material.emission_energy_multiplier=2.2 if powered else 0.0
 	var main := get_parent()
 	if main == null:
 		return
@@ -222,6 +253,7 @@ func _set_scene_lighting(powered: bool) -> void:
 		var light := main.get_node_or_null(path) as Light3D
 		if light:
 			light.light_energy=float(scene_light_levels[path]) if powered else 0.0
+			light.visible=powered
 	var environment_node := main.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if environment_node and environment_node.environment:
 		environment_node.environment.ambient_light_energy=.16 if powered else 0.0
@@ -236,23 +268,27 @@ func _set_emission(node: Node, enabled: bool, energy: float) -> void:
 		return
 	var source := mesh.material_override as StandardMaterial3D
 	if source != null:
-		var material := source.duplicate() as StandardMaterial3D
-		material.emission_enabled=enabled
-		material.emission_energy_multiplier=energy if enabled else 0.0
-		mesh.material_override=material
+		if not mesh.has_meta("_chapter_emission_initialized"):
+			source=source.duplicate() as StandardMaterial3D
+			mesh.material_override=source
+			mesh.set_meta("_chapter_emission_initialized", true)
+		source.emission_enabled=enabled
+		source.emission_energy_multiplier=energy if enabled else 0.0
 		return
 	# Scene-authored fixtures use per-surface overrides, so duplicate those too
 	# instead of leaving an unpowered bulb visibly glowing at game start.
 	for surface in mesh.mesh.get_surface_count():
-		var surface_source := mesh.get_surface_override_material(surface) as StandardMaterial3D
-		if surface_source == null:
-			surface_source=mesh.mesh.surface_get_material(surface) as StandardMaterial3D
-		if surface_source == null:
+		var surface_material := mesh.get_surface_override_material(surface) as StandardMaterial3D
+		if surface_material == null:
+			surface_material=mesh.mesh.surface_get_material(surface) as StandardMaterial3D
+		if surface_material == null:
 			continue
-		var surface_material := surface_source.duplicate() as StandardMaterial3D
+		if not mesh.has_meta("_chapter_emission_initialized"):
+			surface_material=surface_material.duplicate() as StandardMaterial3D
+			mesh.set_surface_override_material(surface,surface_material)
 		surface_material.emission_enabled=enabled
 		surface_material.emission_energy_multiplier=energy if enabled else 0.0
-		mesh.set_surface_override_material(surface,surface_material)
+	mesh.set_meta("_chapter_emission_initialized", true)
 
 func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: String) -> StaticBody3D:
 	var prop := StaticBody3D.new(); prop.name=n; prop.position=p; prop.set_script(InteractableScript)
@@ -351,6 +387,11 @@ func _build_document(prop: Node3D, key: String) -> void:
 		_add_box_visual(prop,"RedUnderline",Vector3(.015,.01,.036),Vector3(.13,.002,.004),_mat(Color(.4,.17,.12),.9),Vector3(0,0,.04))
 
 func _build_hidden_panel(prop: Node3D) -> void:
+	var occluder := OccluderInstance3D.new()
+	var box_occluder := BoxOccluder3D.new()
+	box_occluder.size=Vector3(.45,2.05,2.1)
+	occluder.occluder=box_occluder
+	prop.add_child(occluder)
 	var visuals := Node3D.new(); visuals.name="PanelVisuals"; prop.add_child(visuals)
 	_add_box_visual(visuals,"PanelCore",Vector3.ZERO,Vector3(.35,2.05,2.1),_mat(Color(.18,.15,.12),.94))
 	for plank in 5:
@@ -371,20 +412,41 @@ func _build_hidden_button(prop: Node3D) -> void:
 func _add_box_visual(parent: Node, node_name: String, pos: Vector3, size: Vector3,
 		material: Material, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var instance := MeshInstance3D.new(); instance.name=node_name; instance.position=pos; instance.rotation=rotation
-	var mesh := BoxMesh.new(); mesh.size=size; instance.mesh=mesh; instance.material_override=material
+	instance.mesh=_box_mesh(size); instance.material_override=material
+	if minf(size.x, minf(size.y, size.z)) <= 0.01:
+		instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(instance); return instance
 
 func _add_cylinder(parent: Node, node_name: String, pos: Vector3, radius: float, height: float,
 		color: Color, rotation: Vector3 = Vector3.ZERO, metallic: float = 0.0) -> MeshInstance3D:
 	var instance := MeshInstance3D.new(); instance.name=node_name; instance.position=pos; instance.rotation=rotation
-	var mesh := CylinderMesh.new(); mesh.top_radius=radius; mesh.bottom_radius=radius; mesh.height=height; mesh.radial_segments=16
-	instance.mesh=mesh; instance.material_override=_mat(color,.7,metallic); parent.add_child(instance); return instance
+	instance.mesh=_cylinder_mesh(radius,height,16); instance.material_override=_mat(color,.7,metallic)
+	if radius <= 0.03 or height <= 0.015:
+		instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance); return instance
 
 func _add_sphere(parent: Node, node_name: String, pos: Vector3, radius: float,
 		color: Color, scale: Vector3 = Vector3.ONE) -> MeshInstance3D:
 	var instance := MeshInstance3D.new(); instance.name=node_name; instance.position=pos; instance.scale=scale
-	var mesh := SphereMesh.new(); mesh.radius=radius; mesh.height=radius*2.0; mesh.radial_segments=12; mesh.rings=8
-	instance.mesh=mesh; instance.material_override=_mat(color,.91); parent.add_child(instance); return instance
+	instance.mesh=_sphere_mesh(radius,radius*2.0,8,6); instance.material_override=_mat(color,.91)
+	instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance); return instance
+
+func _cylinder_mesh(radius: float, height: float, segments: int) -> CylinderMesh:
+	var key := "%.4f:%.4f:%d" % [radius,height,segments]
+	if not _cylinder_cache.has(key):
+		var mesh := CylinderMesh.new()
+		mesh.top_radius=radius; mesh.bottom_radius=radius; mesh.height=height; mesh.radial_segments=segments
+		_cylinder_cache[key]=mesh
+	return _cylinder_cache[key] as CylinderMesh
+
+func _sphere_mesh(radius: float, height: float, segments: int, rings: int) -> SphereMesh:
+	var key := "%.4f:%.4f:%d:%d" % [radius,height,segments,rings]
+	if not _sphere_cache.has(key):
+		var mesh := SphereMesh.new()
+		mesh.radius=radius; mesh.height=height; mesh.radial_segments=segments; mesh.rings=rings
+		_sphere_cache[key]=mesh
+	return _sphere_cache[key] as SphereMesh
 
 func _mat(color: Color, roughness: float = .9, metallic: float = 0.0,
 		emission: Color = Color.BLACK, emission_energy: float = 0.0) -> StandardMaterial3D:

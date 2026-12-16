@@ -196,6 +196,38 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_body_font")
 
+[node name="VsyncRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VsyncLabel" type="Label" parent="ConfigPanel/ConfigBox/VsyncRow"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+theme_override_font_sizes/font_size = 20
+text = "Sincronización vertical"
+
+[node name="VsyncToggle" type="CheckButton" parent="ConfigPanel/ConfigBox/VsyncRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+
+[node name="FpsRow" type="HBoxContainer" parent="ConfigPanel/ConfigBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="FpsLabel" type="Label" parent="ConfigPanel/ConfigBox/FpsRow"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+theme_override_font_sizes/font_size = 20
+text = "Mostrar FPS"
+
+[node name="FpsToggle" type="CheckButton" parent="ConfigPanel/ConfigBox/FpsRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+
 [node name="ConfigSpacer" type="Control" parent="ConfigPanel/ConfigBox" unique_id=634135086]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
@@ -215,4 +247,6 @@ text = "Volver"
 [connection signal="item_selected" from="ConfigPanel/ConfigBox/WindowRow/WindowSizeOption" to="." method="_on_window_size_selected"]
 [connection signal="value_changed" from="ConfigPanel/ConfigBox/BrightnessRow/BrightnessSlider" to="." method="_on_brightness_changed"]
 [connection signal="toggled" from="ConfigPanel/ConfigBox/FullscreenRow/FullscreenToggle" to="." method="_on_fullscreen_toggled"]
+[connection signal="toggled" from="ConfigPanel/ConfigBox/VsyncRow/VsyncToggle" to="." method="_on_vsync_toggled"]
+[connection signal="toggled" from="ConfigPanel/ConfigBox/FpsRow/FpsToggle" to="." method="_on_fps_toggled"]
 [connection signal="pressed" from="ConfigPanel/ConfigBox/BackButton" to="." method="_on_back_pressed"]

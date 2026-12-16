@@ -1,6 +1,7 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Material" path="res://materials/lamp_metal.tres" id="1_metal"]
+[ext_resource type="Material" path="res://materials/lamp_shade.tres" id="2_shade"]
 
 [sub_resource type="StandardMaterial3D" id="mat_bulb"]
 albedo_color = Color(1, 0.9, 0.7, 1)
@@ -54,7 +55,7 @@ surface_material_override/0 = ExtResource("1_metal")
 position = Vector3(0, -0.37, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_shade")
-surface_material_override/0 = ExtResource("1_metal")
+surface_material_override/0 = ExtResource("2_shade")
 
 [node name="ShadeRim" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.47, 0)
@@ -87,3 +88,6 @@ shadow_normal_bias = 1.2
 shadow_blur = 1.5
 omni_range = 8.5
 omni_attenuation = 1.1
+distance_fade_enabled = true
+distance_fade_begin = 11.0
+distance_fade_length = 3.0

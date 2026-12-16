@@ -11,8 +11,11 @@ const WORDS_PER_SECOND := 3.7
 
 @onready var prompt_label: Label = $Prompt
 @onready var message_label: Label = $Message
+@onready var fps_label: Label = $FpsCounter
 var active_message_id := 0
 var active_message_text := ""
+var _fps_elapsed := 0.0
+var _fps_frames := 0
 
 func _ready() -> void:
 	add_to_group("message_ui")
@@ -20,6 +23,31 @@ func _ready() -> void:
 	message_label.visible = false
 	message_label.text = ""
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
+	fps_label.visible = Settings.show_fps
+	set_process(Settings.show_fps)
+	Settings.changed.connect(_on_settings_changed)
+
+func _on_settings_changed() -> void:
+	fps_label.visible = Settings.show_fps
+	set_process(Settings.show_fps)
+	if not Settings.show_fps:
+		fps_label.text = ""
+		_fps_elapsed = 0.0
+		_fps_frames = 0
+
+func _process(delta: float) -> void:
+	_fps_elapsed += delta
+	_fps_frames += 1
+	if _fps_elapsed < 0.25:
+		return
+	var elapsed := _fps_elapsed
+	var frames := _fps_frames
+	_fps_elapsed = 0.0
+	_fps_frames = 0
+	if frames > 0 and elapsed > 0.0:
+		var fps := float(frames) / elapsed
+		var frame_ms := elapsed * 1000.0 / float(frames)
+		fps_label.text = "%d FPS (%.1f ms)" % [roundi(fps), frame_ms]
 
 func set_interaction_prompt(text: String) -> void:
 	prompt_label.text = text

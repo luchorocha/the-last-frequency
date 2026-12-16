@@ -16,12 +16,15 @@ const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 @onready var render_scale_option: OptionButton = $Panel/SettingsCenter/SettingsBox/RenderRow/RenderScaleOption
 @onready var window_size_option: OptionButton = $Panel/SettingsCenter/SettingsBox/WindowRow/WindowSizeOption
 @onready var fullscreen_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/FullscreenRow/FullscreenToggle
+@onready var vsync_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/VsyncRow/VsyncToggle
+@onready var fps_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/FpsRow/FpsToggle
 
 var is_open := false
 
 func _ready() -> void:
 	_populate_settings_options()
 	_sync_settings_controls()
+	Settings.changed.connect(_sync_settings_controls)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -83,7 +86,9 @@ func _sync_settings_controls() -> void:
 	quality_option.select(maxi(Settings.QUALITY_IDS.find(Settings.quality), 0))
 	render_scale_option.select(_render_scale_index(Settings.render_scale))
 	window_size_option.select(maxi(Settings.WINDOW_SIZES.find(Settings.window_size), 0))
-	fullscreen_toggle.button_pressed = Settings.fullscreen
+	fullscreen_toggle.set_pressed_no_signal(Settings.fullscreen)
+	vsync_toggle.set_pressed_no_signal(Settings.vsync)
+	fps_toggle.set_pressed_no_signal(Settings.show_fps)
 
 func _render_scale_index(value: float) -> int:
 	for i in Settings.RENDER_SCALES.size():
@@ -109,6 +114,12 @@ func _on_window_size_selected(index: int) -> void:
 
 func _on_fullscreen_toggled(toggled_on: bool) -> void:
 	Settings.set_fullscreen(toggled_on)
+
+func _on_vsync_toggled(toggled_on: bool) -> void:
+	Settings.set_vsync(toggled_on)
+
+func _on_fps_toggled(toggled_on: bool) -> void:
+	Settings.set_show_fps(toggled_on)
 
 func _on_continue_pressed() -> void:
 	close()

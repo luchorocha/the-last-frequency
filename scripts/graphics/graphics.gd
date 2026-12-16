@@ -43,6 +43,8 @@ func apply() -> void:
 func apply_to_node(node: Node) -> void:
 	if node == null or not is_instance_valid(node) or not node.is_inside_tree():
 		return
+	if not (node is WorldEnvironment or node is Light3D or node is ReflectionProbe or node is CanvasLayer):
+		return
 	if node is WorldEnvironment:
 		_apply_environment((node as WorldEnvironment).environment)
 	if node.is_in_group(PROBE_GROUP) and node is ReflectionProbe:
@@ -55,13 +57,16 @@ func apply_to_node(node: Node) -> void:
 func _apply_viewport() -> void:
 	var win := get_window()
 	win.scaling_3d_scale = Settings.render_scale
-	win.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	win.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if Settings.render_scale < 0.999 else Viewport.SCALING_3D_MODE_BILINEAR
 	win.msaa_3d = int(profile["msaa_3d"]) as Viewport.MSAA
 	win.screen_space_aa = int(profile["screen_space_aa"]) as Viewport.ScreenSpaceAA
 	win.use_taa = false
 	win.use_debanding = true
 	win.anisotropic_filtering_level = int(profile["anisotropic_filtering_level"]) as Viewport.AnisotropicFiltering
 	win.positional_shadow_atlas_size = int(profile["positional_shadow_atlas_size"])
+	RenderingServer.directional_shadow_atlas_set_size(int(profile["directional_shadow_size"]), false)
+	RenderingServer.directional_soft_shadow_filter_set_quality(int(profile["shadow_filter_quality"]))
+	RenderingServer.positional_soft_shadow_filter_set_quality(int(profile["shadow_filter_quality"]))
 
 func _apply_environment(env: Environment) -> void:
 	if env == null:
@@ -72,13 +77,17 @@ func _apply_environment(env: Environment) -> void:
 	env.adjustment_enabled = true
 	env.adjustment_brightness = Settings.brightness
 	env.ssao_enabled = bool(profile["ssao"])
+	RenderingServer.environment_set_ssao_quality(int(profile["ssao_quality"]), true, 0.5, 2, 50.0, 300.0)
 	env.glow_enabled = bool(profile["glow"])
+	RenderingServer.environment_glow_set_use_bicubic_upscale(Settings.quality == QualityProfiles.HIGH)
 	env.volumetric_fog_enabled = bool(profile["volumetric_fog"])
+	RenderingServer.environment_set_volumetric_fog_volume_size(int(profile["volumetric_fog_size"]), 64)
 
 func _apply_reflection_probe(probe: ReflectionProbe) -> void:
 	if probe == null:
 		return
 	probe.visible = bool(profile["reflection_probe"])
+	probe.enable_shadows = bool(profile["reflection_probe_shadows"])
 
 func _apply_post_fx(node: Node) -> void:
 	if node.has_method("apply_quality_profile"):
@@ -96,5 +105,7 @@ func _apply_light(light: Light3D) -> void:
 	light.light_size = float(light.get_meta("_graphics_base_light_size")) * softness
 	light.shadow_blur = float(light.get_meta("_graphics_base_shadow_blur")) * softness
 	light.shadow_enabled = bool(profile["shadows"]) and bool(light.get_meta("_graphics_base_shadow_enabled", light.shadow_enabled))
+	if light is OmniLight3D:
+		(light as OmniLight3D).omni_shadow_mode = int(profile["omni_shadow_mode"]) as OmniLight3D.ShadowMode
 	if light.has_method("apply_quality_profile"):
 		light.call("apply_quality_profile", profile)

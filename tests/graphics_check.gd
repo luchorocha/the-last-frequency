@@ -68,6 +68,7 @@ func _run_checks() -> void:
 	# SceneTree._initialize would be overwritten by its later _ready() load.
 	settings.call("reset_to_defaults")
 	_check_settings_defaults()
+	_check_settings_video_toggles()
 	_check_scene_structure()
 	_check_materials()
 	_check_quality_profiles()
@@ -118,6 +119,8 @@ func _check_project_settings() -> void:
 	_expect(
 			str(ProjectSettings.get_setting("display/window/stretch/aspect", "")) == "expand",
 			"stretch aspect is not expand")
+	_expect(bool(ProjectSettings.get_setting("rendering/occlusion_culling/use_occlusion_culling", false)),
+			"3D occlusion culling is disabled")
 	_expect(
 			bool(ProjectSettings.get_setting("rendering/anti_aliasing/quality/use_debanding", false)),
 			"debanding is disabled")
@@ -147,11 +150,23 @@ func _check_asset_files() -> void:
 			var expected_normal := 1 if suffix == "normal" else 0
 			if int(import_cfg.get_value("params", "compress/normal_map", -1)) != expected_normal:
 				failures.append("%s has the wrong normal-map import flag" % path)
+			_expect(int(import_cfg.get_value("params", "compress/mode", -1)) == 2,
+					"%s is not imported with VRAM compression" % path)
 	for extra: String in [
 			"res://assets/textures/flashlight_cookie.png",
 			"res://assets/textures/night_backdrop.png",
 	]:
 		_expect(load(extra) != null, "Missing generated texture: " + extra)
+	for background in ["main_menu_background.jpeg", "pause_menu_background.jpeg"]:
+		var background_cfg := ConfigFile.new()
+		var background_path := "res://assets/%s.import" % background
+		if background_cfg.load(background_path) != OK:
+			failures.append("Missing import settings for " + background_path)
+			continue
+		_expect(int(background_cfg.get_value("params", "compress/mode", -1)) == 2,
+				"%s is not VRAM compressed" % background)
+		_expect(int(background_cfg.get_value("params", "process/size_limit", 0)) == 1280,
+				"%s is not capped at 1280 pixels" % background)
 	var cookie_texture := load("res://assets/textures/flashlight_cookie.png") as Texture2D
 	var cookie := cookie_texture.get_image() if cookie_texture != null else null
 	if cookie == null or cookie.is_empty():
@@ -172,6 +187,8 @@ func _check_settings_defaults() -> void:
 	_expect(settings.get("quality") == "medium", "default quality is not medium")
 	_expect(settings.get("render_scale") == 1.0, "default 3D render scale is not native")
 	_expect(settings.get("brightness") == 1.0, "default brightness is not 1.0")
+	_expect(settings.get("vsync") == true, "default VSync is disabled")
+	_expect(settings.get("show_fps") == false, "FPS counter is enabled by default")
 	var scales: Array = (load("res://scripts/settings.gd") as Script).get_script_constant_map().get("RENDER_SCALES", [])
 	_expect(scales.size() == 3 and scales[0] == 1.0 and scales[1] == 0.75 and scales[2] == 0.5,
 			"render scale choices are not [1.0, 0.75, 0.5]")
@@ -179,8 +196,19 @@ func _check_settings_defaults() -> void:
 	_expect(labels.get("low") == "Baja" and labels.get("medium") == "Media" and labels.get("high") == "Alta",
 			"quality labels are not the Spanish Baja/Media/Alta")
 	var profile: Dictionary = graphics.get("profile")
-	_expect(not profile.is_empty() and int(profile.get("positional_shadow_atlas_size", 0)) == 4096,
+	_expect(not profile.is_empty() and int(profile.get("positional_shadow_atlas_size", 0)) == 2048,
 			"Graphics did not apply the medium profile at boot")
+
+func _check_settings_video_toggles() -> void:
+	settings.call("set_vsync", false)
+	settings.call("set_show_fps", true)
+	_expect(settings.get("vsync") == false and settings.get("show_fps") == true,
+			"VSync/FPS setters did not update their values")
+	settings.call("reload")
+	_expect(settings.get("vsync") == false and settings.get("show_fps") == true,
+			"VSync/FPS settings did not persist")
+	settings.call("set_vsync", true)
+	settings.call("set_show_fps", false)
 
 func _check_scene_structure() -> void:
 	var world_env := main.get_node_or_null("WorldEnvironment") as WorldEnvironment
@@ -196,8 +224,8 @@ func _check_scene_structure() -> void:
 				"depth fog is not enabled")
 		_expect(env.fog_depth_end > env.fog_depth_begin and env.fog_depth_end >= 15.0,
 				"depth fog range is too short")
-		_expect(env.volumetric_fog_enabled and env.volumetric_fog_density > 0.0,
-				"volumetric fog is not enabled in the medium profile")
+		_expect(not env.volumetric_fog_enabled and env.volumetric_fog_density > 0.0,
+				"volumetric fog is enabled in the medium profile")
 		_expect(env.adjustment_enabled, "environment adjustments are disabled")
 		_expect(env.ambient_light_energy <= 0.2, "ambient light is too strong for the horror mood")
 
@@ -267,7 +295,7 @@ func _check_scene_structure() -> void:
 		failures.append("Reflection probe missing")
 	else:
 		_expect(probe.is_in_group("graphics_reflection_probe"), "reflection probe is not registered")
-		_expect(probe.box_projection and probe.interior and probe.enable_shadows,
+		_expect(probe.box_projection and probe.interior and not probe.enable_shadows,
 				"reflection probe is not configured for an interior box")
 		_expect(probe.visible, "reflection probe is hidden in the medium profile")
 
@@ -312,6 +340,7 @@ func _check_scene_structure() -> void:
 					"PostFX shader material missing")
 	var hud := main.get_node_or_null("Player/UI") as CanvasLayer
 	_expect(hud != null and hud.layer == 10, "HUD is not on layer 10")
+	_expect(main.get_node_or_null("Player/UI/FpsCounter") is Label, "FPS counter label is missing")
 	var pause := main.get_node_or_null("PauseMenu") as CanvasLayer
 	_expect(pause != null and pause.layer == 20, "pause menu is not on layer 20")
 
@@ -326,6 +355,18 @@ func _check_scene_structure() -> void:
 	else:
 		_expect(shader.code.contains("hint_screen_texture"), "post shader does not sample the screen")
 		_expect(not shader.code.contains("TIME"), "post grain must be static, not time-animated")
+	var vignette_shader := load("res://shaders/vignette_only.gdshader") as Shader
+	if vignette_shader == null:
+		failures.append("vignette_only.gdshader failed to load")
+	else:
+		_expect(not vignette_shader.code.contains("hint_screen_texture"),
+				"vignette-only shader still samples/copies the screen")
+	var night_import := ConfigFile.new()
+	if night_import.load("res://assets/textures/night_backdrop.png.import") == OK:
+		_expect(int(night_import.get_value("params", "compress/mode", -1)) == 2,
+				"night backdrop is not imported with VRAM compression")
+	else:
+		failures.append("night backdrop import settings are missing")
 
 func _check_materials() -> void:
 	for base: String in MATERIAL_BASES:
@@ -346,27 +387,31 @@ func _check_materials() -> void:
 	_expect(glass != null and glass.transparency == 1 and glass.roughness <= 0.2,
 			"window glass is not transparent and smooth")
 	var lamp_metal := load("res://materials/lamp_metal.tres") as StandardMaterial3D
-	_expect(lamp_metal != null and int(lamp_metal.cull_mode) == 2,
+	var lamp_shade := load("res://materials/lamp_shade.tres") as StandardMaterial3D
+	_expect(lamp_metal != null and int(lamp_metal.cull_mode) == 0,
+			"lamp hardware does not use back-face culling")
+	_expect(lamp_shade != null and int(lamp_shade.cull_mode) == 2,
 			"lamp shade does not render both faces")
 
 func _check_quality_profiles() -> void:
 	var low: Dictionary = QUALITY_PROFILES.get_profile("low")
 	var medium: Dictionary = QUALITY_PROFILES.get_profile("medium")
 	var high: Dictionary = QUALITY_PROFILES.get_profile("high")
-	_expect(int(low["positional_shadow_atlas_size"]) < int(medium["positional_shadow_atlas_size"]),
-			"low shadow atlas is not smaller than medium")
-	_expect(int(medium["positional_shadow_atlas_size"]) <= int(high["positional_shadow_atlas_size"]),
-			"high shadow atlas is smaller than medium")
+	_expect(int(low["positional_shadow_atlas_size"]) == 1024
+			and int(medium["positional_shadow_atlas_size"]) == 2048
+			and int(high["positional_shadow_atlas_size"]) == 4096,
+			"shadow atlas sizes are not 1024/2048/4096")
 	_expect(int(low["msaa_3d"]) == 0 and int(medium["msaa_3d"]) == 0 and int(high["msaa_3d"]) == 1,
 			"MSAA is not off/off/2x for low/medium/high")
-	_expect(int(low["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_FXAA
+	_expect(int(low["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_DISABLED
 			and int(medium["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_SMAA
 			and int(high["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_DISABLED,
-			"screen-space AA is not FXAA/SMAA/off for low/medium/high")
+			"screen-space AA is not off/SMAA/off for low/medium/high")
 	_expect(not bool(low["ssao"]) and not bool(low["glow"]) and not bool(low["volumetric_fog"]),
 			"low quality still enables expensive effects")
-	_expect(bool(medium["ssao"]) and bool(medium["glow"]) and bool(medium["volumetric_fog"]),
-			"medium quality is missing effects")
+	_expect(bool(medium["ssao"]) and bool(medium["glow"]) and not bool(medium["volumetric_fog"]),
+			"medium quality profile has the wrong post effects")
+	_expect(bool(high["volumetric_fog"]), "high quality has no volumetric fog")
 	_expect(bool(high["reflection_probe"]) and bool(medium["reflection_probe"]),
 			"reflection probe is disabled above low")
 	_expect(float(low["grain_strength"]) == 0.0, "low quality still applies film grain")
@@ -375,29 +420,34 @@ func _check_quality_profiles() -> void:
 			"unknown quality id does not fall back to medium")
 
 func _check_quality_application() -> void:
+	var overlay := main.get_node("PostFX/Overlay") as ColorRect
 	settings.call("set_quality", "low")
+	post_material = overlay.material as ShaderMaterial
 	_expect(graphics.get("profile") != null and str(graphics.get("profile").get("label", "")) == "Baja",
 			"Graphics profile did not switch to low")
 	_expect(root.msaa_3d == Viewport.MSAA_DISABLED, "low profile did not disable MSAA")
-	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA, "FXAA is not enabled")
-	_expect(root.positional_shadow_atlas_size == 2048, "low profile shadow atlas is not 2048")
-	_expect(root.anisotropic_filtering_level == Viewport.ANISOTROPY_2X,
-			"low profile anisotropy is not 2x")
+	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED, "low profile AA is not disabled")
+	_expect(root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR,
+			"native low profile does not use bilinear scaling")
+	_expect(root.positional_shadow_atlas_size == 1024, "low profile shadow atlas is not 1024")
+	_expect(root.anisotropic_filtering_level == 0, "low profile anisotropy is not disabled")
 	_expect(root.use_debanding, "viewport debanding is disabled")
 	_check_environment_switches(false, "low")
 	if probe != null:
 		_expect(not probe.visible, "low profile leaves the reflection probe visible")
 	if post_material != null:
-		_expect(absf(float(post_material.get_shader_parameter("grain_strength"))) < 0.0001,
-				"low profile leaves grain enabled")
+		_expect(post_material.shader.code.contains("vignette_alpha")
+				and not post_material.shader.code.contains("hint_screen_texture"),
+				"low profile did not select the zero-copy vignette shader")
 		_expect(float(post_material.get_shader_parameter("vignette_strength")) > 0.0,
 				"low profile removed the vignette")
 
 	settings.call("set_quality", "high")
+	post_material = overlay.material as ShaderMaterial
 	_expect(root.msaa_3d == Viewport.MSAA_2X, "high profile did not enable 2x MSAA")
 	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED,
 			"high profile still blurs the MSAA image with screen-space AA")
-	_expect(root.positional_shadow_atlas_size == 8192, "high profile shadow atlas is not 8192")
+	_expect(root.positional_shadow_atlas_size == 4096, "high profile shadow atlas is not 4096")
 	_expect(root.anisotropic_filtering_level == Viewport.ANISOTROPY_8X,
 			"high profile anisotropy is not 8x")
 	_check_environment_switches(true, "high")
@@ -408,7 +458,8 @@ func _check_quality_application() -> void:
 				"high profile did not configure grain")
 
 	settings.call("set_quality", "medium")
-	_expect(root.msaa_3d == Viewport.MSAA_DISABLED and root.positional_shadow_atlas_size == 4096,
+	post_material = overlay.material as ShaderMaterial
+	_expect(root.msaa_3d == Viewport.MSAA_DISABLED and root.positional_shadow_atlas_size == 2048,
 			"medium profile did not restore the default viewport settings")
 	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA,
 			"medium profile did not restore SMAA")
@@ -420,7 +471,7 @@ func _check_environment_switches(enabled: bool, label: String) -> void:
 		return
 	_expect(env.ssao_enabled == enabled, "%s profile SSAO state wrong" % label)
 	_expect(env.glow_enabled == enabled, "%s profile glow state wrong" % label)
-	_expect(env.volumetric_fog_enabled == enabled,
+	_expect(env.volumetric_fog_enabled == (label == "high"),
 			"%s profile volumetric fog state wrong" % label)
 
 func _check_render_scale_independence() -> void:
@@ -428,8 +479,8 @@ func _check_render_scale_independence() -> void:
 	settings.call("set_render_scale", 0.5)
 	_expect(settings.get("quality") == "low", "changing render scale changed the quality preset")
 	_expect(is_equal_approx(root.scaling_3d_scale, 0.5), "3D render scale not applied to the viewport")
-	_expect(root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR,
-			"3D upscale is not smooth bilinear")
+	_expect(root.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR,
+			"3D upscale is not FSR below native resolution")
 	_expect(is_equal_approx(root.content_scale_size.x, 1280.0)
 			and is_equal_approx(root.content_scale_size.y, 720.0),
 			"3D render scale altered the UI reference size")

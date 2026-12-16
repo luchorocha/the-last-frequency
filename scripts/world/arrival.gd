@@ -6,6 +6,7 @@ const INTERIOR_SCENE := "res://scenes/main/main.tscn"
 const THOUGHT_RETURN_HOME := preload("res://assets/audio/thoughts/return_home.wav")
 
 var transition_started := false
+var _materials: Dictionary = {}
 
 func _ready() -> void:
 	_build_ground_and_path()
@@ -14,6 +15,10 @@ func _ready() -> void:
 	_build_fences()
 	_build_doorway_trigger()
 	_show_arrival_guidance()
+	var static_meshes: Array[MeshInstance3D] = []
+	for node in find_children("*", "MeshInstance3D", true, false):
+		static_meshes.append(node as MeshInstance3D)
+	StaticMeshBatcher.batch_meshes(self, static_meshes, "BatchedArrival")
 
 func _build_ground_and_path() -> void:
 	_add_box("Yard", Vector3(0, -0.2, 2), Vector3(100, 0.4, 100), Color(0.018, 0.028, 0.022))
@@ -44,37 +49,51 @@ func _build_forest() -> void:
 		Vector3(-25, 0, 31), Vector3(-16, 0, 35), Vector3(-7, 0, 32),
 		Vector3(8, 0, 35), Vector3(17, 0, 32), Vector3(26, 0, 36),
 	]
+	var trunk_transforms: Array = []
+	var crown_transforms: Array = [[], [], []]
 	for index in trees.size():
+		var origin: Vector3 = trees[index]
 		var tree_height: float = 8.0 + float((index * 7) % 5)
-		_add_pine(trees[index], tree_height)
-
-func _add_pine(origin: Vector3, tree_height: float) -> void:
-	var trunk_height := tree_height * 0.48
-	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.13
-	trunk_mesh.bottom_radius = 0.25
-	trunk_mesh.height = trunk_height
-	trunk_mesh.radial_segments = 7
-	_add_visual_mesh("Pine trunk", Vector3(origin.x, trunk_height * 0.5, origin.z), trunk_mesh, Color(0.055, 0.038, 0.028))
+		var trunk_height := tree_height * 0.48
+		trunk_transforms.append(Transform3D(Basis.from_scale(Vector3(1.0, trunk_height, 1.0)),
+				Vector3(origin.x, trunk_height * 0.5, origin.z)))
+		for tier in 3:
+			var cone_height := tree_height * (0.48 - float(tier) * 0.055)
+			var radius := tree_height * (0.22 - float(tier) * 0.035)
+			var crown_center := tree_height * (0.48 + float(tier) * 0.18) + cone_height * 0.28
+			crown_transforms[tier].append(Transform3D(Basis.from_scale(Vector3(radius, cone_height, radius)),
+					Vector3(origin.x, crown_center, origin.z)))
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.13
+	trunk.bottom_radius = 0.25
+	trunk.height = 1.0
+	trunk.radial_segments = 7
+	_add_multimesh("PineTrunks", trunk, _material(Color(0.055, 0.038, 0.028)), trunk_transforms)
 	for tier in 3:
-		var cone_height := tree_height * (0.48 - float(tier) * 0.055)
-		var radius := tree_height * (0.22 - float(tier) * 0.035)
 		var crown := CylinderMesh.new()
 		crown.top_radius = 0.015
-		crown.bottom_radius = radius
-		crown.height = cone_height
+		crown.bottom_radius = 1.0
+		crown.height = 1.0
 		crown.radial_segments = 7
-		var crown_center := tree_height * (0.48 + float(tier) * 0.18) + cone_height * 0.28
-		_add_visual_mesh("Pine crown", Vector3(origin.x, crown_center, origin.z), crown,
-				Color(0.018 + float(tier) * 0.003, 0.055 + float(tier) * 0.004, 0.035 + float(tier) * 0.003))
+		var color := Color(0.018 + float(tier) * 0.003, 0.055 + float(tier) * 0.004, 0.035 + float(tier) * 0.003)
+		_add_multimesh("PineCrowns%d" % tier, crown, _material(color), crown_transforms[tier],
+				GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-func _add_visual_mesh(mesh_name: String, pos: Vector3, mesh: PrimitiveMesh, color: Color) -> void:
-	var instance := MeshInstance3D.new()
+func _add_multimesh(mesh_name: String, mesh: PrimitiveMesh, material: Material,
+		transforms: Array, cast_shadow: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MultiMeshInstance3D:
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = transforms.size()
+	for index in transforms.size():
+		multimesh.set_instance_transform(index, transforms[index] as Transform3D)
+	var instance := MultiMeshInstance3D.new()
 	instance.name = mesh_name
-	instance.position = pos
-	instance.mesh = mesh
-	instance.material_override = _material(color)
+	instance.multimesh = multimesh
+	instance.material_override = material
+	instance.cast_shadow = cast_shadow
 	add_child(instance)
+	return instance
 
 func _build_house_front() -> void:
 	# A low, plain facade with the doorway left open so the trigger can be crossed.
@@ -116,22 +135,30 @@ func _build_house_front() -> void:
 func _build_fences() -> void:
 	# Continuous collision rails keep the player in the yard lane; spaced posts
 	# retain the look of a basic wooden picket fence.
+	var post_transforms: Array = []
+	var rail_transforms: Array = []
 	for side in [-1.0, 1.0]:
 		var x: float = float(side) * 3.05
 		_add_collision_barrier("Fence boundary", Vector3(x, 0.82, 1.0), Vector3(0.16, 1.64, 19.0))
 		for post_index in 20:
 			var z := -8.0 + float(post_index) * 0.95
-			_add_visual_box("Fence post", Vector3(x, 0.78, z), Vector3(0.14, 1.56, 0.14), Color(0.12, 0.09, 0.065))
+			post_transforms.append(Transform3D(Basis.from_scale(Vector3(0.14, 1.56, 0.14)), Vector3(x, 0.78, z)))
 		for rail_y in [0.3, 1.05, 1.46]:
-			_add_visual_box("Fence rail", Vector3(x, rail_y, 1.0), Vector3(0.12, 0.12, 19.0), Color(0.14, 0.105, 0.075))
+			rail_transforms.append(Transform3D(Basis.from_scale(Vector3(0.12, 0.12, 19.0)), Vector3(x, rail_y, 1.0)))
 	# Close the far edge of the yard so the player cannot walk around the ends
 	# of the side fences and bypass the house entrance.
 	_add_collision_barrier("Back fence boundary", Vector3(0, 0.82, 10.5), Vector3(6.1, 1.64, 0.16))
 	for post_index in 7:
 		var x := -3.0 + float(post_index) * 1.0
-		_add_visual_box("Back fence post", Vector3(x, 0.78, 10.5), Vector3(0.14, 1.56, 0.14), Color(0.12, 0.09, 0.065))
+		post_transforms.append(Transform3D(Basis.from_scale(Vector3(0.14, 1.56, 0.14)), Vector3(x, 0.78, 10.5)))
 	for rail_y in [0.3, 1.05, 1.46]:
-		_add_visual_box("Back fence rail", Vector3(0, rail_y, 10.5), Vector3(6.1, 0.12, 0.12), Color(0.14, 0.105, 0.075))
+		rail_transforms.append(Transform3D(Basis.from_scale(Vector3(6.1, 0.12, 0.12)), Vector3(0, rail_y, 10.5)))
+	var post_mesh := BoxMesh.new()
+	post_mesh.size = Vector3.ONE
+	var rail_mesh := BoxMesh.new()
+	rail_mesh.size = Vector3.ONE
+	_add_multimesh("FencePosts", post_mesh, _material(Color(0.12, 0.09, 0.065)), post_transforms)
+	_add_multimesh("FenceRails", rail_mesh, _material(Color(0.14, 0.105, 0.075)), rail_transforms)
 
 func _build_doorway_trigger() -> void:
 	var doorway := Area3D.new()
@@ -166,6 +193,8 @@ func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color, colli
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.material_override = _material(color)
+	if box_name == "Yard" or box_name == "Front walk" or box_name.begins_with("Walk stone"):
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(instance)
 	if collision_enabled:
 		var collision := CollisionShape3D.new()
@@ -196,9 +225,14 @@ func _add_visual_box(box_name: String, pos: Vector3, size: Vector3, color: Color
 	mesh.size = size
 	instance.mesh = mesh
 	instance.material_override = _material(color, emissive)
+	if box_name == "Dark entry" or box_name.to_lower().contains("window"):
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instance)
 
 func _material(color: Color, emissive := false) -> StandardMaterial3D:
+	var key := "%s:%s" % [color.to_html(true), str(emissive)]
+	if _materials.has(key):
+		return _materials[key] as StandardMaterial3D
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.94
@@ -206,4 +240,5 @@ func _material(color: Color, emissive := false) -> StandardMaterial3D:
 		material.emission_enabled = true
 		material.emission = color
 		material.emission_energy_multiplier = 2.0
+	_materials[key] = material
 	return material

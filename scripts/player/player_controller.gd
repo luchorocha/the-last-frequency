@@ -26,6 +26,7 @@ extends CharacterBody3D
 @onready var interaction_ray: RayCast3D = $CameraPivot/Camera3D/InteractionRay
 @onready var hud: PlayerHud = $UI
 @onready var thought_voice: AudioStreamPlayer = $ThoughtVoice
+var _last_prompt_text := ""
 
 func _ready() -> void:
 	add_to_group("player_voice")
@@ -51,9 +52,12 @@ func _apply_body_dimensions() -> void:
 	camera_pivot.position.y = camera_height
 
 func _physics_process(delta: float) -> void:
-	if get_tree().has_group("modal_interaction"):
+	var modal_active := get_tree().has_group("modal_interaction")
+	if interaction_ray.enabled == modal_active:
+		interaction_ray.enabled = not modal_active
+	if modal_active:
 		velocity = Vector3.ZERO
-		_update_interaction_prompt()
+		_set_interaction_prompt("")
 		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -106,9 +110,15 @@ func _get_interact_target() -> Node:
 func _update_interaction_prompt() -> void:
 	var target := _get_interact_target()
 	if target == null:
-		hud.set_interaction_prompt("")
+		_set_interaction_prompt("")
 		return
 	var label := "Interactuar"
 	if "interaction_text" in target:
 		label = str(target.get("interaction_text"))
-	hud.set_interaction_prompt(interaction_prompt_prefix + label)
+	_set_interaction_prompt(interaction_prompt_prefix + label)
+
+func _set_interaction_prompt(text: String) -> void:
+	if text == _last_prompt_text:
+		return
+	_last_prompt_text = text
+	hud.set_interaction_prompt(text)

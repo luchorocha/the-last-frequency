@@ -10,6 +10,9 @@ const MAT_WALL := preload("res://materials/plaster_wall.tres")
 const MAT_CEILING := preload("res://materials/plaster_ceiling.tres")
 const MAT_TRIM := preload("res://materials/furniture_wood.tres")
 
+var _shell_visuals: Array[MeshInstance3D] = []
+var _trim_visuals: Array[MeshInstance3D] = []
+
 @export_group("Interior")
 @export var width: float = 8.0        # interior extent along x
 @export var depth: float = 6.0        # interior extent along z
@@ -35,6 +38,8 @@ const MAT_TRIM := preload("res://materials/furniture_wood.tres")
 func _ready() -> void:
 	_build_shell()
 	_add_trim()
+	StaticMeshBatcher.batch_meshes(self, _shell_visuals, "BatchedRoomShell")
+	StaticMeshBatcher.batch_meshes(self, _trim_visuals, "BatchedRoomTrim")
 
 func _build_shell() -> void:
 	var hw := width * 0.5
@@ -184,6 +189,14 @@ func _add_box(box_name: String, pos: Vector3, size: Vector3, material: Material)
 	mesh_instance.mesh = UVMeshFactory.make_box(size)
 	mesh_instance.material_override = material
 	body.add_child(mesh_instance)
+	if box_name != "Floor":
+		_shell_visuals.append(mesh_instance)
+	if box_name in ["WallNorthLeft", "WallNorthRight", "WallSouth", "WallWest"]:
+		var occluder := OccluderInstance3D.new()
+		var box_occluder := BoxOccluder3D.new()
+		box_occluder.size = size
+		occluder.occluder = box_occluder
+		body.add_child(occluder)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = size
@@ -197,4 +210,7 @@ func _add_visual_box(box_name: String, pos: Vector3, size: Vector3, material: Ma
 	mesh_instance.position = pos
 	mesh_instance.mesh = UVMeshFactory.make_box(size)
 	mesh_instance.material_override = material
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh_instance)
+	if box_name != "SkirtingSouth":
+		_trim_visuals.append(mesh_instance)

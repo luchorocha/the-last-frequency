@@ -45,10 +45,12 @@ volumetric_fog_albedo = Color(0.18, 0.24, 0.36, 1)
 volumetric_fog_emission = Color(0, 0, 0, 1)
 volumetric_fog_emission_energy = 0.0
 volumetric_fog_anisotropy = 0.38
-volumetric_fog_length = 48.0
+volumetric_fog_length = 26.0
 volumetric_fog_ambient_inject = 0.04
 volumetric_fog_gi_inject = 0.0
 volumetric_fog_sky_affect = 0.0
+volumetric_fog_temporal_reprojection_enabled = true
+volumetric_fog_temporal_reprojection_amount = 0.9
 
 [node name="Arrival" type="Node3D"]
 script = ExtResource("1_arrival")
@@ -66,6 +68,8 @@ shadow_enabled = true
 shadow_bias = 0.05
 shadow_normal_bias = 1.2
 shadow_blur = 1.2
+directional_shadow_mode = 0
+directional_shadow_max_distance = 28.0
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0, 5.5)

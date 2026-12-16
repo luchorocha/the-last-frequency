@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bf2c5vjuwkfus"
-path="res://.godot/imported/night_backdrop.png-2652927f3f069e58685e76261be4cfd1.ctex"
+path.s3tc="res://.godot/imported/night_backdrop.png-2652927f3f069e58685e76261be4cfd1.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/night_backdrop.png"
-dest_files=["res://.godot/imported/night_backdrop.png-2652927f3f069e58685e76261be4cfd1.ctex"]
+dest_files=["res://.godot/imported/night_backdrop.png-2652927f3f069e58685e76261be4cfd1.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=2

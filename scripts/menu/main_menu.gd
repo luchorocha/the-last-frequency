@@ -1,7 +1,7 @@
 extends Control
 ## Main menu: the entry point of the game. Offers "Jugar" (start the
 ## prototype) and "Configuración" (brightness, graphics quality, render scale,
-## window resolution and fullscreen settings).
+## window size, fullscreen, VSync and FPS counter settings).
 
 const INTRO_SCENE := "res://scenes/cinematics/intro.tscn"
 
@@ -15,11 +15,14 @@ const INTRO_SCENE := "res://scenes/cinematics/intro.tscn"
 @onready var render_scale_option: OptionButton = $ConfigPanel/ConfigBox/RenderRow/RenderScaleOption
 @onready var window_size_option: OptionButton = $ConfigPanel/ConfigBox/WindowRow/WindowSizeOption
 @onready var fullscreen_toggle: CheckButton = $ConfigPanel/ConfigBox/FullscreenRow/FullscreenToggle
+@onready var vsync_toggle: CheckButton = $ConfigPanel/ConfigBox/VsyncRow/VsyncToggle
+@onready var fps_toggle: CheckButton = $ConfigPanel/ConfigBox/FpsRow/FpsToggle
 @onready var back_button: Button = $ConfigPanel/ConfigBox/BackButton
 
 func _ready() -> void:
 	_populate_options()
 	_sync_controls_from_settings()
+	Settings.changed.connect(_sync_controls_from_settings)
 	play_button.grab_focus()
 
 func _on_play_pressed() -> void:
@@ -57,6 +60,12 @@ func _on_window_size_selected(index: int) -> void:
 func _on_fullscreen_toggled(toggled_on: bool) -> void:
 	Settings.set_fullscreen(toggled_on)
 
+func _on_vsync_toggled(toggled_on: bool) -> void:
+	Settings.set_vsync(toggled_on)
+
+func _on_fps_toggled(toggled_on: bool) -> void:
+	Settings.set_show_fps(toggled_on)
+
 func _populate_options() -> void:
 	quality_option.clear()
 	for id: String in Settings.QUALITY_IDS:
@@ -74,7 +83,9 @@ func _sync_controls_from_settings() -> void:
 	quality_option.selected = maxi(Settings.QUALITY_IDS.find(Settings.quality), 0)
 	render_scale_option.selected = _render_scale_index(Settings.render_scale)
 	window_size_option.selected = maxi(Settings.WINDOW_SIZES.find(Settings.window_size), 0)
-	fullscreen_toggle.button_pressed = Settings.fullscreen
+	fullscreen_toggle.set_pressed_no_signal(Settings.fullscreen)
+	vsync_toggle.set_pressed_no_signal(Settings.vsync)
+	fps_toggle.set_pressed_no_signal(Settings.show_fps)
 
 func _render_scale_index(value: float) -> int:
 	for i in Settings.RENDER_SCALES.size():
