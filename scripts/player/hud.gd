@@ -43,7 +43,7 @@ func _fit_message(text: String) -> void:
 	var base_font_size := message_label.get_theme_font_size("font_size")
 	var available_width := message_label.size.x
 	if available_width <= 0.0:
-		available_width = get_viewport_rect().size.x * 0.92
+		available_width = get_viewport().get_visible_rect().size.x * 0.92
 	var available_height := message_label.size.y
 	if available_height <= 0.0:
 		available_height = 146.0
