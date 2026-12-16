@@ -7,12 +7,27 @@ extends CanvasLayer
 const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 
 @onready var continue_button: Button = $Panel/Center/ContentCenter/Box/ContinueButton
+@onready var settings_button: Button = $Panel/Center/ContentCenter/Box/SettingsButton
+@onready var pause_content: Control = $Panel/Center
+@onready var settings_content: Control = $Panel/SettingsCenter
+@onready var brightness_slider: HSlider = $Panel/SettingsCenter/SettingsBox/BrightnessRow/BrightnessSlider
+@onready var brightness_value: Label = $Panel/SettingsCenter/SettingsBox/BrightnessRow/BrightnessValue
+@onready var quality_option: OptionButton = $Panel/SettingsCenter/SettingsBox/QualityRow/QualityOption
+@onready var render_scale_option: OptionButton = $Panel/SettingsCenter/SettingsBox/RenderRow/RenderScaleOption
+@onready var window_size_option: OptionButton = $Panel/SettingsCenter/SettingsBox/WindowRow/WindowSizeOption
+@onready var fullscreen_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/FullscreenRow/FullscreenToggle
 
 var is_open := false
 
+func _ready() -> void:
+	_populate_settings_options()
+	_sync_settings_controls()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if is_open:
+		if is_open and settings_content.visible:
+			_on_settings_back_pressed()
+		elif is_open:
 			close()
 		else:
 			open()
@@ -23,6 +38,8 @@ func open() -> void:
 		return
 	is_open = true
 	visible = true
+	pause_content.visible = true
+	settings_content.visible = false
 	var player := get_parent().get_node_or_null("Player") as CharacterBody3D
 	if player != null:
 		player.velocity = Vector3.ZERO
@@ -38,6 +55,60 @@ func close() -> void:
 	get_tree().paused = false
 	get_viewport().gui_release_focus()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _on_settings_pressed() -> void:
+	pause_content.visible = false
+	settings_content.visible = true
+	quality_option.grab_focus()
+
+func _on_settings_back_pressed() -> void:
+	settings_content.visible = false
+	pause_content.visible = true
+	settings_button.grab_focus()
+
+func _populate_settings_options() -> void:
+	quality_option.clear()
+	for id: String in Settings.QUALITY_IDS:
+		quality_option.add_item(str(Settings.QUALITY_LABELS[id]))
+	render_scale_option.clear()
+	for label: String in Settings.RENDER_SCALE_LABELS:
+		render_scale_option.add_item(label)
+	window_size_option.clear()
+	for size: Vector2i in Settings.WINDOW_SIZES:
+		window_size_option.add_item("%dx%d" % [size.x, size.y])
+
+func _sync_settings_controls() -> void:
+	brightness_slider.value = Settings.brightness
+	brightness_value.text = "%.2f" % Settings.brightness
+	quality_option.select(maxi(Settings.QUALITY_IDS.find(Settings.quality), 0))
+	render_scale_option.select(_render_scale_index(Settings.render_scale))
+	window_size_option.select(maxi(Settings.WINDOW_SIZES.find(Settings.window_size), 0))
+	fullscreen_toggle.button_pressed = Settings.fullscreen
+
+func _render_scale_index(value: float) -> int:
+	for i in Settings.RENDER_SCALES.size():
+		if absf(Settings.RENDER_SCALES[i] - value) < 0.001:
+			return i
+	return 0
+
+func _on_brightness_changed(value: float) -> void:
+	Settings.set_brightness(value)
+	brightness_value.text = "%.2f" % value
+
+func _on_quality_selected(index: int) -> void:
+	if index >= 0 and index < Settings.QUALITY_IDS.size():
+		Settings.set_quality(Settings.QUALITY_IDS[index])
+
+func _on_render_scale_selected(index: int) -> void:
+	if index >= 0 and index < Settings.RENDER_SCALES.size():
+		Settings.set_render_scale(Settings.RENDER_SCALES[index])
+
+func _on_window_size_selected(index: int) -> void:
+	if index >= 0 and index < Settings.WINDOW_SIZES.size():
+		Settings.set_window_size(Settings.WINDOW_SIZES[index])
+
+func _on_fullscreen_toggled(toggled_on: bool) -> void:
+	Settings.set_fullscreen(toggled_on)
 
 func _on_continue_pressed() -> void:
 	close()

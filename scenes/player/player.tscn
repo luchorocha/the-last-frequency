@@ -10,6 +10,19 @@
 radius = 0.3
 height = 1.7
 
+[sub_resource type="CylinderMesh" id="CylinderMesh_low_quality_beam"]
+top_radius = 0.0
+bottom_radius = 3.75
+height = 14.0
+radial_segments = 32
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_low_quality_beam"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.55, 0.69, 0.95, 0.035)
+
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_ctrl")
 
@@ -47,6 +60,14 @@ spot_attenuation = 1.1
 spot_angle = 30.0
 spot_angle_attenuation = 1.0
 script = ExtResource("3_flash")
+
+[node name="LowQualityBeam" type="MeshInstance3D" parent="CameraPivot/Camera3D/Flashlight"]
+visible = false
+position = Vector3(0, 0, -7.0)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh_low_quality_beam")
+surface_material_override/0 = SubResource("StandardMaterial3D_low_quality_beam")
+cast_shadow = 0
 
 [node name="UI" type="CanvasLayer" parent="."]
 layer = 10

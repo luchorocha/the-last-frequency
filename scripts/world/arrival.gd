@@ -153,7 +153,7 @@ func _on_doorway_body_entered(body: Node3D) -> void:
 func _show_arrival_guidance() -> void:
 	await get_tree().create_timer(0.8).timeout
 	if is_inside_tree():
-		get_tree().call_group("message_ui", "show_message", "Acercate a la puerta principal para entrar a la casa.")
+		get_tree().call_group("message_ui", "show_message", "Del otro lado de la puerta, la casa guarda un silencio que parece esperarte.")
 
 func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color, collision_enabled := true) -> StaticBody3D:
 	var body := StaticBody3D.new()

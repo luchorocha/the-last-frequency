@@ -3,7 +3,7 @@ extends Control
 
 const GAME_SCENE := "res://scenes/main/arrival.tscn"
 const SUBTITLE_DELAY := 3.5
-const OPENING_SUBTITLE := "Brian... necesito que vuelvas a la casa de tus padres. Algo pasó ahí. Hay algo que tenés que encontrar."
+const OPENING_SUBTITLE := "Brian... necesito que vuelvas a la casa de tus padres.\nAlgo pasó ahí. Hay algo que tenés que encontrar."
 
 @onready var video_player: VideoStreamPlayer = $VideoPlayer
 @onready var subtitle: Label = $Subtitle

@@ -12,11 +12,14 @@ const WORDS_PER_SECOND := 3.7
 @onready var prompt_label: Label = $Prompt
 @onready var message_label: Label = $Message
 var active_message_id := 0
+var active_message_text := ""
 
 func _ready() -> void:
 	add_to_group("message_ui")
+	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message_label.visible = false
 	message_label.text = ""
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
 
 func set_interaction_prompt(text: String) -> void:
 	prompt_label.text = text
@@ -28,10 +31,53 @@ func show_message(text: String, duration: float = -1.0) -> void:
 		duration = _estimate_duration(text)
 	active_message_id += 1
 	var message_id := active_message_id
-	message_label.text = text
+	active_message_text = text
+	_fit_message(text)
 	message_label.visible = true
 	var timer := get_tree().create_timer(duration)
 	timer.timeout.connect(_on_message_timeout.bind(message_id))
+
+func _fit_message(text: String) -> void:
+	message_label.remove_theme_font_size_override("font_size")
+	var font := message_label.get_theme_font("font")
+	var base_font_size := message_label.get_theme_font_size("font_size")
+	var available_width := message_label.size.x
+	if available_width <= 0.0:
+		available_width = get_viewport_rect().size.x * 0.92
+	var available_height := message_label.size.y
+	if available_height <= 0.0:
+		available_height = 146.0
+	var fitted_text := text
+	var fitted_font_size := base_font_size
+	for candidate_font_size in range(base_font_size, 13, -1):
+		var candidate_text := _wrap_message(text, available_width, font, candidate_font_size)
+		var line_count := candidate_text.split("\n", true).size()
+		var required_height := float(line_count) * (font.get_height(candidate_font_size) + 2.0)
+		fitted_text = candidate_text
+		fitted_font_size = candidate_font_size
+		if required_height <= available_height:
+			break
+	message_label.add_theme_font_size_override("font_size", fitted_font_size)
+	message_label.text = fitted_text
+
+func _wrap_message(text: String, available_width: float, font: Font, font_size: int) -> String:
+	var wrapped_paragraphs := PackedStringArray()
+	for paragraph in text.replace("\t", " ").split("\n", true):
+		var line := ""
+		for word in paragraph.split(" ", false):
+			var candidate := word if line.is_empty() else line + " " + word
+			if not line.is_empty() and font.get_string_size(
+				candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > available_width:
+				wrapped_paragraphs.append(line)
+				line = word
+			else:
+				line = candidate
+		wrapped_paragraphs.append(line)
+	return "\n".join(wrapped_paragraphs)
+
+func _on_viewport_size_changed() -> void:
+	if message_label.visible:
+		_fit_message.call_deferred(active_message_text)
 
 func _estimate_duration(text: String) -> float:
 	var words := text.strip_edges().replace("\n", " ").replace("\t", " ").split(" ", false).size()
@@ -43,3 +89,4 @@ func _on_message_timeout(message_id: int) -> void:
 	if message_id == active_message_id:
 		message_label.visible = false
 		message_label.text = ""
+		active_message_text = ""

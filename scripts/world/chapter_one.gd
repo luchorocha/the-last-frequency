@@ -27,10 +27,10 @@ func _ready() -> void:
 	_build_wings()
 	_set_scene_lighting(false)
 	_add_prop("Clock", Vector3(3.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
-	_add_prop("Family photographs", Vector3(3.65, 1.55, -9.8), "Analizar la fotografía", "En una foto estás de chico junto a tus padres. La fecha al dorso está tachada.", "photographs_examined")
-	spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.7, 0.833, -14.0), "Tomar el fusible", "Encontraste un fusible de repuesto. Lleválo a la caja eléctrica de la cocina.", "fuse_found")
-	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "La caja no tiene corriente. Buscá un fusible de repuesto en la cocina.", "fuse_box")
-	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "Sintonizá la radio en 88,7 MHz para limpiar la señal. Después buscá la foto familiar del pasillo: tiene una pista para abrir el panel.", "research_note_read")
+	_add_prop("Family photographs", Vector3(3.65, 1.55, -9.8), "Analizar la fotografía", "En una foto, una criatura posa junto a sus padres. Al dorso, una fecha está tachada con tanta insistencia que casi rompe el papel.", "photographs_examined")
+	spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.7, 0.833, -14.0), "Tomar el fusible", "El vidrio del repuesto refleja las luces apagadas de la cocina.", "fuse_found")
+	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "El tablero conserva un hueco frío; la casa no puede respirar sin la pieza que falta.", "fuse_box")
+	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "La estática se aquieta alrededor de 88,7 MHz. En los márgenes, la foto del pasillo reaparece junto al dibujo de un panel.", "research_note_read")
 	hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
 	hidden_radio.name="HiddenShortwaveRadio"
 	hidden_radio.position=Vector3(-1.15,.78,-19.95)
@@ -43,7 +43,7 @@ func _show_initial_guidance() -> void:
 	await get_tree().create_timer(0.8).timeout
 	if is_inside_tree() and not flags.power_restored:
 		get_tree().call_group("message_ui", "show_message",
-			"WASD: moverte · mouse: mirar · F: linterna · E: interactuar. Buscá un fusible en la cocina.")
+			"WASD: moverte · mouse: mirar · F: linterna · E: interactuar. La cocina aún conserva un repuesto para el pulso que le falta a la casa.")
 
 func _process(_delta: float) -> void:
 	if radio_open:
@@ -75,18 +75,18 @@ func _show_study_hint_after_warning() -> void:
 		return
 	flags.study_hint_shown=true
 	get_tree().call_group("message_ui", "show_message",
-		"La corriente volvió. Seguí el sonido hasta el estudio y leé el cuaderno junto a la radio.")
+		"El sonido no se pierde con la corriente. En el estudio, algo pequeño aguarda junto a la radio.")
 
 func on_hidden_radio_interacted() -> void:
 	if not flags.power_restored:
-		get_tree().call_group("message_ui","show_message","Sin corriente. Colocá el fusible de la cocina en la caja eléctrica.")
+		get_tree().call_group("message_ui","show_message","El silencio eléctrico también alcanza a esta radio. En la cocina, una pieza del tablero aún falta.")
 	elif not flags.first_warning_heard:
-		get_tree().call_group("message_ui","show_message","Esperá un momento: la radio va a transmitir cuando se estabilice la corriente.")
+		get_tree().call_group("message_ui","show_message","La frecuencia aún no despierta; el zumbido parece buscar estabilidad.")
 	elif not flags.research_note_read:
 		flags.study_hint_shown=true
-		get_tree().call_group("message_ui","show_message","Leé el cuaderno junto a la radio; ahí figura la frecuencia correcta.")
+		get_tree().call_group("message_ui","show_message","Junto a la radio, un cuaderno conserva las anotaciones de quien conocía esta señal.")
 	elif flags.correct_frequency_found:
-		get_tree().call_group("message_ui","show_message","Ya encontraste la señal. Buscá la foto familiar en el pasillo.")
+		get_tree().call_group("message_ui","show_message","La voz se apaga, pero deja atrás un recuerdo: vos, tus padres y una fecha tachada.")
 	else:
 		_open_radio()
 
@@ -479,7 +479,7 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 	var message_duration := -1.0
 	if key == "fuse_box":
 		if flags.power_restored:
-			line="La corriente ya funciona. Seguí la transmisión hasta el estudio."
+			line="La transmisión vuelve a flotar por la casa; en el estudio, su eco parece más nítido."
 		elif flags.fuse_found:
 			flags.power_restored=true
 			flags.study_discovered=true
@@ -487,51 +487,51 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			_play_first_warning_after_power()
 			show_generic_message=false
 		else:
-			line="Falta un fusible. Buscá el repuesto en la cocina y volvé a esta caja."
+			line="El tablero conserva un hueco frío; la casa no puede respirar sin la pieza que falta."
 	elif key == "fuse_found":
-		line="Tenés el fusible. Volvé a la caja eléctrica de la cocina y presioná E para colocarlo."
+		line="El vidrio del repuesto refleja las luces apagadas de la cocina."
 		if spare_fuse_body:
 			spare_fuse_body.queue_free()
 	elif key == "research_note_read":
 		if not flags.power_restored:
-			line="Está demasiado oscuro para leer. Encontrá el fusible y devolvé la corriente."
+			line="Las letras se hunden en la oscuridad; el cuaderno guarda silencio junto con la casa."
 			allow_flag_update=false
 		elif not flags.first_warning_heard:
-			line="Esperá la transmisión de la radio y volvé a leer el cuaderno."
+			line="La radio todavía no pronunció su primera palabra; el zumbido parece buscar estabilidad."
 			allow_flag_update=false
 		else:
 			flags.research_note_read=true
 			flags.radio_tuning_unlocked=true
 	elif key == "photographs_examined":
 		if not flags.power_restored:
-			line="Está oscuro. Restablecé la corriente con el fusible de la cocina para ver la foto."
+			line="Sin luz, los rostros apenas emergen de la foto. La misma ausencia tiñe el resto de la casa."
 			allow_flag_update=false
 		elif not flags.research_note_read:
-			line="Leé el cuaderno junto a la radio; ahí vas a encontrar la frecuencia correcta."
+			line="La fotografía no es la única superficie cubierta de anotaciones; cerca de la radio, el papel parece más reciente."
 			allow_flag_update=false
 		elif not flags.correct_frequency_found:
-			line="Sintonizá la radio en 88,7 MHz para encontrar la pista de esta foto."
+			line="La fecha tachada se pierde entre manchas. Solo una frecuencia separa la señal del ruido: 88,7 MHz."
 			allow_flag_update=false
 		else:
 			flags.photographs_examined=true
-			line="La foto revela el panel oculto. Ya podés bajar por las escaleras del pasillo."
+			line="Algo cedió detrás de los recuerdos; desde el otro lado, la casa exhala aire frío."
 			_reveal_hidden_access()
 	elif key == "hidden_access_revealed":
 		if not flags.power_restored:
-			line="No hay corriente. Colocá el fusible de repuesto en la caja de la cocina."
+			line="El panel permanece mudo, como todo en la casa desde que murió la luz. En la cocina, el tablero aún tiene un hueco vacío."
 			allow_flag_update=false
 		elif not flags.research_note_read:
-			line="Leé el cuaderno junto a la radio y buscá la frecuencia correcta."
+			line="Bajo el polvo del estudio, las anotaciones de la radio esperan junto a la frecuencia. El panel no responde."
 			allow_flag_update=false
 		elif not flags.correct_frequency_found:
-			line="Sintonizá la radio en 88,7 MHz para encontrar cómo abrir el panel."
+			line="Una segunda voz asoma por debajo de la estática en 88,7 MHz. El panel sigue inmóvil."
 			allow_flag_update=false
 		elif not flags.photographs_examined:
-			line="La transmisión señala la foto familiar del pasillo. Examinala para abrir el panel."
+			line="Entre la transmisión y el panel se repite el mismo rostro: la foto familiar del pasillo."
 			allow_flag_update=false
 		else:
 			_reveal_hidden_access()
-			line="El panel está abierto. Bajá por las escaleras para seguir la señal."
+			line="La madera cedió. Desde el hueco, la señal vuelve a crecer hacia abajo."
 	elif key == "chapter_completed":
 		show_generic_message=false
 		if flags.power_restored and flags.research_note_read and flags.correct_frequency_found \
@@ -540,13 +540,13 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			_play_ending()
 		else:
 			if not flags.power_restored:
-				line="Buscá el fusible en la cocina y colocálo en la caja eléctrica."
+				line="Un pulso se ahoga bajo el silencio, y en la cocina el tablero conserva un hueco frío."
 			elif not flags.research_note_read:
-				line="Seguí la transmisión hasta el estudio y leé el cuaderno junto a la radio."
+				line="La transmisión tiene un eco en el estudio; junto a la radio, un cuaderno guarda las notas de esa voz."
 			elif not flags.correct_frequency_found:
-				line="Sintonizá la radio en 88,7 MHz para encontrar la pista."
+				line="Entre la estática, una cifra parece sostener la voz: 88,7 MHz."
 			else:
-				line="Examiná la foto familiar del pasillo para abrir el panel oculto."
+				line="La fecha tachada del retrato comparte un secreto con el panel oculto."
 			allow_flag_update=false
 	if key in flags and allow_flag_update:
 		flags[key]=true
@@ -590,7 +590,7 @@ func _build_radio_ui() -> void:
 	var title:=Label.new(); title.text="RECEPTOR DE ONDA CORTA"; title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(title)
 	radio_readout=Label.new(); radio_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; radio_readout.add_theme_font_size_override("font_size",28); box.add_child(radio_readout)
 	radio_meter=ProgressBar.new(); radio_meter.max_value=100; radio_meter.show_percentage=false; box.add_child(radio_meter)
-	var controls:=Label.new(); controls.text="← / → o A / D: sintonizar\nBuscá 88,7 MHz · Enter / Esc: cerrar"; controls.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(controls)
+	var controls:=Label.new(); controls.text="← / → o A / D: sintonizar\nLa señal se afirma cerca de 88,7 MHz · Enter / Esc: cerrar"; controls.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(controls)
 
 func _update_radio_feedback() -> void:
 	if not radio_panel: return
