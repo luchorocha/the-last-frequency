@@ -5,6 +5,13 @@ extends Node3D
 const InteractableScript = preload("res://scripts/world/chapter_prop.gd")
 const HIDDEN_RADIO_SCENE = preload("res://scenes/interactables/radio.tscn")
 const CHAPTER_TRANSMISSION = preload("res://resources/transmissions/chapter_one_call.tres")
+const THOUGHT_POWER_HINT = preload("res://assets/audio/thoughts/power_hint.wav")
+const THOUGHT_RADIO_REACTION = preload("res://assets/audio/thoughts/radio_reaction.wav")
+const THOUGHT_STUDY_HINT = preload("res://assets/audio/thoughts/study_hint.wav")
+const THOUGHT_FREQUENCY_HINT = preload("res://assets/audio/thoughts/frequency_hint.wav")
+const THOUGHT_PHOTO_HINT = preload("res://assets/audio/thoughts/photo_hint.wav")
+const THOUGHT_BUTTON_HINT = preload("res://assets/audio/thoughts/button_hint.wav")
+const THOUGHT_STAIRS_HINT = preload("res://assets/audio/thoughts/stairs_hint.wav")
 var flags := {"first_warning_heard": false,
 	"hall_explored": false, "fuse_found": false, "power_restored": false,
 	"study_discovered": false, "study_hint_shown": false, "research_note_read": false,
@@ -47,9 +54,17 @@ func _ready() -> void:
 
 func _show_initial_guidance() -> void:
 	await get_tree().create_timer(0.8).timeout
+	if not is_inside_tree():
+		return
+	get_tree().call_group("message_ui", "show_message",
+		"WASD: moverte · mouse: mirar · F: linterna · E: interactuar.", 4.0)
+	await get_tree().create_timer(4.2).timeout
 	if is_inside_tree() and not flags.power_restored:
-		get_tree().call_group("message_ui", "show_message",
-			"WASD: moverte · mouse: mirar · F: linterna · E: interactuar. Las luces están apagadas. El tablero de la cocina tiene un espacio vacío.")
+		_show_thought(THOUGHT_POWER_HINT,
+			"No hay luz... el tablero de la cocina tiene un espacio vacío.")
+
+func _show_thought(stream: AudioStream, subtitles: String) -> void:
+	get_tree().call_group("player_voice", "narrate_thought", stream, subtitles)
 
 func _process(_delta: float) -> void:
 	if radio_open:
@@ -73,7 +88,7 @@ func _play_first_warning_after_power() -> void:
 		return
 	if is_instance_valid(hidden_radio):
 		hidden_radio.play_first_warning()
-		get_tree().call_group("message_ui", "show_message", "¿De dónde ha venido eso?")
+		_show_thought(THOUGHT_RADIO_REACTION, "¿De dónde ha venido eso?")
 		_show_study_hint_after_warning()
 
 func _show_study_hint_after_warning() -> void:
@@ -81,19 +96,22 @@ func _show_study_hint_after_warning() -> void:
 	if not is_inside_tree() or flags.research_note_read or flags.study_hint_shown:
 		return
 	flags.study_hint_shown=true
-	get_tree().call_group("message_ui", "show_message",
-		"El sonido llegó desde el fondo del pasillo. En el estudio, las notas están junto a la radio.")
+	_show_thought(THOUGHT_STUDY_HINT,
+		"El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo.")
 
 func on_hidden_radio_interacted() -> void:
 	if not flags.power_restored:
-		get_tree().call_group("message_ui","show_message","El receptor está muerto. El tablero de la cocina sigue incompleto.")
+		_show_thought(THOUGHT_POWER_HINT,
+			"No hay luz... el tablero de la cocina tiene un espacio vacío.")
 	elif not flags.first_warning_heard:
 		get_tree().call_group("message_ui","show_message","Solo responde con estática. La radio parece estar calentándose.")
 	elif not flags.research_note_read:
 		flags.study_hint_shown=true
-		get_tree().call_group("message_ui","show_message","Junto al receptor hay un cuaderno con anotaciones recientes.")
+		_show_thought(THOUGHT_STUDY_HINT,
+			"El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo.")
 	elif flags.correct_frequency_found:
-		get_tree().call_group("message_ui","show_message","La voz repetía «debajo de ti». La foto familiar del pasillo te viene a la memoria.")
+		_show_thought(THOUGHT_PHOTO_HINT,
+			"Debajo de mí... el dibujo del cuaderno marcaba las fotos del pasillo.")
 	else:
 		_open_radio()
 
@@ -498,6 +516,7 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 	var allow_flag_update := true
 	var show_generic_message := true
 	var message_duration := -1.0
+	var thought_stream: AudioStream = null
 	if key == "fuse_box":
 		if flags.power_restored:
 			line="Las luces ya funcionan. La radio del estudio se encendió sola hace un momento."
@@ -508,7 +527,8 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			_play_first_warning_after_power()
 			show_generic_message=false
 		else:
-			line="El interruptor no responde. Falta una pieza en el tablero; una etiqueta señala la cocina."
+			line="No hay luz... el tablero de la cocina tiene un espacio vacío."
+			thought_stream=THOUGHT_POWER_HINT
 	elif key == "fuse_found":
 		line="El vidrio del repuesto refleja las luces apagadas de la cocina."
 		if spare_fuse_body:
@@ -523,38 +543,50 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 		else:
 			flags.research_note_read=true
 			flags.radio_tuning_unlocked=true
+			line="Ochenta y ocho coma siete megahercios... y un dibujo de las fotos del pasillo. Nada de esto está ahí por casualidad."
+			thought_stream=THOUGHT_FREQUENCY_HINT
 	elif key == "photographs_examined":
 		if not flags.power_restored:
-			line="La oscuridad apenas deja distinguir los rostros. La fecha al dorso queda fuera de vista."
+			line="No hay luz... el tablero de la cocina tiene un espacio vacío."
+			thought_stream=THOUGHT_POWER_HINT
 			allow_flag_update=false
 		elif not flags.research_note_read:
-			line="La fecha tachada no explica la marca roja en el margen. Las notas del estudio mencionan estas fotografías."
+			line="El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo."
+			thought_stream=THOUGHT_STUDY_HINT
 			allow_flag_update=false
 		elif not flags.correct_frequency_found:
-			line="Junto a la fecha tachada hay una cifra escrita en el cuaderno: 88,7 MHz."
+			line="Ochenta y ocho coma siete megahercios... y un dibujo de las fotos del pasillo. Nada de esto está ahí por casualidad."
+			thought_stream=THOUGHT_FREQUENCY_HINT
 			allow_flag_update=false
 		else:
 			flags.photographs_examined=true
-			line="En la foto están Brian y sus padres. Al mover el marco, aparece un pequeño botón oculto detrás."
+			line="Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?"
+			thought_stream=THOUGHT_BUTTON_HINT
 			_reveal_hidden_button()
 	elif key == "hidden_button":
 		_reveal_hidden_access()
-		line="El botón hace clic. En el pasillo, el panel se desliza y deja al descubierto las escaleras."
+		line="La radio decía debajo de ti... y ahora el eco viene de esas escaleras."
+		thought_stream=THOUGHT_STAIRS_HINT
 	elif key == "hidden_access_revealed":
 		if not flags.power_restored:
-			line="El panel no cede. El tablero de la cocina aún tiene un espacio vacío."
+			line="No hay luz... el tablero de la cocina tiene un espacio vacío."
+			thought_stream=THOUGHT_POWER_HINT
 			allow_flag_update=false
 		elif not flags.research_note_read:
-			line="No hay cerradura visible. En el estudio, el cuaderno guarda las anotaciones de la radio."
+			line="El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo."
+			thought_stream=THOUGHT_STUDY_HINT
 			allow_flag_update=false
 		elif not flags.correct_frequency_found:
-			line="El panel no se mueve. La radio todavía no ha encontrado una señal clara."
+			line="Ochenta y ocho coma siete megahercios... y un dibujo de las fotos del pasillo. Nada de esto está ahí por casualidad."
+			thought_stream=THOUGHT_FREQUENCY_HINT
 			allow_flag_update=false
 		elif not flags.photographs_examined:
-			line="El borde del panel está cubierto por el mismo polvo que las fotografías del pasillo."
+			line="Debajo de mí... el dibujo del cuaderno marcaba las fotos del pasillo."
+			thought_stream=THOUGHT_PHOTO_HINT
 			allow_flag_update=false
 		elif not flags.hidden_button_found:
-			line="El panel no tiene manija. Un mecanismo pequeño se esconde detrás del marco de las fotos."
+			line="Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?"
+			thought_stream=THOUGHT_BUTTON_HINT
 			allow_flag_update=false
 		else:
 			line="No tiene cerradura ni manija. El botón que apareció tras el marco parece parte del mismo mecanismo."
@@ -564,25 +596,35 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 		if flags.power_restored and flags.research_note_read and flags.correct_frequency_found \
 				and flags.photographs_examined and flags.hidden_access_revealed:
 			flags.chapter_completed=true
+			show_generic_message=false
 			_play_ending()
 		else:
 			if not flags.power_restored:
-				line="Las luces siguen apagadas. En la cocina, el tablero tiene un espacio vacío."
+				line="No hay luz... el tablero de la cocina tiene un espacio vacío."
+				thought_stream=THOUGHT_POWER_HINT
 			elif not flags.research_note_read:
-				line="La radio se encendió desde el estudio. El cuaderno está junto al receptor."
+				line="El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo."
+				thought_stream=THOUGHT_STUDY_HINT
 			elif not flags.correct_frequency_found:
-				line="El dial se detuvo cerca de una cifra repetida en el cuaderno: 88,7 MHz."
+				line="Ochenta y ocho coma siete megahercios... y un dibujo de las fotos del pasillo. Nada de esto está ahí por casualidad."
+				thought_stream=THOUGHT_FREQUENCY_HINT
 			elif not flags.photographs_examined:
-				line="La voz repitió «debajo de ti». La fecha tachada de las fotografías podría tener relación."
+				line="Debajo de mí... el dibujo del cuaderno marcaba las fotos del pasillo."
+				thought_stream=THOUGHT_PHOTO_HINT
 			elif not flags.hidden_access_revealed:
-				line="Un botón apareció detrás de las fotografías. El panel del pasillo sigue cerrado."
+				line="Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?"
+				thought_stream=THOUGHT_BUTTON_HINT
 			else:
 				line="Las escaleras están despejadas. La señal se pierde en la oscuridad de abajo."
+			show_generic_message=true
 			allow_flag_update=false
 	if key in flags and allow_flag_update:
 		flags[key]=true
-	if show_generic_message and key != "chapter_completed":
-		get_tree().call_group("message_ui","show_message",line,message_duration)
+	if show_generic_message:
+		if thought_stream != null:
+			_show_thought(thought_stream, line)
+		else:
+			get_tree().call_group("message_ui","show_message",line,message_duration)
 
 func _reveal_hidden_access() -> void:
 	flags.hidden_access_revealed=true

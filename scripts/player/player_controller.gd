@@ -25,10 +25,23 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 @onready var interaction_ray: RayCast3D = $CameraPivot/Camera3D/InteractionRay
 @onready var hud: PlayerHud = $UI
+@onready var thought_voice: AudioStreamPlayer = $ThoughtVoice
 
 func _ready() -> void:
+	add_to_group("player_voice")
 	_apply_body_dimensions()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func narrate_thought(stream: AudioStream, subtitles: String) -> void:
+	if stream == null:
+		return
+	thought_voice.stop()
+	thought_voice.stream = stream
+	thought_voice.play()
+	hud.show_message(subtitles, maxf(2.5, stream.get_length() + 0.5))
+
+func stop_thought() -> void:
+	thought_voice.stop()
 
 func _apply_body_dimensions() -> void:
 	var capsule := collision_shape.shape as CapsuleShape3D

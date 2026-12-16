@@ -32,6 +32,7 @@ func play_first_warning() -> void:
 
 func play_transmission(subtitles: String, duration: float = -1.0) -> void:
 	_set_powered(true)
+	get_tree().call_group("player_voice", "stop_thought")
 	static_player.play()
 	voice_player.play()
 	get_tree().call_group("message_ui", "show_message", subtitles, duration)

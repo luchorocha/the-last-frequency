@@ -3,6 +3,7 @@ extends Node3D
 ## whose doorway loads the existing interior start scene.
 
 const INTERIOR_SCENE := "res://scenes/main/main.tscn"
+const THOUGHT_RETURN_HOME := preload("res://assets/audio/thoughts/return_home.wav")
 
 var transition_started := false
 
@@ -153,7 +154,8 @@ func _on_doorway_body_entered(body: Node3D) -> void:
 func _show_arrival_guidance() -> void:
 	await get_tree().create_timer(0.8).timeout
 	if is_inside_tree():
-		get_tree().call_group("message_ui", "show_message", "Del otro lado de la puerta, la casa guarda un silencio que parece esperarte.")
+		get_tree().call_group("player_voice", "narrate_thought", THOUGHT_RETURN_HOME,
+			"Volver a esta casa... pensé que nunca iba a hacerlo.")
 
 func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color, collision_enabled := true) -> StaticBody3D:
 	var body := StaticBody3D.new()
