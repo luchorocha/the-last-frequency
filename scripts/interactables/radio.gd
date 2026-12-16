@@ -3,32 +3,47 @@ extends Interactable
 ## Hidden shortwave receiver. Its first warning plays automatically when power
 ## returns; player interaction is then routed to Chapter One's tuner.
 
-@export var message: String = "No deberías haber vuelto."
-@export var message_duration: float = -1.0
-
 @onready var static_player: AudioStreamPlayer3D = $StaticPlayer
+@onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
+@onready var power_indicator: MeshInstance3D = $UVCorrection/PowerIndicator
+@onready var tuning_window: MeshInstance3D = $UVCorrection/TuningWindow
 
 ## Times interact() has run; lets tests prove a held key does not re-trigger.
 var activation_count := 0
+var indicator_material: StandardMaterial3D
+var display_material: StandardMaterial3D
 
 func _ready() -> void:
 	interaction_text = "Sintonizar la radio"
 	static_player.stream = _build_static()
+	indicator_material = power_indicator.get_surface_override_material(0).duplicate() as StandardMaterial3D
+	display_material = tuning_window.get_surface_override_material(0).duplicate() as StandardMaterial3D
+	power_indicator.set_surface_override_material(0, indicator_material)
+	tuning_window.set_surface_override_material(0, display_material)
 
 func interact(_actor: Node3D) -> void:
 	activation_count += 1
 	get_tree().call_group("chapter_progression", "on_hidden_radio_interacted")
 
 func play_first_warning() -> void:
-	play_transmission(message, message_duration)
+	_set_powered(true)
+	static_player.play()
 	get_tree().call_group("chapter_progression", "on_first_warning")
 
 func play_transmission(subtitles: String, duration: float = -1.0) -> void:
+	_set_powered(true)
 	static_player.play()
+	voice_player.play()
 	get_tree().call_group("message_ui", "show_message", subtitles, duration)
 
-## One second of quiet white noise over a 120 Hz hum: placeholder audio for
-## the transmission until a real asset exists.
+func _set_powered(powered: bool) -> void:
+	indicator_material.emission_enabled = powered
+	indicator_material.emission_energy_multiplier = 1.8 if powered else 0.0
+	display_material.emission_enabled = powered
+	display_material.emission = Color(0.18, 0.58, 0.32)
+	display_material.emission_energy_multiplier = 0.55 if powered else 0.0
+
+## Short static and a 120 Hz hum under the spoken transmission.
 func _build_static() -> AudioStreamWAV:
 	var rate := 11025
 	var sample_count := rate # 1 second

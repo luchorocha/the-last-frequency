@@ -9,7 +9,8 @@ var flags := {"first_warning_heard": false,
 	"hall_explored": false, "fuse_found": false, "power_restored": false,
 	"study_discovered": false, "study_hint_shown": false, "research_note_read": false,
 	"radio_tuning_unlocked": false, "correct_frequency_found": false,
-	"photographs_examined": false, "hidden_access_revealed": false, "chapter_completed": false}
+	"photographs_examined": false, "hidden_button_found": false,
+	"hidden_access_revealed": false, "chapter_completed": false}
 var power_lights: Array[OmniLight3D] = []
 var power_bulbs: Array[MeshInstance3D] = []
 var radio_open := false
@@ -18,6 +19,10 @@ var radio_panel: PanelContainer
 var radio_readout: Label
 var radio_meter: ProgressBar
 var hidden_panel_body: StaticBody3D
+var family_photographs_body: StaticBody3D
+var family_photographs_collision: CollisionShape3D
+var hidden_button_body: StaticBody3D
+var hidden_button_collision: CollisionShape3D
 var spare_fuse_body: StaticBody3D
 var hidden_radio: Radio
 var generated_materials: Dictionary = {}
@@ -27,10 +32,11 @@ func _ready() -> void:
 	_build_wings()
 	_set_scene_lighting(false)
 	_add_prop("Clock", Vector3(3.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
-	_add_prop("Family photographs", Vector3(3.65, 1.55, -9.8), "Analizar la fotografía", "En una foto, una criatura posa junto a sus padres. Al dorso, una fecha está tachada con tanta insistencia que casi rompe el papel.", "photographs_examined")
-	spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.7, 0.833, -14.0), "Tomar el fusible", "El vidrio del repuesto refleja las luces apagadas de la cocina.", "fuse_found")
-	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "El tablero conserva un hueco frío; la casa no puede respirar sin la pieza que falta.", "fuse_box")
-	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "La estática se aquieta alrededor de 88,7 MHz. En los márgenes, la foto del pasillo reaparece junto al dibujo de un panel.", "research_note_read")
+	family_photographs_body = _add_prop("Family photographs", Vector3(3.65, 1.55, -9.8), "Examinar las fotografías", "En la foto aparecen Brian y sus padres. Al dorso, una fecha tachada y una anotación casi borrada: «no abras».", "photographs_examined")
+	hidden_button_body = _add_prop("Hidden button", Vector3(3.93, 1.55, -9.8), "Presionar el botón", "", "hidden_button")
+	spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.7, 0.833, -14.0), "Tomar el fusible", "El repuesto cabe en tu mano. El tablero de la cocina tiene un soporte del mismo tamaño.", "fuse_found")
+	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "El interruptor no responde. Falta una pieza en el tablero; una etiqueta señala la cocina.", "fuse_box")
+	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "Una nota rodea la frecuencia 88,7 MHz. En el margen, alguien dibujó las fotografías del pasillo y una marca detrás del marco.", "research_note_read")
 	hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
 	hidden_radio.name="HiddenShortwaveRadio"
 	hidden_radio.position=Vector3(-1.15,.78,-19.95)
@@ -43,7 +49,7 @@ func _show_initial_guidance() -> void:
 	await get_tree().create_timer(0.8).timeout
 	if is_inside_tree() and not flags.power_restored:
 		get_tree().call_group("message_ui", "show_message",
-			"WASD: moverte · mouse: mirar · F: linterna · E: interactuar. La cocina aún conserva un repuesto para el pulso que le falta a la casa.")
+			"WASD: moverte · mouse: mirar · F: linterna · E: interactuar. Las luces están apagadas. El tablero de la cocina tiene un espacio vacío.")
 
 func _process(_delta: float) -> void:
 	if radio_open:
@@ -67,6 +73,7 @@ func _play_first_warning_after_power() -> void:
 		return
 	if is_instance_valid(hidden_radio):
 		hidden_radio.play_first_warning()
+		get_tree().call_group("message_ui", "show_message", "¿De dónde ha venido eso?")
 		_show_study_hint_after_warning()
 
 func _show_study_hint_after_warning() -> void:
@@ -75,18 +82,18 @@ func _show_study_hint_after_warning() -> void:
 		return
 	flags.study_hint_shown=true
 	get_tree().call_group("message_ui", "show_message",
-		"El sonido no se pierde con la corriente. En el estudio, algo pequeño aguarda junto a la radio.")
+		"El sonido llegó desde el fondo del pasillo. En el estudio, las notas están junto a la radio.")
 
 func on_hidden_radio_interacted() -> void:
 	if not flags.power_restored:
-		get_tree().call_group("message_ui","show_message","El silencio eléctrico también alcanza a esta radio. En la cocina, una pieza del tablero aún falta.")
+		get_tree().call_group("message_ui","show_message","El receptor está muerto. El tablero de la cocina sigue incompleto.")
 	elif not flags.first_warning_heard:
-		get_tree().call_group("message_ui","show_message","La frecuencia aún no despierta; el zumbido parece buscar estabilidad.")
+		get_tree().call_group("message_ui","show_message","Solo responde con estática. La radio parece estar calentándose.")
 	elif not flags.research_note_read:
 		flags.study_hint_shown=true
-		get_tree().call_group("message_ui","show_message","Junto a la radio, un cuaderno conserva las anotaciones de quien conocía esta señal.")
+		get_tree().call_group("message_ui","show_message","Junto al receptor hay un cuaderno con anotaciones recientes.")
 	elif flags.correct_frequency_found:
-		get_tree().call_group("message_ui","show_message","La voz se apaga, pero deja atrás un recuerdo: vos, tus padres y una fecha tachada.")
+		get_tree().call_group("message_ui","show_message","La voz repetía «debajo de ti». La foto familiar del pasillo te viene a la memoria.")
 	else:
 		_open_radio()
 
@@ -240,6 +247,9 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 				shape_size=Vector3(.5,.55,.42); _build_clock(prop)
 			else:
 				shape_size=Vector3(.85,.8,.9); _build_family_photographs(prop)
+		"hidden_button":
+			shape_size=Vector3(.16,.18,.16); _build_hidden_button(prop)
+			prop.visible=false
 		"fuse_found":
 			shape_size=Vector3(.3,.2,.22); _build_fuse(prop)
 		"fuse_box":
@@ -254,7 +264,13 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 			var marker := MeshInstance3D.new(); var stone := BoxMesh.new(); stone.size=Vector3(.42,.12,.34)
 			marker.mesh=stone; marker.material_override=_mat(Color(.16,.14,.12),.96); prop.add_child(marker)
 	var col:=CollisionShape3D.new(); var shape:=BoxShape3D.new(); shape.size=shape_size
-	col.position=collider_offset; col.shape=shape; prop.add_child(col); add_child(prop)
+	col.position=collider_offset; col.shape=shape; prop.add_child(col)
+	if key == "photographs_examined":
+		family_photographs_collision=col
+	elif key == "hidden_button":
+		hidden_button_collision=col
+		col.disabled=true
+	add_child(prop)
 	return prop
 
 func _build_clock(prop: Node3D) -> void:
@@ -328,6 +344,11 @@ func _build_hidden_panel(prop: Node3D) -> void:
 	for row in 5:
 		for side in [-1,1]:
 			_add_box_visual(visuals,"Nail%d_%d"%[row,side],Vector3(-.222,-.7+float(row)*.35,float(side)*.84),Vector3(.008,.018,.012),_mat(Color(.09,.09,.08),.7,.5))
+
+func _build_hidden_button(prop: Node3D) -> void:
+	_add_box_visual(prop,"ButtonPlate",Vector3.ZERO,Vector3(.025,.16,.16),_mat(Color(.12,.11,.1),.78,.25))
+	_add_box_visual(prop,"ButtonCap",Vector3(-.022,0,0),Vector3(.03,.065,.065),_mat(Color(.52,.12,.07),.52,.35))
+	_add_sphere(prop,"ButtonIndicator",Vector3(-.04,.045,0),.5,Color(.62,.18,.09),Vector3(.008,.012,.012))
 
 func _add_box_visual(parent: Node, node_name: String, pos: Vector3, size: Vector3,
 		material: Material, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
@@ -479,7 +500,7 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 	var message_duration := -1.0
 	if key == "fuse_box":
 		if flags.power_restored:
-			line="La transmisión vuelve a flotar por la casa; en el estudio, su eco parece más nítido."
+			line="Las luces ya funcionan. La radio del estudio se encendió sola hace un momento."
 		elif flags.fuse_found:
 			flags.power_restored=true
 			flags.study_discovered=true
@@ -487,51 +508,57 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			_play_first_warning_after_power()
 			show_generic_message=false
 		else:
-			line="El tablero conserva un hueco frío; la casa no puede respirar sin la pieza que falta."
+			line="El interruptor no responde. Falta una pieza en el tablero; una etiqueta señala la cocina."
 	elif key == "fuse_found":
 		line="El vidrio del repuesto refleja las luces apagadas de la cocina."
 		if spare_fuse_body:
 			spare_fuse_body.queue_free()
 	elif key == "research_note_read":
 		if not flags.power_restored:
-			line="Las letras se hunden en la oscuridad; el cuaderno guarda silencio junto con la casa."
+			line="La oscuridad no deja leer las notas. La radio apenas se distingue sobre el escritorio."
 			allow_flag_update=false
 		elif not flags.first_warning_heard:
-			line="La radio todavía no pronunció su primera palabra; el zumbido parece buscar estabilidad."
+			line="El cuaderno está lleno de frecuencias y fechas. Una anotación termina en un golpe de tinta."
 			allow_flag_update=false
 		else:
 			flags.research_note_read=true
 			flags.radio_tuning_unlocked=true
 	elif key == "photographs_examined":
 		if not flags.power_restored:
-			line="Sin luz, los rostros apenas emergen de la foto. La misma ausencia tiñe el resto de la casa."
+			line="La oscuridad apenas deja distinguir los rostros. La fecha al dorso queda fuera de vista."
 			allow_flag_update=false
 		elif not flags.research_note_read:
-			line="La fotografía no es la única superficie cubierta de anotaciones; cerca de la radio, el papel parece más reciente."
+			line="La fecha tachada no explica la marca roja en el margen. Las notas del estudio mencionan estas fotografías."
 			allow_flag_update=false
 		elif not flags.correct_frequency_found:
-			line="La fecha tachada se pierde entre manchas. Solo una frecuencia separa la señal del ruido: 88,7 MHz."
+			line="Junto a la fecha tachada hay una cifra escrita en el cuaderno: 88,7 MHz."
 			allow_flag_update=false
 		else:
 			flags.photographs_examined=true
-			line="Algo cedió detrás de los recuerdos; desde el otro lado, la casa exhala aire frío."
-			_reveal_hidden_access()
+			line="En la foto están Brian y sus padres. Al mover el marco, aparece un pequeño botón oculto detrás."
+			_reveal_hidden_button()
+	elif key == "hidden_button":
+		_reveal_hidden_access()
+		line="El botón hace clic. En el pasillo, el panel se desliza y deja al descubierto las escaleras."
 	elif key == "hidden_access_revealed":
 		if not flags.power_restored:
-			line="El panel permanece mudo, como todo en la casa desde que murió la luz. En la cocina, el tablero aún tiene un hueco vacío."
+			line="El panel no cede. El tablero de la cocina aún tiene un espacio vacío."
 			allow_flag_update=false
 		elif not flags.research_note_read:
-			line="Bajo el polvo del estudio, las anotaciones de la radio esperan junto a la frecuencia. El panel no responde."
+			line="No hay cerradura visible. En el estudio, el cuaderno guarda las anotaciones de la radio."
 			allow_flag_update=false
 		elif not flags.correct_frequency_found:
-			line="Una segunda voz asoma por debajo de la estática en 88,7 MHz. El panel sigue inmóvil."
+			line="El panel no se mueve. La radio todavía no ha encontrado una señal clara."
 			allow_flag_update=false
 		elif not flags.photographs_examined:
-			line="Entre la transmisión y el panel se repite el mismo rostro: la foto familiar del pasillo."
+			line="El borde del panel está cubierto por el mismo polvo que las fotografías del pasillo."
+			allow_flag_update=false
+		elif not flags.hidden_button_found:
+			line="El panel no tiene manija. Un mecanismo pequeño se esconde detrás del marco de las fotos."
 			allow_flag_update=false
 		else:
-			_reveal_hidden_access()
-			line="La madera cedió. Desde el hueco, la señal vuelve a crecer hacia abajo."
+			line="No tiene cerradura ni manija. El botón que apareció tras el marco parece parte del mismo mecanismo."
+			allow_flag_update=false
 	elif key == "chapter_completed":
 		show_generic_message=false
 		if flags.power_restored and flags.research_note_read and flags.correct_frequency_found \
@@ -540,13 +567,17 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			_play_ending()
 		else:
 			if not flags.power_restored:
-				line="Un pulso se ahoga bajo el silencio, y en la cocina el tablero conserva un hueco frío."
+				line="Las luces siguen apagadas. En la cocina, el tablero tiene un espacio vacío."
 			elif not flags.research_note_read:
-				line="La transmisión tiene un eco en el estudio; junto a la radio, un cuaderno guarda las notas de esa voz."
+				line="La radio se encendió desde el estudio. El cuaderno está junto al receptor."
 			elif not flags.correct_frequency_found:
-				line="Entre la estática, una cifra parece sostener la voz: 88,7 MHz."
+				line="El dial se detuvo cerca de una cifra repetida en el cuaderno: 88,7 MHz."
+			elif not flags.photographs_examined:
+				line="La voz repitió «debajo de ti». La fecha tachada de las fotografías podría tener relación."
+			elif not flags.hidden_access_revealed:
+				line="Un botón apareció detrás de las fotografías. El panel del pasillo sigue cerrado."
 			else:
-				line="La fecha tachada del retrato comparte un secreto con el panel oculto."
+				line="Las escaleras están despejadas. La señal se pierde en la oscuridad de abajo."
 			allow_flag_update=false
 	if key in flags and allow_flag_update:
 		flags[key]=true
@@ -555,6 +586,12 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 
 func _reveal_hidden_access() -> void:
 	flags.hidden_access_revealed=true
+	if is_instance_valid(hidden_button_body):
+		hidden_button_body.collision_layer=0
+		hidden_button_body.collision_mask=0
+		hidden_button_body.queue_free()
+		hidden_button_body=null
+		hidden_button_collision=null
 	if not is_instance_valid(hidden_panel_body):
 		hidden_panel_body=null
 		return
@@ -566,9 +603,29 @@ func _reveal_hidden_access() -> void:
 		var collider := collider_node as CollisionShape3D
 		if collider:
 			collider.disabled=true
-	hidden_panel_body.visible=false
-	hidden_panel_body.queue_free()
+	var panel_to_move := hidden_panel_body
 	hidden_panel_body=null
+	var open_position := panel_to_move.position + Vector3(0, 0, 2.25)
+	var tween := create_tween()
+	tween.tween_property(panel_to_move, "position", open_position, 0.55) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(panel_to_move.queue_free)
+
+func _reveal_hidden_button() -> void:
+	if flags.hidden_button_found:
+		return
+	flags.hidden_button_found=true
+	if is_instance_valid(family_photographs_collision):
+		family_photographs_collision.disabled=true
+	if is_instance_valid(family_photographs_body):
+		var shifted_position := family_photographs_body.position + Vector3(0, 0, 0.55)
+		var tween := create_tween()
+		tween.tween_property(family_photographs_body, "position", shifted_position, 0.45) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(hidden_button_body):
+		hidden_button_body.visible=true
+	if is_instance_valid(hidden_button_collision):
+		hidden_button_collision.disabled=false
 
 func _open_radio() -> void:
 	if radio_panel == null:
