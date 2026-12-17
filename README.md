@@ -30,6 +30,21 @@ Each pose is captured with the flashlight off and on. Use separate output folder
 Optional capture arguments go after `--`, for example
 `--out=user://captures --presets=medium --width=1920 --height=1080`.
 
+## Landing page (GitHub Pages)
+The promotional landing page lives in `site/` and is deployed by
+`.github/workflows/pages.yml` to
+<https://luuchorocha.github.io/the-last-frequency/> on every push to `main`.
+Validate and preview it locally with:
+
+```sh
+node --test tests/landing_page_check.mjs
+python3 -m http.server 8000 --directory site
+```
+
+Open <http://localhost:8000>. In the repository's Settings → Pages, set
+**Build and deployment → Source** to **GitHub Actions** once so the workflow
+can publish the site.
+
 ## Controls
 Menu (mouse or keyboard):
 - Jugar: start the game
@@ -68,7 +83,8 @@ materials/       shared PBR material library
 assets/textures/ generated albedo, roughness and normal maps
 shaders/         restrained screen-space finish
 tools/           texture generation and visual capture tools
-tests/           gameplay/settings and graphics acceptance checks
+tests/           gameplay/settings, graphics and landing page checks
+site/            promotional landing page deployed to GitHub Pages
 ```
 
 ## Prototype scope
