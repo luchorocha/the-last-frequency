@@ -182,7 +182,7 @@ func _show_arrival_guidance() -> void:
 	await get_tree().create_timer(0.8).timeout
 	if is_inside_tree() and not preload("res://scripts/menu/intro_cinematic.gd").recap_pending:
 		get_tree().call_group("player_voice", "narrate_thought", THOUGHT_RETURN_HOME,
-			"Volver a esta casa... pensé que nunca iba a hacerlo.")
+			"Nunca pensé que fuera a volver a esta casa.")
 
 func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color, collision_enabled := true) -> StaticBody3D:
 	var body := StaticBody3D.new()

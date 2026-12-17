@@ -5,13 +5,14 @@ const GAME_SCENE := "res://scenes/main/arrival.tscn"
 # Cue against the movie clock so decoding delays don't desynchronize the message.
 const CUES := [
 	[9.0, "Brian... necesito que vuelvas a la casa de tus padres."],
-	[12.9, "Algo pasó ahí."],
-	[14.5, "Hay algo que tenés que encontrar."],
-	[17.0, "Y si escuchás mi voz ahí adentro..."],
+	[12.5, "Algo pasó ahí."],
+	[13.9, "Hay algo que tenés que encontrar."],
+	[15.7, "Y si escuchás mi voz ahí adentro..."],
 ]
 var next_cue := 0
 
 @onready var video_player: VideoStreamPlayer = $VideoPlayer
+@onready var phone_voice: AudioStreamPlayer = $PhoneVoice
 @onready var subtitle: Label = $Subtitle
 
 static var recap_pending := false
@@ -40,9 +41,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	while next_cue < CUES.size() and video_player.stream_position >= CUES[next_cue][0]:
+		if next_cue == 0:
+			var delay := video_player.stream_position - float(CUES[0][0])
+			if delay < phone_voice.stream.get_length():
+				phone_voice.play(delay)
+				create_tween().tween_property(video_player, "volume_db", -8.0, 0.25)
 		subtitle.text = CUES[next_cue][1]
 		subtitle.show()
 		next_cue += 1
+	if subtitle.visible and video_player.stream_position >= 18.2:
+		subtitle.hide()
+		create_tween().tween_property(video_player, "volume_db", 0.0, 0.6)
 
 func _on_video_finished() -> void:
 	recap_pending = false
@@ -52,5 +61,6 @@ func _continue_to_game() -> void:
 	if leaving_intro:
 		return
 	leaving_intro = true
+	phone_voice.stop()
 	video_player.stop()
 	SceneTransition.change_scene(GAME_SCENE)

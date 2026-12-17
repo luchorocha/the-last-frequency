@@ -7,25 +7,25 @@ const HIDDEN_RADIO_SCENE = preload("res://scenes/interactables/radio.tscn")
 const CHAPTER_TRANSMISSION = preload("res://resources/transmissions/chapter_one_call.tres")
 const Intro := preload("res://scripts/menu/intro_cinematic.gd")
 const THOUGHTS := {
-	"recap": [preload("res://assets/audio/thoughts/recap.wav"), "Esa mujer sabía mi nombre. Dijo que algo pasó en casa de mis padres y que tenía que volver a buscar algo."],
-	"spare": [preload("res://assets/audio/thoughts/spare.wav"), "Papá siempre guardaba fusibles de repuesto."],
-	"spare_room": [preload("res://assets/audio/thoughts/spare_room.wav"), "Voy a revisar la mesa de la habitación de la entrada."],
-	"kitchen": [preload("res://assets/audio/thoughts/kitchen.wav"), "El tablero estaba en la cocina."],
-	"sound": [preload("res://assets/audio/thoughts/sound.wav"), "La voz venía del fondo del pasillo."],
-	"study": [preload("res://assets/audio/thoughts/study.wav"), "Todavía no revisé el estudio."],
-	"notes": [preload("res://assets/audio/thoughts/notes.wav"), "Papá anotaba todo."],
-	"notebook": [preload("res://assets/audio/thoughts/notebook.wav"), "Hay un cuaderno al lado de la radio."],
-	"parents": [preload("res://assets/audio/thoughts/parents.wav"), "Esa es la letra de papá. Y estos números al margen son de mamá. Los dos seguían la misma señal."],
-	"number": [preload("res://assets/audio/thoughts/number.wav"), "Los dos marcaron el mismo número."],
-	"photo": [preload("res://assets/audio/thoughts/photo.wav"), "¿Cómo sabe de esa foto?"],
-	"seen": [preload("res://assets/audio/thoughts/seen.wav"), "Es la que vi en el pasillo."],
-	"frame": [preload("res://assets/audio/thoughts/frame.wav"), "Voy a mirar detrás de la foto del pasillo."],
-	"switch": [preload("res://assets/audio/thoughts/switch.wav"), "Hay algo detrás del marco."],
-	"stairs": [preload("res://assets/audio/thoughts/stairs.wav"), "¿A dónde llevan esas escaleras?"],
-	"descend": [preload("res://assets/audio/thoughts/descend.wav"), "Tengo que averiguar qué hay abajo."],
-	"power_hint": [preload("res://assets/audio/thoughts/power_hint.wav"), "¿Qué habrá pasado? ¿Dónde estaba el tablero eléctrico...?"],
-	"frequency_hint": [preload("res://assets/audio/thoughts/frequency_hint.wav"), "Ochenta y ocho coma siete megahercios."],
-	"button_hint": [preload("res://assets/audio/thoughts/button_hint.wav"), "Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?"],
+	"recap": [preload("res://assets/audio/thoughts/recap.wav"), "Esa mujer no dijo quién era, pero sabía mi nombre. Me pidió que viniera a la casa... que hay algo que tengo que encontrar."],
+	"spare": [preload("res://assets/audio/thoughts/spare.wav"), "Ni una luz en toda la casa. Si saltó un fusible, papá siempre dejaba alguno de repuesto."],
+	"spare_room": [preload("res://assets/audio/thoughts/spare_room.wav"), "En el cuarto de la entrada había un escritorio... tal vez quedó alguno ahí."],
+	"kitchen": [preload("res://assets/audio/thoughts/kitchen.wav"), "Creo que la caja de fusibles estaba en la cocina."],
+	"sound": [preload("res://assets/audio/thoughts/sound.wav"), "Esa voz salió de una radio... venía del fondo."],
+	"study": [preload("res://assets/audio/thoughts/study.wav"), "Al final del pasillo está el estudio de papá. Debe haber salido de ahí."],
+	"notes": [preload("res://assets/audio/thoughts/notes.wav"), "Si estaban buscando algo en esa radio, papá seguro lo dejó anotado."],
+	"notebook": [preload("res://assets/audio/thoughts/notebook.wav"), "Sobre el escritorio había un cuaderno abierto... tal vez anotaron algo ahí."],
+	"parents": [preload("res://assets/audio/thoughts/parents.wav"), "Esta es la letra de papá. Y estas notas al margen son de mamá... los dos estaban siguiendo la misma señal."],
+	"number": [preload("res://assets/audio/thoughts/number.wav"), "¿Por qué anotaron los dos exactamente la misma frecuencia?"],
+	"photo": [preload("res://assets/audio/thoughts/photo.wav"), "¿Cómo puede saber que esa foto sigue colgada en el pasillo?"],
+	"seen": [preload("res://assets/audio/thoughts/seen.wav"), "Esa foto... la acabo de ver colgada en el pasillo."],
+	"frame": [preload("res://assets/audio/thoughts/frame.wav"), "¿Qué podría haber escondido detrás de un marco en el pasillo?"],
+	"switch": [preload("res://assets/audio/thoughts/switch.wav"), "Había un botón escondido detrás del marco..."],
+	"stairs": [preload("res://assets/audio/thoughts/stairs.wav"), "Nunca supe que hubiera algo detrás de esa pared..."],
+	"descend": [preload("res://assets/audio/thoughts/descend.wav"), "Si escondieron esta bajada así, lo que buscaban tiene que estar abajo."],
+	"power_hint": [preload("res://assets/audio/thoughts/power_hint.wav"), "Esto debería servir. Solo falta encontrar la caja de fusibles."],
+	"frequency_hint": [preload("res://assets/audio/thoughts/frequency_hint.wav"), "Habría que probar en el dial ese ochenta y ocho coma siete que marcaron."],
+	"button_hint": [preload("res://assets/audio/thoughts/button_hint.wav"), "Ese botón no está puesto por nada... tendría que probar qué acciona."],
 }
 const HINTS := {
 	"fuse": ["spare", "spare_room"],
@@ -105,7 +105,9 @@ func _show_initial_guidance() -> void:
 	if Intro.recap_pending:
 		Intro.recap_pending = false
 		_think("recap")
-		await get_tree().create_timer(9.0, false).timeout
+		var recap_stream := THOUGHTS.recap[0] as AudioStream
+		var wait_time := maxf(2.5, recap_stream.get_length() + 0.7) if recap_stream else 9.0
+		await get_tree().create_timer(wait_time, false).timeout
 	else:
 		await get_tree().create_timer(0.8, false).timeout
 	if not flags.fuse_found and hud.active_message_text.is_empty():
@@ -725,7 +727,7 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 				flags.research_note_read = true
 				flags.radio_tuning_unlocked = true
 				_think("parents")
-				hud.show_message(THOUGHTS.parents[1] + "\n«03:17 — 88,7 MHz» · «Otra vez a las 03:17 — 88,7 MHz»", 9.0)
+				hud.show_message(THOUGHTS.parents[1] + "\n«03:17 — 88,7 MHz» · «Otra vez a las 03:17 — 88,7 MHz»", maxf(9.0, player_body.thought_voice.stream.get_length() + 0.5))
 				return
 			else:
 				line = "Dos fechas distintas. La misma hora y la misma señal. 03:17 — 88,7 MHz."

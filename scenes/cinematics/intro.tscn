@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu/intro_cinematic.gd" id="1_intro"]
 [ext_resource type="VideoStreamTheora" path="res://assets/videos/intro.ogv" id="2_video"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/intro.wav" id="3_message"]
 
 [node name="IntroCinematic" type="Control"]
 layout_mode = 3
@@ -33,6 +35,9 @@ grow_vertical = 2
 mouse_filter = 2
 expand = true
 stream = ExtResource("2_video")
+
+[node name="PhoneVoice" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_message")
 
 [node name="Subtitle" type="Label" parent="."]
 visible = false

@@ -47,7 +47,7 @@ func _run() -> void:
 			voice.stop()
 			hud._on_message_timeout(hud.active_message_id)
 			chapter._process(45.0)
-			_check(chapter.hint_level == 2 and hud.active_message_text.contains("mesa"), "second hint")
+			_check(chapter.hint_level == 2 and hud.active_message_text.contains("escritorio"), "second hint")
 			voice.stop()
 			hud._on_message_timeout(hud.active_message_id)
 			chapter._process(90.0)

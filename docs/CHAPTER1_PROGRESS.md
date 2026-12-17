@@ -19,7 +19,7 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 - [x] Revisar los cambios propuestos con la [biblia narrativa](../STORY_BIBLE_LA_ULTIMA_FRECUENCIA.md), especialmente la sintonía libre y el nuevo final. Documentar allí las decisiones aprobadas.
 - [x] Escribir el mensaje interrumpido de la llegada y su continuación en el sótano.
 - [x] Integrar la intro de 20 segundos con audio ambiente y subtítulos sincronizados con el celular. Verificar la transición a la casa y el resumen de Brian al omitirla.
-- [ ] Incorporar la locución del mensaje inicial y comprobar la sincronización con los subtítulos.
+- [x] Incorporar la locución del mensaje inicial y comprobar la sincronización con los subtítulos.
 - [x] Distribuir indicios de la desaparición de los padres entre la entrada, la cocina y el estudio.
 - [x] Definir qué descubre Brian en cada acto y qué pistas son opcionales.
 - [x] Reemplazar las instrucciones inmediatas por pensamientos que den pistas graduales si el jugador se traba.
@@ -73,6 +73,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
-| 2026-12-17 | 1 · Recorrido directo y exploración anticipada | Pruebas automáticas aprobadas. Video y fotos integrados. Pendientes la locución inicial y una primera partida sin guía. | [Prueba del capítulo](../tests/chapter_one_check.gd) |
+| 2026-12-17 | 1 · Recorrido directo y exploración anticipada | Pruebas automáticas aprobadas. Video y fotos integrados. Pendiente una primera partida sin guía. | [Prueba del capítulo](../tests/chapter_one_check.gd) |
 | 2026-12-17 | 1 · Intro completa y omitida | En tiempo real, las dos rutas llegan a la casa. Brian recuerda el mensaje solo al omitir la intro. | [Cinemática](../scripts/menu/intro_cinematic.gd) |
 | 2026-12-17 | 3 · Fotografías | Pasaron la comparación opcional, la cancelación y el acceso por el botón oculto. | [Prueba del capítulo](../tests/chapter_one_check.gd) |
+| 2026-12-17 | 1 · Mensaje del celular | La voz de Valentina y los subtítulos se activan durante el video. Omitirlo detiene la voz y conserva el resumen. | [Prueba de locución](../tests/intro_voice_check.gd) |

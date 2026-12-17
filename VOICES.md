@@ -1,23 +1,15 @@
 # Voces y generación de audio
 
-Este documento registra las voces de Piper usadas por el juego y el flujo para
-crear nuevas líneas. El servidor local de ejemplo corre en
-`http://localhost:5000`; consultá `/openapi.json` si cambia la versión de la
-API.
+El episodio usa el motor local de Qwen3-TTS Studio con `Qwen3-TTS-12Hz-1.7B-Base`, idioma español y clonación con audio y transcripción de referencia. Los perfiles quedan en Studio. El juego solo necesita los WAV y sus archivos de importación.
 
-## Voces del juego
+| Personaje | Perfil local | Pistas |
+| --- | --- | --- |
+| Brian | Lucho | 20 pensamientos en `assets/audio/thoughts/` |
+| Mujer desconocida | Valentina | `intro.wav`, `radio_warning.wav`, `radio_call.wav` y la toma de archivo `radio_under_voice.wav` en `assets/audio/` |
 
-| Uso | ID de voz Piper | Variante | Archivos |
-| --- | --- | --- | --- |
-| Pensamientos de Brian | `es_MX-claude-high` | Español latinoamericano, calidad alta, voz masculina | `assets/audio/thoughts/*.wav` |
-| Voz de la radio | `es_AR-daniela-high` | Español argentino, calidad alta, voz femenina | `assets/audio/radio_warning.wav` y `assets/audio/radio_call.wav` |
+Para repetir una toma, elegí el perfil en Studio, seleccioná el modelo Base de 1,7B y usá el texto de abajo. Se usó la referencia completa y temperatura 0,75, salvo en `kitchen.wav` y `notes.wav`, con 0,68. El modelo Base usa la interpretación de la grabación. Para cambiar la intención de manera explícita, elegí otra referencia del mismo personaje con esa interpretación.
 
-El catálogo consultado no ofrecía una voz masculina rioplatense de calidad alta;
-para Brian se eligió la variante latinoamericana `es_MX-claude-high`. La radio
-conserva una voz argentina distinta para que se perciba como otra fuente.
-
-Los audios del juego son WAV PCM mono, 16 bits y 22.050 Hz. Piper devuelve WAV
-directamente; no hace falta convertirlos para reproducirlos en Godot.
+Exportá en WAV PCM mono de 16 bits a 24 kHz. En este lote se aplicó un filtro de graves a 65 Hz y se ajustó la ganancia hacia −18 LUFS con techo de −2 dBTP. El mensaje del celular tiene además un filtro de agudos a 6,4 kHz. Comprobá los tiempos si cambia la duración de una toma.
 
 Godot también necesita importar cada WAV. Después de agregar archivos nuevos,
 ejecutá una importación inicial y conservá los archivos `.wav.import` que
@@ -31,26 +23,26 @@ godot --headless --editor --path . --import --quit
 
 | Archivo | Texto sintetizado |
 | --- | --- |
-| `return_home.wav` | «Volver a esta casa... pensé que nunca iba a hacerlo.» |
-| `power_hint.wav` | «¿Qué habrá pasado? ¿Dónde estaba el tablero eléctrico...?» |
-| `frequency_hint.wav` | «Ochenta y ocho coma siete megahercios.» |
-| `button_hint.wav` | «Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?» |
-| `recap.wav` | «Esa mujer sabía mi nombre. Dijo que algo pasó en casa de mis padres y que tenía que volver a buscar algo.» |
-| `spare.wav` | «Papá siempre guardaba fusibles de repuesto.» |
-| `spare_room.wav` | «Voy a revisar la mesa de la habitación de la entrada.» |
-| `kitchen.wav` | «El tablero estaba en la cocina.» |
-| `sound.wav` | «La voz venía del fondo del pasillo.» |
-| `study.wav` | «Todavía no revisé el estudio.» |
-| `notes.wav` | «Papá anotaba todo.» |
-| `notebook.wav` | «Hay un cuaderno al lado de la radio.» |
-| `parents.wav` | «Esa es la letra de papá. Y estos números al margen son de mamá. Los dos seguían la misma señal.» |
-| `number.wav` | «Los dos marcaron el mismo número.» |
-| `photo.wav` | «¿Cómo sabe de esa foto?» |
-| `seen.wav` | «Es la que vi en el pasillo.» |
-| `frame.wav` | «Voy a mirar detrás de la foto del pasillo.» |
-| `switch.wav` | «Hay algo detrás del marco.» |
-| `stairs.wav` | «¿A dónde llevan esas escaleras?» |
-| `descend.wav` | «Tengo que averiguar qué hay abajo.» |
+| `return_home.wav` | «Nunca pensé que fuera a volver a esta casa.» |
+| `power_hint.wav` | «Esto debería servir. Solo falta encontrar la caja de fusibles.» |
+| `frequency_hint.wav` | «Habría que probar en el dial ese ochenta y ocho coma siete que marcaron.» |
+| `button_hint.wav` | «Ese botón no está puesto por nada... tendría que probar qué acciona.» |
+| `recap.wav` | «Esa mujer no dijo quién era, pero sabía mi nombre. Me pidió que viniera a la casa... que hay algo que tengo que encontrar.» |
+| `spare.wav` | «Ni una luz en toda la casa. Si saltó un fusible, papá siempre dejaba alguno de repuesto.» |
+| `spare_room.wav` | «En el cuarto de la entrada había un escritorio... tal vez quedó alguno ahí.» |
+| `kitchen.wav` | «Creo que la caja de fusibles estaba en la cocina.» |
+| `sound.wav` | «Esa voz salió de una radio... venía del fondo.» |
+| `study.wav` | «Al final del pasillo está el estudio de papá. Debe haber salido de ahí.» |
+| `notes.wav` | «Si estaban buscando algo en esa radio, papá seguro lo dejó anotado.» |
+| `notebook.wav` | «Sobre el escritorio había un cuaderno abierto... tal vez anotaron algo ahí.» |
+| `parents.wav` | «Esta es la letra de papá. Y estas notas al margen son de mamá... los dos estaban siguiendo la misma señal.» |
+| `number.wav` | «¿Por qué anotaron los dos exactamente la misma frecuencia?» |
+| `photo.wav` | «¿Cómo puede saber que esa foto sigue colgada en el pasillo?» |
+| `seen.wav` | «Esa foto... la acabo de ver colgada en el pasillo.» |
+| `frame.wav` | «¿Qué podría haber escondido detrás de un marco en el pasillo?» |
+| `switch.wav` | «Había un botón escondido detrás del marco...» |
+| `stairs.wav` | «Nunca supe que hubiera algo detrás de esa pared...» |
+| `descend.wav` | «Si escondieron esta bajada así, lo que buscaban tiene que estar abajo.» |
 
 ### Voz de la radio
 
@@ -58,9 +50,23 @@ godot --headless --editor --path . --import --quit
 - `radio_call.wav` · «Brian... en el pasillo todavía está la foto de ustedes tres. Mirá detrás del marco.»
 
 El subtítulo de la segunda transmisión está en `resources/transmissions/chapter_one_call.tres`.
-Estas voces pertenecen al interior de la casa. La locución del mensaje inicial se producirá por separado.
+La toma de archivo `radio_under_voice.wav` dice «Debajo de ti... debajo de ti...». No se reproduce en la secuencia actual.
 
-## Consultar y descargar voces
+### Mensaje del celular
+
+`intro.wav` · «Brian... necesito que vuelvas a la casa de tus padres. Algo pasó ahí. Hay algo que tenés que encontrar. Y si escuchás mi voz ahí adentro...»
+
+El nodo `PhoneVoice` reproduce la voz por separado desde el segundo 9. Los tiempos de los subtítulos están en `scripts/menu/intro_cinematic.gd`. Para probar la reproducción y el salto, usá el reloj en tiempo real.
+
+```sh
+godot --headless --path . -s res://tests/intro_voice_check.gd
+```
+
+## Referencia histórica de Piper
+
+Los comandos siguientes corresponden a la versión anterior.
+
+### Consultar y descargar voces
 
 Definí la dirección del servidor para los siguientes comandos:
 
@@ -88,11 +94,11 @@ servidor local. El ID debe coincidir con una entrada de `/all-voices`:
 ```sh
 curl -sS --fail -X POST \
   -H 'Content-Type: application/json' \
-  --data '{"voice":"es_MX-claude-high"}' \
+  --data '{"voice":"es_ES-davefx-medium"}' \
   "$PIPER_API_URL/download"
 ```
 
-## Sintetizar una línea WAV
+### Sintetizar una línea WAV
 
 `POST /` acepta un JSON `SynthesisRequest` y devuelve audio WAV crudo por
 defecto. Guardá la respuesta con `--output`:
@@ -101,18 +107,25 @@ defecto. Guardá la respuesta con `--output`:
 curl -sS --fail --show-error --max-time 120 -X POST \
   -H 'Content-Type: application/json' \
   --data '{
-    "text":"La casa está a oscuras... algo falta en el tablero.",
-    "voice":"es_MX-claude-high",
-    "length_scale":1.12,
-    "noise_scale":0.72,
-    "noise_w_scale":0.8,
+    "text":"Nunca pensé que fuera a volver a esta casa.",
+    "voice":"es_ES-davefx-medium",
+    "length_scale":1.08,
+    "noise_scale":0.5,
+    "noise_w_scale":0.35,
     "volume":0.92,
     "normalize_audio":true,
-    "sentence_silence":0.28
+    "sentence_silence":0.0
   }' \
-  --output assets/audio/thoughts/panel_hint.wav \
+  --output assets/audio/thoughts/return_home.wav \
   "$PIPER_API_URL/"
 ```
+
+Estos valores están calibrados para `es_ES-davefx-medium` (cuyo perfil base usa
+`noise_scale: 0.5` y `noise_w_scale: 0.333`). Dejá `sentence_silence` en `0.0`
+para evitar ruido blanco al unir múltiples oraciones en Piper; las pausas de
+puntuación siguen generándose de forma natural. Para `es_AR-daniela-high`
+conviene mantener su perfil `high` (`length_scale: 1.05`, `noise_scale: 0.667`,
+`noise_w_scale: 0.8`, `sentence_silence: 0.0`).
 
 Los parámetros opcionales usados por este proyecto son:
 
