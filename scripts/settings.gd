@@ -44,6 +44,7 @@ var render_scale: float = DEFAULT_RENDER_SCALE
 var quality: String = DEFAULT_QUALITY
 var fullscreen: bool = DEFAULT_FULLSCREEN
 var vsync: bool = DEFAULT_VSYNC
+var camera_motion := true
 var show_fps: bool = DEFAULT_SHOW_FPS
 
 func _ready() -> void:
@@ -96,6 +97,11 @@ func set_vsync(value: bool) -> void:
 	_save()
 	changed.emit()
 
+func set_camera_motion(value: bool) -> void:
+	camera_motion = value
+	_save()
+	changed.emit()
+
 func set_show_fps(value: bool) -> void:
 	show_fps = value
 	_save()
@@ -109,6 +115,7 @@ func reset_to_defaults() -> void:
 	quality = DEFAULT_QUALITY
 	fullscreen = DEFAULT_FULLSCREEN
 	vsync = DEFAULT_VSYNC
+	camera_motion = true
 	show_fps = DEFAULT_SHOW_FPS
 	_apply_display()
 	_save()
@@ -148,6 +155,7 @@ func _save() -> void:
 	cfg.set_value(SECTION, "quality", quality)
 	cfg.set_value(SECTION, "fullscreen", fullscreen)
 	cfg.set_value(SECTION, "vsync", vsync)
+	cfg.set_value(SECTION, "camera_motion", camera_motion)
 	cfg.set_value(SECTION, "show_fps", show_fps)
 	cfg.save(CONFIG_PATH)
 
@@ -166,6 +174,7 @@ func _load() -> void:
 		window_size = DEFAULT_WINDOW_SIZE
 	fullscreen = bool(cfg.get_value(SECTION, "fullscreen", DEFAULT_FULLSCREEN))
 	vsync = bool(cfg.get_value(SECTION, "vsync", DEFAULT_VSYNC))
+	camera_motion = bool(cfg.get_value(SECTION, "camera_motion", true))
 	show_fps = bool(cfg.get_value(SECTION, "show_fps", DEFAULT_SHOW_FPS))
 	if version < CONFIG_VERSION or cfg.has_section_key(SECTION, "internal_size"):
 		# Version 1 stored a fixed low internal resolution (for example

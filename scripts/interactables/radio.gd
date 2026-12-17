@@ -70,3 +70,24 @@ func _build_static() -> AudioStreamWAV:
 	stream.data = bytes
 	_cached_static_stream = stream
 	return _cached_static_stream
+
+@onready var needle: MeshInstance3D = $UVCorrection/ScaleNeedle
+var warmup: Tween
+
+func animate_start() -> void:
+	display_material.emission_energy_multiplier = 0
+	indicator_material.emission_energy_multiplier = 0
+	warmup = create_tween().set_parallel()
+	warmup.tween_property(indicator_material, "emission_energy_multiplier", 1.8, .25)
+	warmup.tween_property(display_material, "emission_energy_multiplier", .55, .6)
+	warmup.tween_property(needle, "position:x", .117, .35)
+	warmup.chain().tween_property(needle, "position:x", .035, .75).set_trans(Tween.TRANS_SINE)
+
+func finish_start() -> void:
+	if warmup:
+		warmup.kill()
+	_set_powered(true)
+	set_frequency(87.5)
+
+func set_frequency(mhz: float) -> void:
+	needle.position.x = remap(mhz, 87.5, 90.0, .035, .12)

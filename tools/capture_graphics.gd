@@ -16,6 +16,8 @@ const MAIN_SCENE := "res://scenes/main/main.tscn"
 const GRAPHICS_POSES := preload("res://tools/graphics_poses.gd")
 const POSES: Dictionary = GRAPHICS_POSES.POSES
 
+var arrival := false
+var powered := false
 var main: Node3D
 var player: CharacterBody3D
 var camera: Camera3D
@@ -43,7 +45,7 @@ func _initialize() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 
-	var packed: Resource = load(MAIN_SCENE)
+	var packed: Resource = load("res://scenes/main/arrival.tscn" if arrival else MAIN_SCENE)
 	if packed == null or not (packed is PackedScene):
 		print("[capture] main.tscn failed to load")
 		quit(2)
@@ -55,7 +57,9 @@ func _initialize() -> void:
 func _parse_args() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		var value := arg.get_slice("=", 1)
-		if arg.begins_with("--out="):
+		if arg == "--arrival": arrival = true
+		elif arg == "--powered": powered = true
+		elif arg.begins_with("--out="):
 			out_dir = value
 		elif arg.begins_with("--presets="):
 			presets.clear()
@@ -81,6 +85,7 @@ func _run_captures() -> void:
 		print("[capture] Player missing; cannot place capture cameras")
 		quit(2)
 		return
+	player.set_physics_process(false)
 	camera = player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
 	flashlight = player.get_node_or_null("CameraPivot/Camera3D/Flashlight") as SpotLight3D
 	if camera == null:
@@ -90,30 +95,36 @@ func _run_captures() -> void:
 
 	print("[capture] adapter: ", RenderingServer.get_video_adapter_name(),
 			" | renderer: ", ProjectSettings.get_setting("rendering/renderer/rendering_method"))
+	if not arrival:
+		main.get_node("ChapterOne").call("_set_scene_lighting", powered)
+	var shots := POSES.duplicate()
+	if arrival:
+		shots = {"yard": {"position": Vector3(0,0,5.5), "target": Vector3(0,1,-8), "flashlight": false}}
 	for preset: String in presets:
 		settings.call("set_quality", preset)
 		for i in 3:
 			await process_frame
-		for pose_name: String in POSES:
-			var pose: Dictionary = POSES[pose_name]
-			_place_camera(pose["position"], pose["target"], bool(pose["flashlight"]))
-			for i in 3:
-				await process_frame
-			await RenderingServer.frame_post_draw
-			var image := root.get_texture().get_image()
-			if image == null or image.is_empty():
-				print("[capture] ", preset, "/", pose_name, ": no image (renderer unavailable)")
-				capture_failed = true
-				continue
-			var path := "%s/%s_%s.png" % [out_dir, preset, pose_name]
-			var err := image.save_png(path)
-			var stats := _luminance_stats(image)
-			print("[capture] %s/%s -> %s  mean=%.3f p05=%.3f p95=%.3f  (%.0fx%.0f)" % [
-					preset, pose_name, path, stats[0], stats[1], stats[2],
-					image.get_width(), image.get_height()])
-			if err != OK:
-				capture_failed = true
-				print("[capture]   save failed: ", error_string(err))
+		for pose_name: String in shots:
+			var pose: Dictionary = shots[pose_name]
+			for lit in [false,true]:
+				_place_camera(pose["position"], pose["target"], lit)
+				for i in 3:
+					await process_frame
+				await RenderingServer.frame_post_draw
+				var image := root.get_texture().get_image()
+				if image == null or image.is_empty():
+					print("[capture] ", preset, "/", pose_name, ": no image (renderer unavailable)")
+					capture_failed = true
+					continue
+				var path := "%s/%s_%s.png" % [out_dir, preset, pose_name + ("_on" if lit else "_off")]
+				var err := image.save_png(path)
+				var stats := _luminance_stats(image)
+				print("[capture] %s/%s -> %s  mean=%.3f p05=%.3f p95=%.3f  (%.0fx%.0f)" % [
+						preset, pose_name, path, stats[0], stats[1], stats[2],
+						image.get_width(), image.get_height()])
+				if err != OK:
+					capture_failed = true
+					print("[capture]   save failed: ", error_string(err))
 	settings.call("reset_to_defaults")
 	print("[capture] done -> ", ProjectSettings.globalize_path(out_dir))
 	quit(1 if capture_failed else 0)
@@ -128,7 +139,7 @@ func _place_camera(position: Vector3, target: Vector3, flashlight_on: bool) -> v
 		player.look_at(flat_target, Vector3.UP)
 	camera.look_at(target, Vector3.UP)
 	if flashlight != null:
-		flashlight.visible = flashlight_on
+		flashlight.call("set_enabled", flashlight_on)
 
 ## Mean and percentile luminance from a fixed 96x54 sample grid. Used as a
 ## quick "is the frame black/blown out" signal, not as a colour assertion.

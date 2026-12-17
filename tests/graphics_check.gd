@@ -157,7 +157,7 @@ func _check_asset_files() -> void:
 			"res://assets/textures/night_backdrop.png",
 	]:
 		_expect(load(extra) != null, "Missing generated texture: " + extra)
-	for background in ["main_menu_background.jpeg", "pause_menu_background.jpeg"]:
+	for background in ["main_menu_background.jpeg"]:
 		var background_cfg := ConfigFile.new()
 		var background_path := "res://assets/%s.import" % background
 		if background_cfg.load(background_path) != OK:
@@ -268,15 +268,17 @@ func _check_scene_structure() -> void:
 		_expect(flash.light_color.b >= flash.light_color.r, "flashlight is not neutral-cool")
 		_expect(flash.is_in_group("graphics_quality_light"), "flashlight is not in the quality-light group")
 
-	var glass := main.get_node_or_null("Window/Glass") as MeshInstance3D
-	if glass == null:
-		failures.append("Window glass mesh missing")
-	else:
-		_expect(glass.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
-				"window glass still casts a solid shadow")
-	_expect(main.get_node_or_null("Window/FrameTop") != null, "window frame top missing")
-	_expect(main.get_node_or_null("Window/CasingTop") != null, "window casing missing")
-	_expect(main.get_node_or_null("Window/Sill") != null, "window sill missing")
+	var window := (load("res://scenes/environment/window.tscn") as PackedScene).instantiate()
+	for part in ["Glass", "FrameTop", "CasingTop", "Sill"]:
+		_expect(window.has_node(part), "Missing window component " + part)
+	window.free()
+	var glass_found := false
+	for batch in main.get_node("Window").find_children("BatchedGeometry*", "MeshInstance3D", false, false):
+		for surface in batch.mesh.get_surface_count():
+			if batch.mesh.surface_get_material(surface) == load("res://materials/glass.tres"):
+				glass_found = true
+				_expect(batch.cast_shadow == 0, "window glass casts shadows")
+	_expect(glass_found, "missing batched glass")
 
 	var backdrop := main.get_node_or_null("Exterior/NightBackdrop") as MeshInstance3D
 	if backdrop == null:
@@ -325,7 +327,7 @@ func _check_scene_structure() -> void:
 					_expect(max_u > 1.1, "room floor UVs are not measured in metres")
 					_expect(tangents.size() == uvs.size() * 4,
 							"room floor mesh is missing tangents for normal maps")
-		_expect(room.get_node_or_null("CorridorEndWall") != null, "exit corridor is incomplete")
+		_expect(room.has_node("CorridorFloor") and not room.has_node("CorridorEndWall"), "exit corridor is incomplete")
 
 	var post := main.get_node_or_null("PostFX") as CanvasLayer
 	if post == null:
@@ -497,7 +499,7 @@ func _check_brightness_isolation() -> void:
 		grain_before = float(post_material.get_shader_parameter("grain_strength"))
 	settings.call("set_brightness", 1.2)
 	_expect(absf(env.adjustment_brightness - 1.2) < 0.001, "brightness did not reach the environment")
-	_expect(absf(env.adjustment_contrast - 1.05) < 0.001,
+	_expect(absf(env.adjustment_contrast - 1.0) < 0.001,
 			"brightness changed the authored contrast grade")
 	if post_material != null:
 		_expect(absf(float(post_material.get_shader_parameter("grain_strength")) - grain_before) < 0.0001,

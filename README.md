@@ -12,7 +12,8 @@ Run the gameplay/settings acceptance check and graphics configuration check
 with Godot 4.8:
 
 ```sh
-godot --headless --path . --fixed-fps 60 -s res://tests/phase1_check.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/ux_regressions_check.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/reveal_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/graphics_check.gd
 ```
 
@@ -23,6 +24,8 @@ for Low, Medium and High to `user://captures` by default:
 ```sh
 godot --path . --resolution 1280x720 -s res://tools/capture_graphics.gd
 ```
+
+Each pose is captured with the flashlight off and on. Use separate output folders for the default unpowered interior, `--powered` and `--arrival`.
 
 Optional capture arguments go after `--`, for example
 `--out=user://captures --presets=medium --width=1920 --height=1080`.
@@ -39,6 +42,8 @@ In game:
 - Mouse: look
 - Shift: run
 - F: toggle flashlight
+- Space or Enter: skip the radio close-up
+- Configuración → Movimiento de cámara: disable bob, roll and sprint FOV changes
 - E: interact with the object shown in the contextual prompt
 - Esc: pause menu (Continuar, Menú principal, Salir)
 - F11: toggle fullscreen

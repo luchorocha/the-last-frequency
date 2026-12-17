@@ -33,11 +33,11 @@ background_mode = 2
 sky = SubResource("Sky_night")
 background_energy_multiplier = 0.75
 ambient_light_source = 2
-ambient_light_color = Color(0.3, 0.36, 0.49, 1)
-ambient_light_energy = 0.16
+ambient_light_color = Color(0.72, 0.83, 1, 1)
+ambient_light_energy = 0.18
 reflected_light_source = 2
 tonemap_mode = 4
-tonemap_exposure = 1.12
+tonemap_exposure = 2.6
 tonemap_agx_white = 6.0
 tonemap_agx_contrast = 1.05
 ssao_enabled = true
@@ -87,7 +87,7 @@ volumetric_fog_temporal_reprojection_enabled = true
 volumetric_fog_temporal_reprojection_amount = 0.9
 adjustment_enabled = true
 adjustment_brightness = 1.0
-adjustment_contrast = 1.05
+adjustment_contrast = 1.0
 adjustment_saturation = 0.9
 
 [sub_resource type="StandardMaterial3D" id="mat_corridor_bulb"]

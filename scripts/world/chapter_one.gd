@@ -24,7 +24,7 @@ var flags := {"first_warning_heard": false,
 	"photographs_examined": false, "hidden_button_found": false,
 	"hidden_access_revealed": false, "chapter_completed": false}
 var power_lights: Array[OmniLight3D] = []
-var power_bulb_material: StandardMaterial3D
+var bulb_materials := {}
 var static_batch_meshes: Array[MeshInstance3D] = []
 var _batching_static_visuals := true
 var radio_open := false
@@ -57,7 +57,7 @@ func _ready() -> void:
 	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "Una anotación señala la frecuencia 88,7 MHz.", "research_note_read")
 	hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
 	hidden_radio.name="HiddenShortwaveRadio"
-	hidden_radio.position=Vector3(-1.15,.78,-19.95)
+	hidden_radio.position=Vector3(-1.15,.83,-19.95)
 	add_child(hidden_radio)
 	hidden_panel_body = _add_prop("Hidden panel", Vector3(4.1, 1.05, -11.6), "Examinar el panel", "", "hidden_access_revealed")
 	_add_prop("Basement stair", Vector3(6.82, -0.74, -11.6), "Bajar los últimos escalones", "", "chapter_completed")
@@ -89,16 +89,17 @@ func on_first_warning() -> void:
 		tween.tween_property(lamp,"light_energy",2.7,0.7).set_delay(0.3)
 
 func _play_first_warning_after_power() -> void:
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	if not is_inside_tree() or not flags.power_restored or flags.first_warning_heard:
 		return
 	if is_instance_valid(hidden_radio):
 		hidden_radio.play_first_warning()
+		_start_reveal()
 		_show_thought(THOUGHT_RADIO_REACTION, "¿De dónde ha venido eso?")
 		_show_study_hint_after_warning()
 
 func _show_study_hint_after_warning() -> void:
-	await get_tree().create_timer(2.7).timeout
+	await get_tree().create_timer(2.7, false).timeout
 	if not is_inside_tree() or flags.research_note_read or flags.study_hint_shown:
 		return
 	flags.study_hint_shown=true
@@ -121,6 +122,11 @@ func on_hidden_radio_interacted() -> void:
 		_open_radio()
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(reveal):
+		if event is InputEventKey and event.pressed and event.keycode in [KEY_SPACE, KEY_ENTER]:
+			_finish_reveal()
+			get_viewport().set_input_as_handled()
+		return
 	if not radio_open:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -217,28 +223,38 @@ func _add_practical_light(p: Vector3) -> void:
 	light.add_to_group("graphics_quality_light")
 	add_child(light)
 	power_lights.append(light)
-	if power_bulb_material == null:
+	var zone := "kitchen" if p.x < 0 and p.z > -17 else ("hall" if p.x == 2.5 else "other")
+	light.set_meta("zone", zone)
+	if not bulb_materials.has(zone):
+		var power_bulb_material: StandardMaterial3D
 		power_bulb_material=StandardMaterial3D.new()
 		power_bulb_material.albedo_color=Color(1.0,.72,.48)
 		power_bulb_material.emission_enabled=true
 		power_bulb_material.emission=Color(1.0,.48,.2)
 		power_bulb_material.emission_energy_multiplier=0.0
+		bulb_materials[zone] = power_bulb_material
 	var bulb:=MeshInstance3D.new()
 	bulb.name="PracticalBulb"
 	bulb.position=p
 	bulb.mesh=_sphere_mesh(.055,.11,8,6)
-	bulb.material_override=power_bulb_material
+	bulb.material_override=bulb_materials[zone]
 	bulb.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(bulb)
 	if _batching_static_visuals:
 		static_batch_meshes.append(bulb)
 
 func _set_scene_lighting(powered: bool) -> void:
+	_light_level(1.0 if powered else 0.0)
+
+func _light_level(level: float) -> void:
+	var levels := {"kitchen": level, "hall": smoothstep(.25, 1, level), "other": smoothstep(.65, 1, level)}
 	for light in power_lights:
-		light.light_energy=3.2 if powered else 0.0
-		light.visible=powered
-	if power_bulb_material != null:
-		power_bulb_material.emission_energy_multiplier=2.2 if powered else 0.0
+		light.light_energy = 3.2 * levels[light.get_meta("zone")]
+		light.visible = light.light_energy > 0
+	for zone in bulb_materials:
+		bulb_materials[zone].emission_energy_multiplier = 2.2 * levels[zone]
+	level = levels.other
+	var powered := level > 0.0
 	var main := get_parent()
 	if main == null:
 		return
@@ -251,15 +267,18 @@ func _set_scene_lighting(powered: bool) -> void:
 	for path in scene_light_levels:
 		var light := main.get_node_or_null(path) as Light3D
 		if light:
-			light.light_energy=float(scene_light_levels[path]) if powered else 0.0
-			light.visible=powered
+			var minimum := .35 if path == "LightingRig/Moonlight" else 0.0
+			light.light_energy = lerpf(minimum, float(scene_light_levels[path]), level)
+			light.visible = light.light_energy > 0
 	var environment_node := main.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if environment_node and environment_node.environment:
-		environment_node.environment.ambient_light_energy=.16 if powered else 0.0
-	_set_emission(main.get_node_or_null("CeilingLamp/Bulb"),powered,5.2)
-	_set_emission(main.get_node_or_null("CeilingLamp/Filament"),powered,5.2)
-	_set_emission(main.get_node_or_null("LightingRig/CorridorBulb"),powered,4.0)
-	_set_emission(get_node_or_null("HiddenShortwaveRadio/UVCorrection/PowerIndicator"),powered,1.8)
+		var env := environment_node.environment
+		env.ambient_light_energy = lerpf(.07, .18, level)
+		env.ambient_light_color = Color(.72,.83,1).lerp(Color(.3,.36,.49), level)
+		env.tonemap_exposure = lerpf(2.6, 1.25, level)
+	_set_emission(main.get_node_or_null("CeilingLamp/Bulb"),powered,5.2 * level)
+	_set_emission(main.get_node_or_null("CeilingLamp/Filament"),powered,5.2 * level)
+	_set_emission(main.get_node_or_null("LightingRig/CorridorBulb"),powered,4.0 * level)
 
 func _set_emission(node: Node, enabled: bool, energy: float) -> void:
 	var mesh := node as MeshInstance3D
@@ -584,7 +603,7 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 		elif flags.fuse_found:
 			flags.power_restored=true
 			flags.study_discovered=true
-			_set_scene_lighting(true)
+			_restore_power()
 			_play_first_warning_after_power()
 			show_generic_message=false
 		else:
@@ -653,6 +672,8 @@ func handle_prop(key: String, prompt: String, line: String) -> void:
 			line="No tiene cerradura ni manija. El botón que apareció tras el marco parece parte del mismo mecanismo."
 			allow_flag_update=false
 	elif key == "chapter_completed":
+		if flags.chapter_completed:
+			return
 		show_generic_message=false
 		if flags.power_restored and flags.research_note_read and flags.correct_frequency_found \
 				and flags.photographs_examined and flags.hidden_access_revealed:
@@ -710,8 +731,8 @@ func _reveal_hidden_access() -> void:
 	hidden_panel_body=null
 	var open_position := panel_to_move.position + Vector3(0, 0, 2.25)
 	var tween := create_tween()
-	tween.tween_property(panel_to_move, "position", open_position, 0.55) \
-		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(panel_to_move, "position", open_position, 0.85) \
+		.set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_callback(panel_to_move.queue_free)
 
 func _reveal_hidden_button() -> void:
@@ -723,8 +744,10 @@ func _reveal_hidden_button() -> void:
 	if is_instance_valid(family_photographs_body):
 		var shifted_position := family_photographs_body.position + Vector3(0, 0, 0.55)
 		var tween := create_tween()
-		tween.tween_property(family_photographs_body, "position", shifted_position, 0.45) \
+		tween.tween_property(family_photographs_body, "position:z", -.018, .12).as_relative()
+		tween.tween_property(family_photographs_body, "position", shifted_position + Vector3(0,0,.025), 0.45) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(family_photographs_body, "position", shifted_position, .14)
 	if is_instance_valid(hidden_button_body):
 		hidden_button_body.visible=true
 	if is_instance_valid(hidden_button_collision):
@@ -754,6 +777,7 @@ func _build_radio_ui() -> void:
 
 func _update_radio_feedback() -> void:
 	if not radio_panel: return
+	hidden_radio.set_frequency(tuned_frequency)
 	var distance:=absf(tuned_frequency-float(CHAPTER_TRANSMISSION.get("frequency_mhz")))
 	var strength:=clampf(1.0-distance/0.75,0.0,1.0)
 	var locked:=distance <= float(CHAPTER_TRANSMISSION.get("tolerance_mhz"))
@@ -772,11 +796,76 @@ func _transmission_conditions_met() -> bool:
 	return true
 
 func _play_ending() -> void:
-	var layer:=CanvasLayer.new(); layer.layer=30; add_child(layer)
-	var black:=ColorRect.new(); black.color=Color(0,0,0,0); black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); layer.add_child(black)
-	var reveal:=Label.new(); reveal.text="Desde abajo: «Brian... ¿estás ahí?»\n\nLa radio se enciende a tu espalda.\n\nNO DEBERÍAS HABER VUELTO."; reveal.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; reveal.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; reveal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); layer.add_child(reveal)
-	await get_tree().create_timer(3.0).timeout
-	var tween:=create_tween(); tween.tween_property(black,"color:a",1.0,2.5)
-	await tween.finished
-	await get_tree().create_timer(2.0).timeout
-	reveal.text="FIN DEL CAPÍTULO 1"; reveal.modulate.a=1.0
+	var player := get_parent().get_node("Player")
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	player.get_node("UI").hide()
+	var layer := CanvasLayer.new()
+	layer.name = "ChapterEnding"
+	layer.layer = 19 # Keep pause controls above the ending.
+	add_child(layer)
+	var black := ColorRect.new()
+	black.color = Color(0, 0, 0, 0)
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(black)
+	var message := Label.new()
+	message.text = "Desde abajo: «Brian... ¿estás ahí?»\n\nLa radio se enciende a tu espalda.\n\nNO DEBERÍAS HABER VUELTO."
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(message)
+
+	var sequence := create_tween()
+	sequence.tween_interval(3.0)
+	sequence.tween_property(black, "color:a", 1.0, 2.5)
+	sequence.tween_interval(2.0)
+	sequence.tween_callback(message.hide)
+	sequence.tween_callback(get_parent().get_node("PauseMenu").show_chapter_end)
+
+var reveal: Camera3D
+var reveal_tween: Tween
+
+func _restore_power() -> void:
+	var box := get_node("Fuse box")
+	var fuse := Node3D.new()
+	box.add_child(fuse)
+	_build_fuse(fuse)
+	fuse.position = Vector3(-.14,.015,-.035)
+	fuse.rotation.x = PI / 2
+	var sequence := create_tween()
+	sequence.tween_property(fuse, "position:x", -.28, .22)
+	sequence.tween_property(box.get_node("Handle"), "rotation:z", .65, .12)
+	sequence.tween_method(_light_level, 0.0, .62, .09)
+	sequence.tween_method(_light_level, .62, .13, .11)
+	sequence.tween_method(_light_level, .13, 1.0, .38).set_trans(Tween.TRANS_SINE)
+
+func _start_reveal() -> void:
+	add_to_group("modal_interaction")
+	var player := get_parent().get_node("Player")
+	player.get_node("UI/Crosshair").hide()
+	player.get_node("UI/Prompt").hide()
+	reveal = Camera3D.new()
+	reveal.fov = 40
+	hidden_radio.add_child(reveal)
+	reveal.position = Vector3(.15,.29,.73)
+	reveal.look_at(hidden_radio.global_position + Vector3(0,.125,.08))
+	reveal.make_current()
+	hidden_radio.animate_start()
+	reveal_tween = create_tween()
+	if get_node("/root/Settings").get("camera_motion"):
+		reveal_tween.tween_property(reveal, "position", Vector3(.12,.257,.60), 2).set_trans(Tween.TRANS_SINE)
+	else:
+		reveal_tween.tween_interval(2)
+	reveal_tween.tween_callback(_finish_reveal)
+
+func _finish_reveal() -> void:
+	if not is_instance_valid(reveal):
+		return
+	reveal_tween.kill()
+	hidden_radio.finish_start()
+	var player := get_parent().get_node("Player")
+	player.get_node("CameraPivot/Camera3D").make_current()
+	player.get_node("UI/Crosshair").show()
+	player.get_node("UI/Prompt").show()
+	reveal.queue_free()
+	reveal = null
+	remove_from_group("modal_interaction")

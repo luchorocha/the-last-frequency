@@ -147,7 +147,7 @@ position = Vector3(0.12, 0.151, 0.091)
 mesh = SubResource("BoxMesh_tick")
 surface_material_override/0 = ExtResource("5_brass")
 
-[node name="ScaleNeedle" type="MeshInstance3D" parent="UVCorrection"]
+[node name="ScaleNeedle" type="MeshInstance3D" parent="UVCorrection" groups=["no_batch"]]
 position = Vector3(0.075, 0.151, 0.093)
 rotation = Vector3(0, 0, 0.24)
 mesh = SubResource("BoxMesh_needle")

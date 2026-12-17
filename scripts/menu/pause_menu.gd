@@ -17,24 +17,37 @@ const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 @onready var window_size_option: OptionButton = $Panel/SettingsCenter/SettingsBox/WindowRow/WindowSizeOption
 @onready var fullscreen_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/FullscreenRow/FullscreenToggle
 @onready var vsync_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/VsyncRow/VsyncToggle
+@onready var motion_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/MotionRow/MotionToggle
 @onready var fps_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/FpsRow/FpsToggle
 
 var is_open := false
+var chapter_finished := false
 
 func _ready() -> void:
 	_populate_settings_options()
 	_sync_settings_controls()
 	Settings.changed.connect(_sync_settings_controls)
 
+func _input(event: InputEvent) -> void:
+	if not is_open or not event.is_action_pressed("ui_cancel"):
+		return
+	if settings_content.visible:
+		_on_settings_back_pressed()
+	else:
+		close()
+	get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		if is_open and settings_content.visible:
-			_on_settings_back_pressed()
-		elif is_open:
-			close()
-		else:
-			open()
+	if not is_open and event.is_action_pressed("ui_cancel"):
+		open()
 		get_viewport().set_input_as_handled()
+
+func show_chapter_end() -> void:
+	chapter_finished = true
+	$Panel/Center/ContentCenter/Box/Title.text = "Fin del capítulo 1"
+	continue_button.hide()
+	settings_button.hide()
+	open()
 
 func open() -> void:
 	if is_open:
@@ -48,10 +61,13 @@ func open() -> void:
 		player.velocity = Vector3.ZERO
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	continue_button.grab_focus()
+	if chapter_finished:
+		$Panel/Center/ContentCenter/Box/MenuButton.grab_focus()
+	else:
+		continue_button.grab_focus()
 
 func close() -> void:
-	if not is_open:
+	if not is_open or chapter_finished:
 		return
 	is_open = false
 	visible = false
@@ -88,6 +104,7 @@ func _sync_settings_controls() -> void:
 	window_size_option.select(maxi(Settings.WINDOW_SIZES.find(Settings.window_size), 0))
 	fullscreen_toggle.set_pressed_no_signal(Settings.fullscreen)
 	vsync_toggle.set_pressed_no_signal(Settings.vsync)
+	motion_toggle.set_pressed_no_signal(Settings.camera_motion)
 	fps_toggle.set_pressed_no_signal(Settings.show_fps)
 
 func _render_scale_index(value: float) -> int:
@@ -132,3 +149,6 @@ func _on_main_menu_pressed() -> void:
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
+
+func _on_motion_toggled(toggled_on: bool) -> void:
+	Settings.set_camera_motion(toggled_on)

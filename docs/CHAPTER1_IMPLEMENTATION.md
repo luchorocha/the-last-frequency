@@ -1,5 +1,7 @@
 # Capítulo 1 — estado de implementación
 
+[Seguimiento de las cinco mejoras del episodio 1](CHAPTER1_PROGRESS.md)
+
 La escena `scenes/main/main.tscn` mantiene la habitación inicial y suma `ChapterOne`, que prolonga el corredor con una cocina y un estudio mediante geometría nativa. `scripts/world/chapter_one.gd` crea el contenido y centraliza el estado narrativo; `scripts/world/chapter_prop.gd` adapta las interacciones al contrato `interact(actor)` existente. El menú, el jugador, la linterna, el HUD y la pausa siguen siendo los sistemas originales. La radio ya no aparece en la primera habitación: está en el estudio.
 
 La secuencia comienza a oscuras: el jugador encuentra e instala el fusible, y la radio escondida reproduce automáticamente «No deberías haber vuelto». Junto a ella hay un único cuaderno legible. Sus anotaciones habilitan la sintonía a 88,7 MHz; el segundo mensaje dirige al jugador hacia la fotografía familiar. Al analizar la foto de Brian de chico se abre el panel y se despeja el acceso a las escaleras. Los subtítulos de la segunda transmisión están en `resources/transmissions/chapter_one_call.tres`.

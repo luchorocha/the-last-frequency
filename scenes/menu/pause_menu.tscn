@@ -1,9 +1,20 @@
 [gd_scene format=3 uid="uid://bh6gx4wbvf2y4"]
 
 [ext_resource type="Script" uid="uid://biatc7mslfe88" path="res://scripts/menu/pause_menu.gd" id="1_pause"]
-[ext_resource type="Texture2D" uid="uid://b1ae51emnodi" path="res://assets/pause_menu_background.jpeg" id="2_background"]
 [ext_resource type="FontFile" uid="uid://c5rgsounxfhw2" path="res://fonts/iknowaghost.ttf" id="3_msl3b"]
 [ext_resource type="FontFile" uid="uid://r6ed28spukhn" path="res://fonts/free-handstyle.otf" id="4_body_font"]
+
+[sub_resource type="Shader" id="Shader_pause"]
+code = "shader_type canvas_item;
+uniform sampler2D gameplay : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+
+void fragment() {
+    COLOR = vec4(textureLod(gameplay, SCREEN_UV, 2.0).rgb * 0.48, 1.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Material_pause"]
+shader = SubResource("Shader_pause")
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=1062224318]
 process_mode = 3
@@ -19,16 +30,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Background" type="TextureRect" parent="Panel" unique_id=664166097]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("2_background")
-expand_mode = 1
-stretch_mode = 6
+[node name="GameplayCopy" type="BackBufferCopy" parent="Panel"]
+copy_mode = 2
 
 [node name="Dim" type="ColorRect" parent="Panel" unique_id=1641858751]
 layout_mode = 1
@@ -37,7 +40,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.62)
+material = SubResource("Material_pause")
 
 [node name="Center" type="MarginContainer" parent="Panel" unique_id=103939607]
 layout_mode = 1
@@ -239,6 +242,22 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_body_font")
 
+[node name="MotionRow" type="HBoxContainer" parent="Panel/SettingsCenter/SettingsBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MotionLabel" type="Label" parent="Panel/SettingsCenter/SettingsBox/MotionRow"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+theme_override_font_sizes/font_size = 20
+text = "Movimiento de cámara"
+
+[node name="MotionToggle" type="CheckButton" parent="Panel/SettingsCenter/SettingsBox/MotionRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+
 [node name="FpsRow" type="HBoxContainer" parent="Panel/SettingsCenter/SettingsBox"]
 layout_mode = 2
 theme_override_constants/separation = 16
@@ -278,4 +297,5 @@ text = "Volver"
 [connection signal="value_changed" from="Panel/SettingsCenter/SettingsBox/BrightnessRow/BrightnessSlider" to="." method="_on_brightness_changed"]
 [connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/FullscreenRow/FullscreenToggle" to="." method="_on_fullscreen_toggled"]
 [connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/VsyncRow/VsyncToggle" to="." method="_on_vsync_toggled"]
+[connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/MotionRow/MotionToggle" to="." method="_on_motion_toggled"]
 [connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/FpsRow/FpsToggle" to="." method="_on_fps_toggled"]

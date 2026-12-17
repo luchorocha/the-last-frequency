@@ -136,7 +136,7 @@ func _benchmark_variant(scene_path: String, scene_name: String, state: String, v
 		pose_result["pose"] = pose_name
 		pose_results.append(pose_result)
 		print("[benchmark] %s/%s/%s/%s: %.1f FPS, p99 %.2f ms" % [
-				scene_name, state, pose_name, Settings.quality,
+				scene_name, state, pose_name, root.get_node("Settings").get("quality"),
 				float(pose_result["mean_fps"]), float(pose_result["p99_frame_time_ms"])])
 	var result := {
 		"load_ms": load_ms,
@@ -157,7 +157,7 @@ func _place_camera(player: CharacterBody3D, camera: Camera3D, flashlight: SpotLi
 		player.look_at(flat_target, Vector3.UP)
 	camera.look_at(target, Vector3.UP)
 	if flashlight != null:
-		flashlight.visible = bool(pose["flashlight"])
+		flashlight.call("set_enabled", bool(pose["flashlight"]))
 
 func _new_samples() -> Dictionary:
 	var samples := {}

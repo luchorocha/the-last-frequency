@@ -264,7 +264,7 @@ def make_fabric(name: str, seed: int) -> None:
 
 
 def make_flashlight_cookie() -> None:
-    size = 256
+    size = 512
     buf = bytearray(size * size * 3)
     i = 0
     for y in range(size):
@@ -276,11 +276,10 @@ def make_flashlight_cookie() -> None:
             if r > 0.74:
                 edge = max(0.0, 1.0 - (r - 0.74) / 0.26)
                 edge = edge * edge * (3.0 - 2.0 * edge)
-            # A broad hotspot keeps the beam readable on nearby surfaces;
-            # the halo and smooth edge prevent a hard circular cutoff.
-            core = math.exp(-((r / 0.58) ** 2) * 1.7)
+            r *= 1.0 + 0.012 * math.sin(13 * u + v) * math.cos(17 * v)
+            core = math.exp(-((r / 0.40) ** 2) * 1.7)
             halo = math.exp(-((r / 0.90) ** 2) * 1.65)
-            value = (0.16 + 0.64 * core + 0.20 * halo) * edge
+            value = (0.08 + 0.55 * core + 0.37 * halo) * edge
             value = clamp01(value)
             # Slightly cool-white flashlight, no coloured ring.
             buf[i] = int(clamp01(value * 0.96) * 255 + 0.5)

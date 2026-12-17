@@ -16,6 +16,7 @@ const INTRO_SCENE := "res://scenes/cinematics/intro.tscn"
 @onready var window_size_option: OptionButton = $ConfigPanel/ConfigBox/WindowRow/WindowSizeOption
 @onready var fullscreen_toggle: CheckButton = $ConfigPanel/ConfigBox/FullscreenRow/FullscreenToggle
 @onready var vsync_toggle: CheckButton = $ConfigPanel/ConfigBox/VsyncRow/VsyncToggle
+@onready var motion_toggle: CheckButton = $ConfigPanel/ConfigBox/MotionRow/MotionToggle
 @onready var fps_toggle: CheckButton = $ConfigPanel/ConfigBox/FpsRow/FpsToggle
 @onready var back_button: Button = $ConfigPanel/ConfigBox/BackButton
 
@@ -85,6 +86,7 @@ func _sync_controls_from_settings() -> void:
 	window_size_option.selected = maxi(Settings.WINDOW_SIZES.find(Settings.window_size), 0)
 	fullscreen_toggle.set_pressed_no_signal(Settings.fullscreen)
 	vsync_toggle.set_pressed_no_signal(Settings.vsync)
+	motion_toggle.set_pressed_no_signal(Settings.camera_motion)
 	fps_toggle.set_pressed_no_signal(Settings.show_fps)
 
 func _render_scale_index(value: float) -> int:
@@ -92,3 +94,6 @@ func _render_scale_index(value: float) -> int:
 		if absf(Settings.RENDER_SCALES[i] - value) < 0.001:
 			return i
 	return 0
+
+func _on_motion_toggled(toggled_on: bool) -> void:
+	Settings.set_camera_motion(toggled_on)
