@@ -10,7 +10,7 @@ API.
 | Uso | ID de voz Piper | Variante | Archivos |
 | --- | --- | --- | --- |
 | Pensamientos de Brian | `es_MX-claude-high` | Español latinoamericano, calidad alta, voz masculina | `assets/audio/thoughts/*.wav` |
-| Voz de la radio | `es_AR-daniela-high` | Español argentino, calidad alta, voz femenina | `assets/audio/radio_under_voice.wav` |
+| Voz de la radio | `es_AR-daniela-high` | Español argentino, calidad alta, voz femenina | `assets/audio/radio_warning.wav` y `assets/audio/radio_call.wav` |
 
 El catálogo consultado no ofrecía una voz masculina rioplatense de calidad alta;
 para Brian se eligió la variante latinoamericana `es_MX-claude-high`. La radio
@@ -33,17 +33,32 @@ godot --headless --editor --path . --import --quit
 | --- | --- |
 | `return_home.wav` | «Volver a esta casa... pensé que nunca iba a hacerlo.» |
 | `power_hint.wav` | «¿Qué habrá pasado? ¿Dónde estaba el tablero eléctrico...?» |
-| `radio_reaction.wav` | «¿De dónde ha venido eso?» |
-| `study_hint.wav` | «El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo.» |
 | `frequency_hint.wav` | «Ochenta y ocho coma siete megahercios.» |
-| `photo_hint.wav` | «Debajo de mí... el dibujo del cuaderno marcaba las fotos del pasillo.» |
 | `button_hint.wav` | «Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?» |
-| `stairs_hint.wav` | «La radio decía debajo de ti... y ahora el eco viene de esas escaleras.» |
+| `recap.wav` | «Esa mujer sabía mi nombre. Dijo que algo pasó en casa de mis padres y que tenía que volver a buscar algo.» |
+| `spare.wav` | «Papá siempre guardaba fusibles de repuesto.» |
+| `spare_room.wav` | «Voy a revisar la mesa de la habitación de la entrada.» |
+| `kitchen.wav` | «El tablero estaba en la cocina.» |
+| `sound.wav` | «La voz venía del fondo del pasillo.» |
+| `study.wav` | «Todavía no revisé el estudio.» |
+| `notes.wav` | «Papá anotaba todo.» |
+| `notebook.wav` | «Hay un cuaderno al lado de la radio.» |
+| `parents.wav` | «Esa es la letra de papá. Y estos números al margen son de mamá. Los dos seguían la misma señal.» |
+| `number.wav` | «Los dos marcaron el mismo número.» |
+| `photo.wav` | «¿Cómo sabe de esa foto?» |
+| `seen.wav` | «Es la que vi en el pasillo.» |
+| `frame.wav` | «Voy a mirar detrás de la foto del pasillo.» |
+| `switch.wav` | «Hay algo detrás del marco.» |
+| `stairs.wav` | «¿A dónde llevan esas escaleras?» |
+| `descend.wav` | «Tengo que averiguar qué hay abajo.» |
 
 ### Voz de la radio
 
-`radio_under_voice.wav` dice «Debajo de ti... debajo de tiiiii...». El subtítulo
-correspondiente está en `resources/transmissions/chapter_one_call.tres`.
+- `radio_warning.wav` · «No deberías haber vuelto.»
+- `radio_call.wav` · «Brian... en el pasillo todavía está la foto de ustedes tres. Mirá detrás del marco.»
+
+El subtítulo de la segunda transmisión está en `resources/transmissions/chapter_one_call.tres`.
+Estas voces pertenecen al interior de la casa. La locución del mensaje inicial se producirá por separado.
 
 ## Consultar y descargar voces
 

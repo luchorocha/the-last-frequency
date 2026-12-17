@@ -2,22 +2,29 @@ extends Control
 ## Plays the opening movie before loading the first playable scene.
 
 const GAME_SCENE := "res://scenes/main/arrival.tscn"
-const SUBTITLE_DELAY := 3.5
-const OPENING_SUBTITLE := "Brian... necesito que vuelvas a la casa de tus padres.\nAlgo pasó ahí. Hay algo que tenés que encontrar."
+# Cue against the movie clock so decoding delays don't desynchronize the message.
+const CUES := [
+	[9.0, "Brian... necesito que vuelvas a la casa de tus padres."],
+	[12.9, "Algo pasó ahí."],
+	[14.5, "Hay algo que tenés que encontrar."],
+	[17.0, "Y si escuchás mi voz ahí adentro..."],
+]
+var next_cue := 0
 
 @onready var video_player: VideoStreamPlayer = $VideoPlayer
 @onready var subtitle: Label = $Subtitle
 
+static var recap_pending := false
 var leaving_intro := false
 
 func _ready() -> void:
+	recap_pending = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	video_player.finished.connect(_on_video_finished)
 	if video_player.stream == null:
 		_continue_to_game()
 		return
 	video_player.play()
-	_show_opening_subtitle()
 
 func _unhandled_input(event: InputEvent) -> void:
 	var skip := false
@@ -31,15 +38,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_continue_to_game()
 
-func _on_video_finished() -> void:
-	_continue_to_game()
+func _process(_delta: float) -> void:
+	while next_cue < CUES.size() and video_player.stream_position >= CUES[next_cue][0]:
+		subtitle.text = CUES[next_cue][1]
+		subtitle.show()
+		next_cue += 1
 
-func _show_opening_subtitle() -> void:
-	await get_tree().create_timer(SUBTITLE_DELAY).timeout
-	if leaving_intro or not is_inside_tree() or not video_player.is_playing():
-		return
-	subtitle.text = OPENING_SUBTITLE
-	subtitle.visible = true
+func _on_video_finished() -> void:
+	recap_pending = false
+	_continue_to_game()
 
 func _continue_to_game() -> void:
 	if leaving_intro:

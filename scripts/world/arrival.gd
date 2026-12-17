@@ -180,7 +180,7 @@ func _on_doorway_body_entered(body: Node3D) -> void:
 
 func _show_arrival_guidance() -> void:
 	await get_tree().create_timer(0.8).timeout
-	if is_inside_tree():
+	if is_inside_tree() and not preload("res://scripts/menu/intro_cinematic.gd").recap_pending:
 		get_tree().call_group("player_voice", "narrate_thought", THOUGHT_RETURN_HOME,
 			"Volver a esta casa... pensé que nunca iba a hacerlo.")
 

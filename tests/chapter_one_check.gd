@@ -1,43 +1,98 @@
 extends SceneTree
-## Headless state-flow check: godot --headless --path . -s res://tests/chapter_one_check.gd
-const MAIN := "res://scenes/main/main.tscn"
+## Run with --headless --fixed-fps 60 -s res://tests/chapter_one_check.gd
 var errors: Array[String] = []
 
 func _initialize() -> void:
-	var packed:=load(MAIN) as PackedScene
-	if packed == null:
-		quit(1)
-		return
-	var scene:=packed.instantiate()
-	root.add_child(scene)
-	await process_frame
-	var chapter:=scene.get_node("ChapterOne")
-	for required in ["original_message_heard", "first_warning_heard", "hall_explored", "fuse_found", "power_restored", "study_discovered", "documents_examined", "cassette_played", "radio_tuning_unlocked", "correct_frequency_found", "photographs_examined", "hidden_access_revealed", "chapter_completed"]:
-		if not chapter.flags.has(required): errors.append("missing progression flag: " + required)
-	chapter.handle_prop("fuse_box", "", "")
-	if chapter.flags.power_restored: errors.append("power restored without spare fuse")
-	chapter.handle_prop("photographs_examined", "", "")
-	if chapter.flags.photographs_examined: errors.append("photographs were readable before the lights came on")
-	chapter.handle_prop("fuse_found", "", "")
-	chapter.handle_prop("fuse_box", "", "")
-	if not chapter.flags.power_restored: errors.append("fuse did not restore power")
-	for light: OmniLight3D in chapter.power_lights:
-		if light.light_energy < 2.0: errors.append("practical lights stayed off after replacing the fuse")
-	chapter.handle_prop("photographs_examined", "", "")
-	if not chapter.flags.photographs_examined or not chapter.flags.hidden_access_revealed:
-		errors.append("powered photographs did not reveal the stair access")
-	for key in ["document_1", "document_2", "document_3"]: chapter.handle_prop(key, "", "")
-	if not chapter.flags.documents_examined: errors.append("three documents did not complete investigation")
-	chapter.handle_prop("cassette_played", "", "")
-	chapter._open_radio()
-	chapter.tuned_frequency=88.7
-	chapter._update_radio_feedback()
-	if not chapter.flags.correct_frequency_found: errors.append("target frequency did not trigger transmission")
-	chapter.handle_prop("hidden_access_revealed", "", "")
-	if not chapter.flags.hidden_access_revealed: errors.append("panel did not reveal after photo inspection")
-	chapter.handle_prop("chapter_completed", "", "")
-	if not chapter.flags.chapter_completed: errors.append("chapter ending did not trigger")
-	if errors.is_empty(): print("[chapter1] RESULT: PASS")
-	else:
-		for error in errors: push_error("[chapter1] " + error)
+	_run.call_deferred()
+
+func _run() -> void:
+	var intro = load("res://scripts/menu/intro_cinematic.gd")
+	for explore in [false, true]:
+		intro.recap_pending = explore
+		var scene := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+		root.add_child(scene)
+		await process_frame
+		var chapter := scene.get_node("ChapterOne")
+		var hud := scene.get_node("Player/UI")
+		var voice := scene.get_node("Player/ThoughtVoice") as AudioStreamPlayer
+		_check(hud.active_message_text.contains("mujer") == explore and not intro.recap_pending, "intro recap")
+		if explore:
+			chapter.get_node("Keys").interact(null)
+			_check(hud.active_message_text.contains("llaves"), "keys")
+			chapter.get_node("Dinner").interact(null)
+			_check(hud.active_message_text.contains("platos"), "dinner")
+			chapter.get_node("Family photographs").interact(null)
+			_check(chapter.photo_view.get_node("Print").texture == chapter.FAMILY_PHOTO, "family preview")
+			_photo_key(KEY_E)
+			chapter.get_node("Brian photograph").interact(null)
+			_check(chapter.photo_view.get_node("Print").texture == chapter.BRIAN_PHOTO, "river preview")
+			_check(chapter.photo_view.get_node("Caption").text.contains("tinta"), "matching drawings")
+			_photo_key(KEY_ESCAPE)
+			chapter.get_node("Research notebook").interact(null)
+			_check(not chapter.flags.photographs_examined and not chapter.flags.research_note_read, "early exploration")
+			chapter._process(90)
+			_check(chapter.hint_level == 0, "reading suppressed hints")
+		await create_timer(10).timeout
+		chapter.get_node("Fuse box").interact(null)
+		_check(not chapter.flags.power_restored, "missing fuse")
+		hud._on_message_timeout(hud.active_message_id)
+		chapter.hint_elapsed = 44.9
+		paused = true
+		await create_timer(.3).timeout
+		_check(chapter.hint_level == 0, "pause suspended hints")
+		paused = false
+		await create_timer(.3).timeout
+		_check(chapter.hint_level == 1 and hud.active_message_text.contains("repuesto"), "first hint")
+		if explore:
+			voice.stop()
+			hud._on_message_timeout(hud.active_message_id)
+			chapter._process(45.0)
+			_check(chapter.hint_level == 2 and hud.active_message_text.contains("mesa"), "second hint")
+			voice.stop()
+			hud._on_message_timeout(hud.active_message_id)
+			chapter._process(90.0)
+			_check(hud.active_message_text.is_empty(), "exhausted hints repeated")
+		chapter.get_node("Spare fuse").interact(null)
+		await create_timer(.05).timeout
+		_check(chapter.hint_objective == "power" and chapter.hint_level == 0, "obsolete hints")
+		chapter.get_node("Fuse box").interact(null)
+		await create_timer(1.3).timeout
+		_check(hud.active_message_text == "No deberías haber vuelto.", "first warning")
+		await create_timer(2.9).timeout
+		chapter.get_node("Research notebook").interact(null)
+		_check(hud.active_message_text.contains("mamá") and hud.active_message_text.contains("88,7"), "parents and frequency")
+		chapter.on_hidden_radio_interacted()
+		_check(chapter.radio_open, "tuner unlocked")
+		chapter.tuned_frequency = 88.7
+		chapter._update_radio_feedback()
+		_check(not voice.playing and hud.active_message_text.contains("marco"), "transmission interrupts thoughts")
+		_check(chapter.hidden_radio.voice_player.stream.resource_path.ends_with("radio_call.wav"), "second audio")
+		chapter.get_node("Hidden panel").interact(null)
+		_check(not chapter.flags.hidden_access_revealed, "panel bypass")
+		chapter.get_node("Family photographs").interact(null)
+		_photo_key(KEY_ESCAPE)
+		_check(not chapter.flags.hidden_button_found and not paused, "cancel frame")
+		chapter.get_node("Family photographs").interact(null)
+		_photo_key(KEY_E)
+		_check(chapter.flags.hidden_button_found, "button exposed")
+		chapter.get_node("Hidden button").interact(null)
+		_check(chapter.flags.hidden_access_revealed and hud.active_message_text.contains("apagarla"), "note at stairs")
+		chapter.get_node("Basement stair").interact(null)
+		_check(chapter.flags.chapter_completed, "chapter ending")
+		scene.queue_free()
+		await process_frame
+	for error in errors: push_error(error)
+	if errors.is_empty(): print("[chapter1] PASS")
 	quit(0 if errors.is_empty() else 1)
+
+func _check(condition: bool, detail: String) -> void:
+	if not condition: errors.append(detail)
+
+func _photo_key(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	root.push_input(event)
+	event.pressed = false
+	root.push_input(event)

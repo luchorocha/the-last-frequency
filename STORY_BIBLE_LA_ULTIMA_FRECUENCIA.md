@@ -412,33 +412,33 @@ El capítulo no debe revelar la identidad de Mara ni el vínculo entre ella y Br
 
 ### 0. El mensaje original
 
-Una voz femenina desconocida contacta a Brian y le pide que vuelva a la casa de sus padres. Sugiere que algo ocurrió allí y que debe encontrar algo.
+> «Brian... necesito que vuelvas a la casa de tus padres. Algo pasó ahí. Hay algo que tenés que encontrar. Y si escuchás mi voz ahí adentro...»
 
-No se identifica, no da datos biográficos y no explica cómo conoce a Brian.
+La comunicación se corta. Si se omite el mensaje, Brian recuerda el motivo de su regreso al entrar en la casa. La continuación propuesta para la mejora 5, «no me contestes», queda reservada para la revisión del sótano.
 
 ### 1. La casa a oscuras
 
-Brian llega a la casa deshabitada sin electricidad. Recorre el pasillo y la cocina con su linterna, encuentra un fusible de repuesto y lo instala en el tablero. Las luces de la casa vuelven a encenderse.
+Brian llega a la casa deshabitada sin electricidad. Puede reconocer las llaves de ambos padres junto a la entrada y encontrar la mesa puesta para dos en la cocina. Son indicios de una interrupción. No confirman qué ocurrió ni cuándo.
+
+El fusible de repuesto está en el escritorio de la primera habitación. Al instalarlo en el tablero de la cocina vuelve la corriente.
 
 ### 2. La primera transmisión
 
-Al regresar la corriente, la radio escondida en el estudio se enciende sola. La primera transmisión dice:
+La radio del estudio se enciende sola.
 
-> **«No deberías haber vuelto»**.
+> «No deberías haber vuelto.»
 
-Brian sigue el sonido hasta el estudio.
+Brian puede haber visitado el estudio a oscuras. En ese caso ya reconoce la letra de sus padres y la ubicación del receptor.
 
 ### 3. El cuaderno y la segunda transmisión
 
-Junto a la radio hay un único cuaderno con las anotaciones de los padres. Una anotación destaca 88,7 MHz; el cuaderno no da otras pistas sobre la señal ni sobre las fotografías.
+Al leer el cuaderno, Brian distingue dos caligrafías. Sus padres registraron la misma señal en fechas distintas a las 03:17. Ambas entradas señalan 88,7 MHz. En esta versión la lectura habilita el dial. La sintonía libre se evaluará en la mejora 2.
 
-Brian lee el cuaderno, vuelve al receptor y ajusta la sintonía. La señal especial le indica que busque la fotografía familiar del pasillo, porque hay algo en ella que no debería estar ahí.
+> «Brian... en el pasillo todavía está la foto de ustedes tres. Mirá detrás del marco.»
 
 ### 4. Las fotografías
 
-Fotografías familiares, objetos cotidianos y señales de abandono sugieren que la casa fue habitada normalmente antes de quedar vacía.
-
-Entre ellas, Brian reconoce una foto de sí mismo de chico junto a sus padres. Al analizarla, descubre el panel oculto del pasillo y se abre el acceso a la escalera.
+En el pasillo hay una foto familiar y otra de Brian sentado en un banco junto al río. En las dos, alguien dibujó una figura a su lado con tinta azul. Brian recuerda haber estado solo en el banco. Compararlas es opcional. Después de escuchar la transmisión, puede desplazar el marco familiar para descubrir un botón. Al pulsarlo, se abre el panel. La voz conoce a Brian y su casa. El jugador todavía desconoce cómo.
 
 ### 5. El acceso oculto
 

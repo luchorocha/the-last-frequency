@@ -5,7 +5,7 @@
 [ext_resource type="Material" path="res://materials/furniture_wood.tres" id="3_wood"]
 [ext_resource type="Material" path="res://materials/fabric.tres" id="4_fabric"]
 [ext_resource type="Material" path="res://materials/brass.tres" id="5_brass"]
-[ext_resource type="AudioStream" path="res://assets/audio/radio_under_voice.wav" id="6_voice"]
+[ext_resource type="AudioStream" path="res://assets/audio/radio_call.wav" id="6_voice"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.36, 0.22, 0.14)

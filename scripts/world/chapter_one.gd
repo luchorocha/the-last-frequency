@@ -5,21 +5,57 @@ extends Node3D
 const InteractableScript = preload("res://scripts/world/chapter_prop.gd")
 const HIDDEN_RADIO_SCENE = preload("res://scenes/interactables/radio.tscn")
 const CHAPTER_TRANSMISSION = preload("res://resources/transmissions/chapter_one_call.tres")
-const THOUGHT_POWER_HINT = preload("res://assets/audio/thoughts/power_hint.wav")
-const THOUGHT_RADIO_REACTION = preload("res://assets/audio/thoughts/radio_reaction.wav")
-const THOUGHT_STUDY_HINT = preload("res://assets/audio/thoughts/study_hint.wav")
-const THOUGHT_FREQUENCY_HINT = preload("res://assets/audio/thoughts/frequency_hint.wav")
-const THOUGHT_PHOTO_HINT = preload("res://assets/audio/thoughts/photo_hint.wav")
-const THOUGHT_BUTTON_HINT = preload("res://assets/audio/thoughts/button_hint.wav")
-const THOUGHT_STAIRS_HINT = preload("res://assets/audio/thoughts/stairs_hint.wav")
+const Intro := preload("res://scripts/menu/intro_cinematic.gd")
+const THOUGHTS := {
+	"recap": [preload("res://assets/audio/thoughts/recap.wav"), "Esa mujer sabía mi nombre. Dijo que algo pasó en casa de mis padres y que tenía que volver a buscar algo."],
+	"spare": [preload("res://assets/audio/thoughts/spare.wav"), "Papá siempre guardaba fusibles de repuesto."],
+	"spare_room": [preload("res://assets/audio/thoughts/spare_room.wav"), "Voy a revisar la mesa de la habitación de la entrada."],
+	"kitchen": [preload("res://assets/audio/thoughts/kitchen.wav"), "El tablero estaba en la cocina."],
+	"sound": [preload("res://assets/audio/thoughts/sound.wav"), "La voz venía del fondo del pasillo."],
+	"study": [preload("res://assets/audio/thoughts/study.wav"), "Todavía no revisé el estudio."],
+	"notes": [preload("res://assets/audio/thoughts/notes.wav"), "Papá anotaba todo."],
+	"notebook": [preload("res://assets/audio/thoughts/notebook.wav"), "Hay un cuaderno al lado de la radio."],
+	"parents": [preload("res://assets/audio/thoughts/parents.wav"), "Esa es la letra de papá. Y estos números al margen son de mamá. Los dos seguían la misma señal."],
+	"number": [preload("res://assets/audio/thoughts/number.wav"), "Los dos marcaron el mismo número."],
+	"photo": [preload("res://assets/audio/thoughts/photo.wav"), "¿Cómo sabe de esa foto?"],
+	"seen": [preload("res://assets/audio/thoughts/seen.wav"), "Es la que vi en el pasillo."],
+	"frame": [preload("res://assets/audio/thoughts/frame.wav"), "Voy a mirar detrás de la foto del pasillo."],
+	"switch": [preload("res://assets/audio/thoughts/switch.wav"), "Hay algo detrás del marco."],
+	"stairs": [preload("res://assets/audio/thoughts/stairs.wav"), "¿A dónde llevan esas escaleras?"],
+	"descend": [preload("res://assets/audio/thoughts/descend.wav"), "Tengo que averiguar qué hay abajo."],
+	"power_hint": [preload("res://assets/audio/thoughts/power_hint.wav"), "¿Qué habrá pasado? ¿Dónde estaba el tablero eléctrico...?"],
+	"frequency_hint": [preload("res://assets/audio/thoughts/frequency_hint.wav"), "Ochenta y ocho coma siete megahercios."],
+	"button_hint": [preload("res://assets/audio/thoughts/button_hint.wav"), "Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?"],
+}
+const HINTS := {
+	"fuse": ["spare", "spare_room"],
+	"power": ["power_hint", "kitchen"],
+	"study": ["sound", "study"],
+	"notes": ["notes", "notebook"],
+	"tune": ["number", "frequency_hint"],
+	"photo": ["photo", "frame"],
+	"button": ["switch", "button_hint"],
+	"stairs": ["stairs", "descend"],
+}
+var hint_objective := ""
+var hint_elapsed := 0.0
+var hint_level := 0
+const FAMILY_PHOTO := preload("res://assets/photos/family_photo_1.png")
+const BRIAN_PHOTO := preload("res://assets/photos/brian_photo_1.png")
+const PHOTO_VIEW := preload("res://scenes/interactables/photo_view.tscn")
+var photo_view: CanvasLayer
+var can_move_frame := false
+var saw_brian_photo := false
+var saw_photo := false
+@onready var player_body: PlayerController = get_parent().get_node("Player")
+@onready var hud: PlayerHud = player_body.get_node("UI")
+
 static var _cylinder_cache: Dictionary = {}
 static var _sphere_cache: Dictionary = {}
 static var _box_mesh_cache: Dictionary = {}
-const POWER_HINT_SUBTITLE := "¿Qué habrá pasado? ¿Dónde estaba el tablero eléctrico...?"
-const FREQUENCY_HINT_SUBTITLE := "Ochenta y ocho coma siete megahercios."
 var flags := {"first_warning_heard": false,
 	"hall_explored": false, "fuse_found": false, "power_restored": false,
-	"study_discovered": false, "study_hint_shown": false, "research_note_read": false,
+	"study_discovered": false, "research_note_read": false,
 	"radio_tuning_unlocked": false, "correct_frequency_found": false,
 	"photographs_examined": false, "hidden_button_found": false,
 	"hidden_access_revealed": false, "chapter_completed": false}
@@ -42,7 +78,6 @@ var hidden_radio: Radio
 var generated_materials: Dictionary = {}
 
 func _ready() -> void:
-	set_process(false)
 	add_to_group("chapter_progression")
 	_build_wings()
 	StaticMeshBatcher.batch_meshes(self, static_batch_meshes, "BatchedChapterOne")
@@ -50,31 +85,67 @@ func _ready() -> void:
 	_batching_static_visuals = false
 	_set_scene_lighting(false)
 	_add_prop("Clock", Vector3(3.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
-	family_photographs_body = _add_prop("Family photographs", Vector3(3.65, 1.55, -9.8), "Examinar las fotografías", "En la foto aparecen Brian y sus padres. Al dorso, una fecha tachada y una anotación casi borrada: «no abras».", "photographs_examined")
+	family_photographs_body = _add_prop("Family photographs", Vector3(3.88, 1.55, -9.8), "Examinar la foto familiar", "", "photographs_examined")
+	_add_prop("Brian photograph", Vector3(3.88, 1.55, -8.45), "Examinar la foto del río", "", "brian_photo")
 	hidden_button_body = _add_prop("Hidden button", Vector3(3.93, 1.55, -9.8), "Presionar el botón", "", "hidden_button")
-	spare_fuse_body = _add_prop("Spare fuse", Vector3(-3.68, 0.798, -1.0), "Tomar el fusible", "El repuesto cabe en tu mano. El tablero de la cocina tiene un soporte del mismo tamaño.", "fuse_found")
-	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "El interruptor no responde. Falta una pieza en el tablero; una etiqueta señala la cocina.", "fuse_box")
-	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "Una anotación señala la frecuencia 88,7 MHz.", "research_note_read")
+	spare_fuse_body = _add_prop("Spare fuse", Vector3(-3.68, 0.798, -1.0), "Tomar el fusible", "", "fuse_found")
+	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "", "fuse_box")
+	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "", "research_note_read")
 	hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
 	hidden_radio.name="HiddenShortwaveRadio"
 	hidden_radio.position=Vector3(-1.15,.83,-19.95)
 	add_child(hidden_radio)
 	hidden_panel_body = _add_prop("Hidden panel", Vector3(4.1, 1.05, -11.6), "Examinar el panel", "", "hidden_access_revealed")
 	_add_prop("Basement stair", Vector3(6.82, -0.74, -11.6), "Bajar los últimos escalones", "", "chapter_completed")
-	_show_initial_guidance()
+	_add_prop("Keys", Vector3(3.945, 1.28, -.55), "Examinar los llaveros", "Las llaves de los dos. Papá nunca salía sin las suyas.", "keys")
+	_add_prop("Dinner", Vector3(-2, .865, -13.5), "Examinar la mesa", "Dos platos. El café está frío. Ni siquiera levantaron la mesa.", "dinner")
+	_show_initial_guidance.call_deferred()
 
 func _show_initial_guidance() -> void:
-	await get_tree().create_timer(0.8).timeout
-	if not is_inside_tree():
-		return
-	get_tree().call_group("message_ui", "show_message",
-		"WASD: moverte · mouse: mirar · F: linterna · E: interactuar.", 4.0)
-	await get_tree().create_timer(4.2).timeout
-	if is_inside_tree() and not flags.power_restored:
-		_show_thought(THOUGHT_POWER_HINT, POWER_HINT_SUBTITLE)
+	if Intro.recap_pending:
+		Intro.recap_pending = false
+		_think("recap")
+		await get_tree().create_timer(9.0, false).timeout
+	else:
+		await get_tree().create_timer(0.8, false).timeout
+	if not flags.fuse_found and hud.active_message_text.is_empty():
+		hud.show_message("WASD: moverte · mouse: mirar · F: linterna · E: interactuar.", 4.0)
 
-func _show_thought(stream: AudioStream, subtitles: String) -> void:
-	get_tree().call_group("player_voice", "narrate_thought", stream, subtitles)
+func _think(key: String) -> void:
+	var thought: Array = THOUGHTS[key]
+	player_body.narrate_thought(thought[0], thought[1])
+
+func _objective() -> String:
+	if not flags.fuse_found: return "fuse"
+	if not flags.power_restored: return "power"
+	if not flags.first_warning_heard: return ""
+	if not flags.study_discovered: return "study"
+	if not flags.research_note_read: return "notes"
+	if not flags.correct_frequency_found: return "tune"
+	if not flags.photographs_examined: return "photo"
+	if not flags.hidden_access_revealed: return "button"
+	return "stairs"
+
+func _process(delta: float) -> void:
+	if flags.chapter_completed:
+		return
+	if player_body.position.z < -17.25 and player_body.position.x < 1:
+		flags.study_discovered = true
+	var objective := _objective()
+	if objective != hint_objective:
+		hint_objective = objective
+		hint_elapsed = 0.0
+		hint_level = 0
+	if photo_view or objective.is_empty() or hint_level >= 2 or is_instance_valid(reveal):
+		return
+	if not hud.active_message_text.is_empty() or hidden_radio.voice_player.playing or player_body.thought_voice.playing:
+		return
+	hint_elapsed += delta
+	if hint_elapsed >= 45.0:
+		var key: String = HINTS[objective][hint_level]
+		_think("seen" if key == "photo" and saw_photo else key)
+		hint_elapsed = 0.0
+		hint_level += 1
 
 func on_first_warning() -> void:
 	if flags.first_warning_heard or not flags.power_restored:
@@ -95,33 +166,26 @@ func _play_first_warning_after_power() -> void:
 	if is_instance_valid(hidden_radio):
 		hidden_radio.play_first_warning()
 		_start_reveal()
-		_show_thought(THOUGHT_RADIO_REACTION, "¿De dónde ha venido eso?")
-		_show_study_hint_after_warning()
-
-func _show_study_hint_after_warning() -> void:
-	await get_tree().create_timer(2.7, false).timeout
-	if not is_inside_tree() or flags.research_note_read or flags.study_hint_shown:
-		return
-	flags.study_hint_shown=true
-	_show_thought(THOUGHT_STUDY_HINT,
-		"El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo.")
 
 func on_hidden_radio_interacted() -> void:
+	flags.study_discovered = true
 	if not flags.power_restored:
-		_show_thought(THOUGHT_POWER_HINT, POWER_HINT_SUBTITLE)
+		hud.show_message("El receptor está apagado.")
 	elif not flags.first_warning_heard:
-		get_tree().call_group("message_ui","show_message","Solo responde con estática. La radio parece estar calentándose.")
+		hud.show_message("Se oye un zumbido.")
 	elif not flags.research_note_read:
-		flags.study_hint_shown=true
-		_show_thought(THOUGHT_STUDY_HINT,
-			"El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo.")
+		hud.show_message("Hay marcas a lápiz en el dial. ¿Dónde anotaron las frecuencias?")
 	elif flags.correct_frequency_found:
-		_show_thought(THOUGHT_PHOTO_HINT,
-			"Debajo de mí... el dibujo del cuaderno marcaba las fotos del pasillo.")
+		hud.show_message("La señal se perdió." if flags.photographs_examined else CHAPTER_TRANSMISSION.subtitles)
 	else:
 		_open_radio()
 
 func _input(event: InputEvent) -> void:
+	if photo_view:
+		if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel"):
+			_close_photo(event.is_action_pressed("interact"))
+			get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(reveal):
 		if event is InputEventKey and event.pressed and event.keycode in [KEY_SPACE, KEY_ENTER]:
 			_finish_reveal()
@@ -314,11 +378,24 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 	var shape_size := Vector3(.55,.4,.35)
 	var collider_offset := Vector3.ZERO
 	match key:
-		"hall_explored", "photographs_examined":
-			if n == "Clock":
-				shape_size=Vector3(.5,.55,.42); _build_clock(prop)
-			else:
-				shape_size=Vector3(.85,.8,.9); _build_family_photographs(prop)
+		"keys":
+			shape_size = Vector3(.2, .23, .36)
+			_add_box_visual(prop, "Rack", Vector3.ZERO, Vector3(.07,.08,.32), _mat(Color(.24,.13,.06),.8))
+			var brass := _mat(Color(.76,.52,.21),.4,.7)
+			for side in [-1, 1]:
+				var z := float(side) * .075
+				_add_cylinder(prop, "Head", Vector3(-.055,0,z), .028, .02, Color(.76,.52,.21), Vector3(0,0,PI/2), .7)
+				_add_box_visual(prop, "Stem", Vector3(-.055,-.055,z), Vector3(.012,.09,.012), brass)
+				_add_box_visual(prop, "Tooth", Vector3(-.055,-.09,z+.012), Vector3(.012,.018,.025), brass)
+		"dinner":
+			shape_size = Vector3(1.4, .1, .9)
+			_add_cylinder(prop, "SecondPlate", Vector3(.43,-.04,.21), .14, .018, Color(.45,.41,.34))
+		"hall_explored":
+			shape_size = Vector3(.5,.55,.42)
+			_build_clock(prop)
+		"photographs_examined", "brian_photo":
+			shape_size = Vector3(.1, .5, .64)
+			_build_photo(prop, FAMILY_PHOTO if key == "photographs_examined" else BRIAN_PHOTO)
 		"hidden_button":
 			shape_size=Vector3(.16,.18,.16); _build_hidden_button(prop)
 			prop.visible=false
@@ -356,19 +433,47 @@ func _build_clock(prop: Node3D) -> void:
 	_add_box_visual(prop,"ClockMinuteHand",Vector3(.207,.065,.018),Vector3(.009,.135,.012),_mat(Color(.13,.1,.07),.75),Vector3(-.55,0,0))
 	_add_sphere(prop,"ClockPin",Vector3(.196,0,0),.022,Color(.58,.39,.17),Vector3(.012,.022,.022))
 
-func _build_family_photographs(prop: Node3D) -> void:
-	for index in 2:
-		var frame := Node3D.new(); frame.name="Photograph%d"%index
-		frame.position=Vector3(.29,0,-.23 if index==0 else .23); prop.add_child(frame)
-		_add_box_visual(frame,"WoodFrame",Vector3.ZERO,Vector3(.045,.56,.39),_mat(Color(.19,.115,.064),.94))
-		_add_box_visual(frame,"AgedPhoto",Vector3(-.026,0,0),Vector3(.012,.45,.29),_mat(Color(.27,.25,.19),.98))
-		for person in 3:
-			var z := (float(person)-1.0)*.078
-			var height := .20 if person==1 else .16
-			_add_sphere(frame,"Figure%d"%person,Vector3(-.035,-.025,z),.5,Color(.14,.13,.11),Vector3(.012,height,.045))
-			_add_sphere(frame,"Head%d"%person,Vector3(-.036,.11 if person==1 else .085,z),.5,Color(.18,.16,.13),Vector3(.012,.045,.034))
-		_add_box_visual(frame,"PhotoCaption",Vector3(-.035,-.22,0),Vector3(.009,.025,.2),_mat(Color(.61,.53,.39),1.0))
-		_add_box_visual(frame,"PhotoCrack",Vector3(-.035,.0,.11),Vector3(.01,.14,.006),_mat(Color(.48,.42,.31),1.0),Vector3(.18,0,0))
+func _build_photo(prop: Node3D, texture: Texture2D) -> void:
+	_add_box_visual(prop, "WoodFrame", Vector3(.035,0,0), Vector3(.07,.5,.64), _mat(Color(.19,.115,.064),.94))
+	var print_mesh := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(.56, .42)
+	print_mesh.mesh = quad
+	print_mesh.rotation.y = -PI / 2
+	print_mesh.position.x = -.002
+	var paper := StandardMaterial3D.new()
+	paper.albedo_texture = texture
+	paper.roughness = .95
+	print_mesh.material_override = paper
+	prop.add_child(print_mesh)
+
+func _inspect_photo(family: bool) -> void:
+	player_body.stop_thought()
+	add_to_group("modal_interaction")
+	photo_view = PHOTO_VIEW.instantiate()
+	add_child(photo_view)
+	photo_view.get_node("Print").texture = FAMILY_PHOTO if family else BRIAN_PHOTO
+	can_move_frame = family and flags.correct_frequency_found and not flags.hidden_button_found
+	var caption := ""
+	if family:
+		saw_photo = true
+		caption = "Mamá, papá y yo. ¿Quién dibujó a alguien más a mi lado?"
+	else:
+		saw_brian_photo = true
+		caption = "Ese día en el río estaba solo. Me acuerdo de este banco."
+	if saw_photo and saw_brian_photo:
+		caption = "La misma tinta azul en las dos fotos. Siempre a mi lado."
+	photo_view.get_node("Caption").text = caption
+	photo_view.get_node("Action").text = "[E] Mover el marco     [Esc] Volver" if can_move_frame else "[E] Volver"
+
+func _close_photo(confirm: bool) -> void:
+	photo_view.queue_free()
+	photo_view = null
+	remove_from_group("modal_interaction")
+	if confirm and can_move_frame:
+		flags.photographs_examined = true
+		_reveal_hidden_button()
+		hud.show_message("Hay una marca en la pared, justo donde estaba el marco.")
 
 func _build_fuse(prop: Node3D) -> void:
 	_add_cylinder(prop,"GlassFuse",Vector3.ZERO,.018,.075,Color(.72,.68,.55),Vector3(PI/2,0,0))
@@ -532,7 +637,7 @@ func _build_kitchen_dressing() -> void:
 	_add_sphere(photo,"HeadB",Vector3(.065,.13,-.03),.5,Color(.2,.18,.15),Vector3(.03,.04,.01))
 	var counter_collision := CollisionShape3D.new(); var counter_shape := BoxShape3D.new(); counter_shape.size=Vector3(4.12,.86,.64)
 	counter_collision.position=Vector3(0,.43,.015); counter_collision.shape=counter_shape; counter.add_child(counter_collision)
-	# A worn kitchen notebook, an old coffee mug and a chipped plate share the table with the fuse.
+	# The second plate is part of the optional dinner interaction.
 	var notebook := Node3D.new(); notebook.name="KitchenNotebook"; notebook.position=Vector3(-1.98,.834,-13.53); add_child(notebook)
 	_add_box_visual(notebook,"WornCover",Vector3.ZERO,Vector3(.43,.018,.34),_mat(Color(.2,.14,.09),.96))
 	_add_box_visual(notebook,"PageBlock",Vector3(0,.01,0),Vector3(.405,.012,.32),_mat(Color(.63,.57,.45),.99))
@@ -592,121 +697,57 @@ func _build_stairs() -> void:
 		var side_z := -11.6+float(side)*.67
 		_add_box_visual(self,"StairHandrail%d"%side,Vector3(5.55,.4,side_z),Vector3(2.5,.06,.06),rail_material,Vector3(0,0,-.322))
 
-func handle_prop(key: String, prompt: String, line: String) -> void:
-	var allow_flag_update := true
-	var show_generic_message := true
-	var message_duration := -1.0
-	var thought_stream: AudioStream = null
-	if key == "fuse_box":
-		if flags.power_restored:
-			line="Las luces ya funcionan. La radio del estudio se encendió sola hace un momento."
-		elif flags.fuse_found:
-			flags.power_restored=true
-			flags.study_discovered=true
-			_restore_power()
-			_play_first_warning_after_power()
-			show_generic_message=false
-		else:
-			line=POWER_HINT_SUBTITLE
-			thought_stream=THOUGHT_POWER_HINT
-	elif key == "fuse_found":
-		line="El vidrio del repuesto refleja las luces apagadas de la cocina."
-		if spare_fuse_body:
-			spare_fuse_body.queue_free()
-	elif key == "research_note_read":
-		if not flags.power_restored:
-			line="La oscuridad no deja leer las notas. La radio apenas se distingue sobre el escritorio."
-			allow_flag_update=false
-		elif not flags.first_warning_heard:
-			line="El cuaderno está lleno de frecuencias y fechas. Una anotación termina en un golpe de tinta."
-			allow_flag_update=false
-		else:
-			flags.research_note_read=true
-			flags.radio_tuning_unlocked=true
-			line=FREQUENCY_HINT_SUBTITLE
-			thought_stream=THOUGHT_FREQUENCY_HINT
-	elif key == "photographs_examined":
-		if not flags.power_restored:
-			line=POWER_HINT_SUBTITLE
-			thought_stream=THOUGHT_POWER_HINT
-			allow_flag_update=false
-		elif not flags.research_note_read:
-			line="El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo."
-			thought_stream=THOUGHT_STUDY_HINT
-			allow_flag_update=false
-		elif not flags.correct_frequency_found:
-			line=FREQUENCY_HINT_SUBTITLE
-			thought_stream=THOUGHT_FREQUENCY_HINT
-			allow_flag_update=false
-		else:
-			flags.photographs_examined=true
-			line="Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?"
-			thought_stream=THOUGHT_BUTTON_HINT
-			_reveal_hidden_button()
-	elif key == "hidden_button":
-		_reveal_hidden_access()
-		line="La radio decía debajo de ti... y ahora el eco viene de esas escaleras."
-		thought_stream=THOUGHT_STAIRS_HINT
-	elif key == "hidden_access_revealed":
-		if not flags.power_restored:
-			line=POWER_HINT_SUBTITLE
-			thought_stream=THOUGHT_POWER_HINT
-			allow_flag_update=false
-		elif not flags.research_note_read:
-			line="El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo."
-			thought_stream=THOUGHT_STUDY_HINT
-			allow_flag_update=false
-		elif not flags.correct_frequency_found:
-			line=FREQUENCY_HINT_SUBTITLE
-			thought_stream=THOUGHT_FREQUENCY_HINT
-			allow_flag_update=false
-		elif not flags.photographs_examined:
-			line="Debajo de mí... el dibujo del cuaderno marcaba las fotos del pasillo."
-			thought_stream=THOUGHT_PHOTO_HINT
-			allow_flag_update=false
-		elif not flags.hidden_button_found:
-			line="Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?"
-			thought_stream=THOUGHT_BUTTON_HINT
-			allow_flag_update=false
-		else:
-			line="No tiene cerradura ni manija. El botón que apareció tras el marco parece parte del mismo mecanismo."
-			allow_flag_update=false
-	elif key == "chapter_completed":
-		if flags.chapter_completed:
-			return
-		show_generic_message=false
-		if flags.power_restored and flags.research_note_read and flags.correct_frequency_found \
-				and flags.photographs_examined and flags.hidden_access_revealed:
-			flags.chapter_completed=true
-			show_generic_message=false
-			_play_ending()
-		else:
-			if not flags.power_restored:
-				line=POWER_HINT_SUBTITLE
-				thought_stream=THOUGHT_POWER_HINT
-			elif not flags.research_note_read:
-				line="El ruido vino del fondo del pasillo... las notas junto a la radio podrían explicar algo."
-				thought_stream=THOUGHT_STUDY_HINT
-			elif not flags.correct_frequency_found:
-				line=FREQUENCY_HINT_SUBTITLE
-				thought_stream=THOUGHT_FREQUENCY_HINT
-			elif not flags.photographs_examined:
-				line="Debajo de mí... el dibujo del cuaderno marcaba las fotos del pasillo."
-				thought_stream=THOUGHT_PHOTO_HINT
-			elif not flags.hidden_access_revealed:
-				line="Un botón detrás del marco... ¿tendrá algo que ver con ese panel sin manija?"
-				thought_stream=THOUGHT_BUTTON_HINT
+func handle_prop(key: String, _prompt: String, line: String) -> void:
+	if flags.chapter_completed:
+		return
+	match key:
+		"fuse_box":
+			if flags.power_restored:
+				line = "La corriente volvió."
+			elif flags.fuse_found:
+				player_body.stop_thought()
+				flags.power_restored = true
+				_restore_power()
+				_play_first_warning_after_power()
+				return
 			else:
-				line="Las escaleras están despejadas. La señal se pierde en la oscuridad de abajo."
-			show_generic_message=true
-			allow_flag_update=false
-	if key in flags and allow_flag_update:
-		flags[key]=true
-	if show_generic_message:
-		if thought_stream != null:
-			_show_thought(thought_stream, line)
-		else:
-			get_tree().call_group("message_ui","show_message",line,message_duration)
+				line = "Falta un fusible. El soporte está vacío."
+		"fuse_found":
+			if flags.fuse_found: return
+			flags.fuse_found = true
+			spare_fuse_body.queue_free()
+			line = "Un fusible de repuesto. El filamento está intacto."
+		"research_note_read":
+			flags.study_discovered = true
+			if not flags.first_warning_heard:
+				line = "Reconozco la letra de los dos. Con esta luz apenas distingo las cifras."
+			elif not flags.research_note_read:
+				flags.research_note_read = true
+				flags.radio_tuning_unlocked = true
+				_think("parents")
+				hud.show_message(THOUGHTS.parents[1] + "\n«03:17 — 88,7 MHz» · «Otra vez a las 03:17 — 88,7 MHz»", 9.0)
+				return
+			else:
+				line = "Dos fechas distintas. La misma hora y la misma señal. 03:17 — 88,7 MHz."
+		"photographs_examined", "brian_photo":
+			_inspect_photo(key == "photographs_examined")
+			return
+		"hidden_button":
+			if not flags.hidden_button_found or flags.hidden_access_revealed: return
+			_reveal_hidden_access()
+			line = "Una nota pegada al panel dice «Ya no podemos apagarla»."
+		"hidden_access_revealed":
+			line = "Una junta en la madera. No hay cerradura ni manija."
+		"chapter_completed":
+			if not flags.hidden_access_revealed: return
+			flags.chapter_completed = true
+			player_body.stop_thought()
+			_play_ending()
+			return
+		"hall_explored":
+			flags.hall_explored = true
+	player_body.stop_thought()
+	hud.show_message(line)
 
 func _reveal_hidden_access() -> void:
 	flags.hidden_access_revealed=true

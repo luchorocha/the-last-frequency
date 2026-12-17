@@ -4,9 +4,9 @@ Seguimiento de las cinco mejoras propuestas para el prototipo. Las casillas refl
 
 ## Progreso general
 
-- [ ] 1. Reescribir y ampliar la progresión narrativa.
+- [ ] 1. Reescribir y ampliar la progresión narrativa. **En validación.**
 - [ ] 2. Convertir la radio en una herramienta de investigación.
-- [ ] 3. Incorporar inspección de objetos, documentos y puzzles.
+- [ ] 3. Incorporar inspección de objetos, documentos y puzzles. **En curso.**
 - [ ] 4. Implementar eventos paranormales y cambios ambientales.
 - [ ] 5. Construir la primera habitación del sótano y el nuevo final.
 
@@ -14,11 +14,16 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 
 ## 1. Progresión narrativa
 
-- [ ] Revisar los cambios propuestos con la [biblia narrativa](../STORY_BIBLE_LA_ULTIMA_FRECUENCIA.md), especialmente la sintonía libre y el nuevo final. Documentar allí las decisiones aprobadas.
-- [ ] Escribir el mensaje interrumpido de la llegada y su continuación en el sótano.
-- [ ] Distribuir indicios de la desaparición de los padres entre la entrada, la cocina y el estudio.
-- [ ] Definir qué descubre Brian en cada acto y qué pistas son opcionales.
-- [ ] Reemplazar las instrucciones inmediatas por pensamientos que den pistas graduales si el jugador se traba.
+[Plan de trabajo, guion y pruebas](CHAPTER1_NARRATIVE_PLAN.md)
+
+- [x] Revisar los cambios propuestos con la [biblia narrativa](../STORY_BIBLE_LA_ULTIMA_FRECUENCIA.md), especialmente la sintonía libre y el nuevo final. Documentar allí las decisiones aprobadas.
+- [x] Escribir el mensaje interrumpido de la llegada y su continuación en el sótano.
+- [x] Integrar la intro de 20 segundos con audio ambiente y subtítulos sincronizados con el celular. Verificar la transición a la casa y el resumen de Brian al omitirla.
+- [ ] Incorporar la locución del mensaje inicial y comprobar la sincronización con los subtítulos.
+- [x] Distribuir indicios de la desaparición de los padres entre la entrada, la cocina y el estudio.
+- [x] Definir qué descubre Brian en cada acto y qué pistas son opcionales.
+- [x] Reemplazar las instrucciones inmediatas por pensamientos que den pistas graduales si el jugador se traba.
+- [ ] Observar una primera partida sin guía y registrar respuestas, duración y bloqueos.
 
 **Cierre.** En una primera partida sin guía, el jugador puede explicar por qué volvió Brian y qué investigaban sus padres. La identidad de la mujer sigue abierta.
 
@@ -33,6 +38,8 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 
 ## 3. Objetos, documentos y puzzles
 
+- [x] Ampliar por separado la foto familiar y la de Brian junto al río. Al comparar ambas, Brian reconoce la tinta azul.
+- [x] Permitir mover el marco familiar después de la transmisión de 88,7 MHz. Verificar que Esc cancela y E descubre el botón, incluso si se examinó la foto antes.
 - [ ] Permitir acercar, girar y devolver objetos para inspeccionar ambas caras.
 - [ ] Crear un tablero con tres circuitos y capacidad para dos. Permitir corregir cualquier combinación.
 - [ ] Convertir el cuaderno en un registro de experimentos con pistas para deducir la frecuencia.
@@ -66,3 +73,6 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-17 | 1 · Recorrido directo y exploración anticipada | Pruebas automáticas aprobadas. Video y fotos integrados. Pendientes la locución inicial y una primera partida sin guía. | [Prueba del capítulo](../tests/chapter_one_check.gd) |
+| 2026-12-17 | 1 · Intro completa y omitida | En tiempo real, las dos rutas llegan a la casa. Brian recuerda el mensaje solo al omitir la intro. | [Cinemática](../scripts/menu/intro_cinematic.gd) |
+| 2026-12-17 | 3 · Fotografías | Pasaron la comparación opcional, la cancelación y el acceso por el botón oculto. | [Prueba del capítulo](../tests/chapter_one_check.gd) |

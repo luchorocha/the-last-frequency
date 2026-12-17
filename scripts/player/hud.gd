@@ -62,7 +62,7 @@ func show_message(text: String, duration: float = -1.0) -> void:
 	active_message_text = text
 	_fit_message(text)
 	message_label.visible = true
-	var timer := get_tree().create_timer(duration)
+	var timer := get_tree().create_timer(duration, false)
 	timer.timeout.connect(_on_message_timeout.bind(message_id))
 
 func _fit_message(text: String) -> void:
