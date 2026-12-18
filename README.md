@@ -7,6 +7,30 @@ A first-person horror prototype built with Godot 4 and GDScript. The graphics us
 2. Import `project.godot` from the Godot Project Manager.
 3. Press F6/F5 or the Play button.
 
+## Build
+Install the Godot 4.8 editor and matching export templates. Run the Bash
+script with one or more platform flags, or use `--all` for all three.
+
+```sh
+./build.sh --linux
+./build.sh --windows --linux
+./build.sh --android --debug
+./build.sh --all
+```
+
+Release builds go to `dist/`. Add `--debug` to write to `dist/debug/` instead.
+The outputs are `the-last-frequency.exe` and `the-last-frequency.x86_64`
+for x86-64 desktops and `the-last-frequency.apk` for ARM64 Android.
+Set `GODOT` to the editor executable if it isn't called `godot`.
+
+On first use, the script copies `tools/export_presets.cfg.example` to
+`export_presets.cfg` if missing. Existing presets are preserved. Keep the
+preset names `Windows Desktop`, `Linux` and `Android` when customizing them.
+
+For Android, configure the Java and Android SDK paths in Godot's editor
+settings. The script installs the Gradle build template if `android/build/`
+is missing. Use `--android --debug` to test before setting up release signing.
+
 ## Episode 1 audio
 Godot plays the included voice clips offline. See the [voice guide](VOICES.md)
 for the Spanish script, Qwen3-TTS Studio profiles and audio settings.
@@ -38,6 +62,7 @@ The Android export preset is local (`export_presets.cfg` is gitignored). Generat
 a release keystore once with Java's `keytool`; it prompts for passwords locally:
 
 ```sh
+mkdir -p android
 keytool -genkeypair -v -keystore android/release.keystore -alias upload \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
