@@ -7,11 +7,17 @@ A first-person horror prototype built with Godot 4 and GDScript. The graphics us
 2. Import `project.godot` from the Godot Project Manager.
 3. Press F6/F5 or the Play button.
 
+## Episode 1 audio
+Godot plays the included voice clips offline. See the [voice guide](VOICES.md)
+for the Spanish script, Qwen3-TTS Studio profiles and audio settings.
+The [episode checklist](docs/CHAPTER1_PROGRESS.md) tracks remaining playtests.
+
 ## Validation
-Run the gameplay/settings acceptance check and graphics configuration check
-with Godot 4.8:
+Run the episode, controls and graphics checks with Godot 4.8. The intro test uses real time to keep the video and voice in sync.
 
 ```sh
+godot --headless --path . -s res://tests/intro_voice_check.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/chapter_one_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/ux_regressions_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/reveal_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/graphics_check.gd
@@ -41,9 +47,16 @@ node --test tests/landing_page_check.mjs
 python3 -m http.server 8000 --directory site
 ```
 
-Open <http://localhost:8000>. In the repository's Settings → Pages, set
-**Build and deployment → Source** to **GitHub Actions** once so the workflow
-can publish the site.
+Open <http://localhost:8000>.
+
+One-time repository setup on GitHub:
+- In **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**.
+- In **Settings → Environments → `github-pages`**, ensure **Deployment branches and tags** allows `main` (or **All branches** if you want to deploy manually from other branches).
+
+To run the deployment manually from GitHub Actions web:
+1. Open **Actions → Deploy landing page to GitHub Pages → Run workflow**.
+2. Choose the branch containing `.github/workflows/pages.yml` under **Use workflow from**, or keep `main` selected and pass a branch, tag, or commit SHA in **`ref`**.
+3. Optionally check **`validate_only`** to run `tests/landing_page_check.mjs` without deploying to GitHub Pages.
 
 ## Controls
 Menu (mouse or keyboard):
@@ -117,7 +130,7 @@ site/            promotional landing page deployed to GitHub Pages
   vignette/grain layer drawn below the HUD
 
 ## Next milestones
-1. Add footsteps, ambient loops and real radio audio.
+1. Add footsteps, ambient loops and dial-dependent radio interference.
 2. Add inventory and objective tracking.
 3. Add a simple enemy state machine and a short playable chapter.
 

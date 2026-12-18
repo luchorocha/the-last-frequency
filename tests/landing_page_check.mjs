@@ -267,6 +267,9 @@ test("GitHub Pages workflow validates and deploys the site from main", () => {
 	assert.match(workflow, /name:\s*Deploy landing page to GitHub Pages/i);
 	assert.match(workflow, /on:\s*[\s\S]*?push:\s*[\s\S]*?branches:\s*[\s\S]*?-\s*["']?main["']?/);
 	assert.match(workflow, /workflow_dispatch:/);
+	assert.match(workflow, /workflow_dispatch:\s*\n\s+inputs:\s*[\s\S]*?ref:\s*[\s\S]*?type:\s*string/);
+	assert.match(workflow, /workflow_dispatch:\s*\n\s+inputs:\s*[\s\S]*?validate_only:\s*[\s\S]*?type:\s*boolean[\s\S]*?default:\s*false/);
+	assert.match(workflow, /actions\/checkout@[\s\S]*?ref:\s*\$\{\{\s*inputs\.ref\s*\|\|\s*''\s*\}\}/);
 	assert.match(workflow, /permissions:\s*[\s\S]*?contents:\s*read[\s\S]*?pages:\s*write[\s\S]*?id-token:\s*write/);
 	assert.match(workflow, /concurrency:\s*[\s\S]*?group:\s*pages[\s\S]*?cancel-in-progress:\s*false/);
 
@@ -274,6 +277,14 @@ test("GitHub Pages workflow validates and deploys the site from main", () => {
 	const uploadStep = workflow.indexOf("actions/upload-pages-artifact");
 	assert.ok(testStep >= 0, "workflow must run the landing page validation tests");
 	assert.ok(uploadStep > testStep, "tests must pass before the Pages artifact is uploaded");
+	const validateGuards = workflow.match(
+		/if:\s*\$\{\{\s*github\.event_name\s*!=\s*'workflow_dispatch'\s*\|\|\s*!inputs\.validate_only\s*\}\}/g,
+	);
+	assert.equal(
+		validateGuards?.length,
+		3,
+		"configure-pages, upload-pages-artifact, and deploy must all respect validate_only",
+	);
 	assert.match(workflow, /actions\/configure-pages@/);
 	assert.match(workflow, /actions\/upload-pages-artifact@[\s\S]*?path:\s*site/);
 	assert.match(workflow, /actions\/deploy-pages@/);
@@ -287,4 +298,8 @@ test("README documents local preview and Pages deployment", () => {
 	assert.match(readme, /site\//);
 	assert.match(readme, /node --test tests\/landing_page_check\.mjs/);
 	assert.match(readme, /python3 -m http\.server[^\n]*site/);
+	assert.match(readme, /Run workflow/);
+	assert.match(readme, /`ref`/);
+	assert.match(readme, /`validate_only`/);
+	assert.match(readme, /`github-pages`/);
 });

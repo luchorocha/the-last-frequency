@@ -9,6 +9,17 @@ on:
       - ".github/workflows/pages.yml"
       - "tests/landing_page_check.mjs"
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag, or commit SHA to build (defaults to selected workflow branch)"
+        required: false
+        type: string
+        default: ""
+      validate_only:
+        description: "Validate site/ and tests only without deploying to GitHub Pages"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,6 +36,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -35,15 +48,18 @@ jobs:
         run: node --test tests/landing_page_check.mjs
 
       - name: Configure Pages
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.validate_only }}
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.validate_only }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
     needs: build
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.validate_only }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

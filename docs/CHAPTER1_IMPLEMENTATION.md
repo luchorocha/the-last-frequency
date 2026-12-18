@@ -12,7 +12,10 @@ Cada objetivo tiene dos pensamientos de ayuda, separados por 45 segundos de expl
 
 ## Validación
 
+La [guía de voces](../VOICES.md) enumera los audios y sus textos. Ejecutá la prueba de la intro en tiempo real para verificar la reproducción completa y el salto.
+
 ```sh
+godot --headless --path . -s res://tests/intro_voice_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/chapter_one_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/reveal_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/ux_regressions_check.gd

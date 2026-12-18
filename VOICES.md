@@ -7,6 +7,8 @@ El episodio usa el motor local de Qwen3-TTS Studio con `Qwen3-TTS-12Hz-1.7B-Base
 | Brian | Lucho | 20 pensamientos en `assets/audio/thoughts/` |
 | Mujer desconocida | Valentina | `intro.wav`, `radio_warning.wav`, `radio_call.wav` y la toma de archivo `radio_under_voice.wav` en `assets/audio/` |
 
+El lote contiene 24 WAV. El episodio usa 23 y conserva una toma de archivo. La lluvia y el motor forman parte del video. La estática se genera durante el juego.
+
 Para repetir una toma, elegí el perfil en Studio, seleccioná el modelo Base de 1,7B y usá el texto de abajo. Se usó la referencia completa y temperatura 0,75, salvo en `kitchen.wav` y `notes.wav`, con 0,68. El modelo Base usa la interpretación de la grabación. Para cambiar la intención de manera explícita, elegí otra referencia del mismo personaje con esa interpretación.
 
 Exportá en WAV PCM mono de 16 bits a 24 kHz. En este lote se aplicó un filtro de graves a 65 Hz y se ajustó la ganancia hacia −18 LUFS con techo de −2 dBTP. El mensaje del celular tiene además un filtro de agudos a 6,4 kHz. Comprobá los tiempos si cambia la duración de una toma.
@@ -116,7 +118,7 @@ curl -sS --fail --show-error --max-time 120 -X POST \
     "normalize_audio":true,
     "sentence_silence":0.0
   }' \
-  --output assets/audio/thoughts/return_home.wav \
+  --output /tmp/return_home_piper.wav \
   "$PIPER_API_URL/"
 ```
 
@@ -147,23 +149,7 @@ que devuelve JSON con el audio en base64 y alineación por palabra.
 
 ## Integrar un pensamiento en Godot
 
-Guardá el WAV dentro de `assets/audio/thoughts/` y agregá una constante `preload`
-en `scripts/world/chapter_one.gd`:
-
-```gdscript
-const THOUGHT_PANEL_HINT = preload("res://assets/audio/thoughts/panel_hint.wav")
-```
-
-Cuando corresponda, enviá el recurso y el texto hablado al grupo del jugador:
-
-```gdscript
-get_tree().call_group(
-    "player_voice",
-    "narrate_thought",
-    THOUGHT_PANEL_HINT,
-    "La casa está a oscuras... algo falta en el tablero."
-)
-```
+Guardá el WAV en `assets/audio/thoughts/`. Para los pensamientos del interior, registrá la clave, el recurso y su subtítulo en `THOUGHTS` de `scripts/world/chapter_one.gd`. Llamá a `_think(clave)` para una reacción puntual o usá la clave en `HINTS` para una ayuda gradual. La reacción del exterior se configura en `scripts/world/arrival.gd`.
 
 `PlayerController.narrate_thought()` reproduce el audio y muestra ese texto en
 los subtítulos durante la duración del clip. Mantené el subtítulo igual al texto

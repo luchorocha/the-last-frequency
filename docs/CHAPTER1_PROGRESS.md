@@ -23,6 +23,7 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 - [x] Distribuir indicios de la desaparición de los padres entre la entrada, la cocina y el estudio.
 - [x] Definir qué descubre Brian en cada acto y qué pistas son opcionales.
 - [x] Reemplazar las instrucciones inmediatas por pensamientos que den pistas graduales si el jugador se traba.
+- [ ] Escuchar las voces en contexto y revisar pronunciación, expresividad y volumen frente al ambiente. Repetir el recorrido sin audio para comprobar los subtítulos.
 - [ ] Observar una primera partida sin guía y registrar respuestas, duración y bloqueos.
 
 **Cierre.** En una primera partida sin guía, el jugador puede explicar por qué volvió Brian y qué investigaban sus padres. La identidad de la mujer sigue abierta.
