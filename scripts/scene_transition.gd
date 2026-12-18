@@ -1,11 +1,15 @@
 extends CanvasLayer
 
 const FADE_SECONDS := 0.35
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 var transitioning := false
+var quitting := false
 var rect: ColorRect
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
+	get_tree().root.close_requested.connect(quit_game)
 	layer = 100
 	var overlay := Control.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -18,13 +22,23 @@ func _ready() -> void:
 	rect.modulate.a = 0.0
 	overlay.add_child(rect)
 
+func quit_game() -> void:
+	if quitting:
+		return
+	quitting = true
+	rect.modulate.a = 1.0
+	await AudioTeardown.drain(get_tree(), get_tree().current_scene)
+	get_tree().quit()
+
 func change_scene(path: String) -> void:
-	if transitioning:
+	if transitioning or quitting:
 		return
 	transitioning = true
 	var tween := create_tween()
 	tween.tween_property(rect, "modulate:a", 1.0, FADE_SECONDS)
 	await tween.finished
+	if quitting:
+		return
 	var error := get_tree().change_scene_to_file(path)
 	if error != OK:
 		transitioning = false

@@ -55,15 +55,20 @@ func _build_ground_and_path() -> void:
 	_box(Vector3(29,-.11,-22.5),Vector3(42,.2,50),MAT_GROUND)
 	_box(Vector3(5.625,-.11,-1.25),Vector3(4.75,.2,7.5),MAT_GROUND)
 	# Irregular stone pavers, starting flush with the porch.
+	var wet_stone := MAT_STONE.duplicate() as StandardMaterial3D
+	wet_stone.roughness = .32
+	wet_stone.albedo_color = Color(.68,.72,.78)
+	var path := Layout.PATH
 	for i in 17:
 		var seam := sin(i*3.71)*.23
 		for side in [-1,1]:
-			var edge: float = side*.83
-			_box(Vector3(Layout.DOOR+(edge+seam)/2,-.036,4.875+i*.75),
-					Vector3(absf(seam-edge)-.018,.078,.729),MAT_STONE)
-	_box(Vector3(0,-.05,3.5),Vector3(6.5,.09,2),MAT_TIMBER)
+			var edge: float = side*path.size.x/2
+			_box(Vector3(Layout.DOOR+(edge+seam)/2,-.036,path.position.y+(i+.5)*.75),
+					Vector3(absf(seam-edge)-.018,.078,.729),wet_stone)
+	var porch := Layout.PORCH
+	_box(Vector3(0,-.05,porch.get_center().y),Vector3(porch.size.x,.09,porch.size.y),MAT_TIMBER)
 	for i in 13:
-		_box(Vector3(0,-.018,2.5+(i+.5)*2/13),Vector3(6.5,.04,.148),MAT_TIMBER)
+		_box(Vector3(0,-.018,porch.position.y+(i+.5)*porch.size.y/13),Vector3(porch.size.x,.04,.148),MAT_TIMBER)
 
 func _build_roof() -> void:
 	# Both pitches extend past the ridge and the eaves. Tapered siding

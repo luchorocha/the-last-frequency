@@ -12,12 +12,20 @@ Godot plays the included voice clips offline. See the [voice guide](VOICES.md)
 for the Spanish script, Qwen3-TTS Studio profiles and audio settings.
 The [episode checklist](docs/CHAPTER1_PROGRESS.md) tracks remaining playtests.
 
+The storm starts on arrival. Open the front door to hear the yard from the
+entry, then approach either window to hear individual raindrops. Rain and
+footsteps soften during speech. Turning off camera motion also dims lightning.
+The original weather and footstep samples ship in `assets/audio/storm/`.
+To regenerate them, run `python3 tools/generate_storm_audio.py` with NumPy,
+SciPy and SoundFile installed, then let Godot reimport the audio.
+
 ## Validation
 Run the episode, controls and graphics checks with Godot 4.8. The intro test uses real time to keep the video and voice in sync.
 
 ```sh
 godot --headless --path . -s res://tests/intro_voice_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/arrival_check.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/storm_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/house_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/chapter_one_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/ux_regressions_check.gd
@@ -133,6 +141,8 @@ site/            promotional landing page deployed to GitHub Pages
 - Pause menu on Esc: Continuar, Menú principal (back to the boot menu) and
   Salir; the world freezes while it is open
 - Walk between the yard and house without loading or resetting the chapter
+- Rain on both windows, distant thunder after lightning, occasional indoor
+  creaks and footsteps on wood, wet stone and earth
 - Explorable 6 × 4.5 m entry room, gallery, kitchen, study and hidden stairwell
 - Modular FPS controller: WASD, sprint, mouse look, gravity, collision,
   normalized diagonals, independent yaw/pitch
@@ -150,7 +160,7 @@ site/            promotional landing page deployed to GitHub Pages
   vignette/grain layer drawn below the HUD
 
 ## Next milestones
-1. Add footsteps, ambient loops and dial-dependent radio interference.
+1. Add dial-dependent radio interference.
 2. Add inventory and objective tracking.
 3. Add a simple enemy state machine and a short playable chapter.
 

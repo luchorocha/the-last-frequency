@@ -13,6 +13,7 @@ extends SceneTree
 ##   --width=1280 --height=720  capture window size
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 const GRAPHICS_POSES := preload("res://tools/graphics_poses.gd")
 const POSES: Dictionary = GRAPHICS_POSES.POSES
 const ARRIVAL_POSES: Dictionary = GRAPHICS_POSES.ARRIVAL_POSES
@@ -126,6 +127,8 @@ func _run_captures() -> void:
 					capture_failed = true
 					print("[capture]   save failed: ", error_string(err))
 	settings.call("reset_to_defaults")
+	if not await AudioTeardown.drain(self, main):
+		capture_failed = true
 	print("[capture] done -> ", ProjectSettings.globalize_path(out_dir))
 	quit(1 if capture_failed else 0)
 

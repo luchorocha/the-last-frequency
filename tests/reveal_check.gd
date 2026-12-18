@@ -1,6 +1,6 @@
 extends SceneTree
 
-const AudioTeardown = preload("res://tests/audio_teardown.gd")
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")

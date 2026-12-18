@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/storm.gd" id="1_storm"]
+[ext_resource type="Shader" path="res://shaders/rain.gdshader" id="2_rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/storm/rain_yard.ogg" id="3_yard"]
+[ext_resource type="AudioStream" path="res://assets/audio/storm/rain_roof.ogg" id="4_roof"]
+[ext_resource type="Script" path="res://scripts/world/footsteps.gd" id="5_steps"]
+
+[sub_resource type="ShaderMaterial" id="Rain"]
+resource_local_to_scene = true
+shader = ExtResource("2_rain")
+
+[node name="Storm" type="Node3D"]
+script = ExtResource("1_storm")
+
+[node name="Rain" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Rain")
+cast_shadow = 0
+custom_aabb = AABB(-11.5, -0.3, -5.3, 24.5, 10.8, 29)
+
+[node name="Lightning" type="DirectionalLight3D" parent="." groups=["graphics_quality_light"]]
+visible = false
+rotation = Vector3(-0.68, 1.12, 0)
+light_color = Color(0.62, 0.77, 1, 1)
+light_energy = 0.0
+light_volumetric_fog_energy = 1.5
+shadow_enabled = true
+directional_shadow_max_distance = 27.0
+sky_mode = 1
+
+[node name="Yard" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_yard")
+
+[node name="Roof" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_roof")
+
+[node name="Thunder" type="AudioStreamPlayer" parent="."]
+
+[node name="Creak" type="AudioStreamPlayer3D" parent="."]
+unit_size = 2.8
+max_db = -6.0
+max_distance = 10.0
+
+[node name="Steps" type="AudioStreamPlayer" parent="."]
+script = ExtResource("5_steps")

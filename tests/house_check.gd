@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Layout = preload("res://scripts/world/house_layout.gd")
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 var player: CharacterBody3D
 var errors: Array[String] = []
 
@@ -104,6 +105,8 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	if chapter.recoveries != 1 or not Layout.inside(player.position): errors.append("Recovery failed")
+	if not await AudioTeardown.drain(self, scene):
+		errors.append("Audio did not finish")
 	for message in errors: push_error(message)
 	if errors.is_empty(): print("[house] PASS")
 	quit(int(not errors.is_empty()))

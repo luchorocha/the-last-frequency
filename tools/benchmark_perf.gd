@@ -7,6 +7,7 @@ extends SceneTree
 ## --set=positional_shadow_atlas_size=1024 overrides profile keys to a value.
 
 const ARRIVAL_SCENE := "res://scenes/main/arrival.tscn"
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const GRAPHICS_POSES := preload("res://tools/graphics_poses.gd")
 const POSES: Dictionary = GRAPHICS_POSES.POSES
@@ -128,7 +129,7 @@ func _run() -> void:
 	settings.call("set_show_fps", old_settings["show_fps"])
 	RenderingServer.viewport_set_measure_render_time(viewport_rid, false)
 	print("[benchmark] report -> ", ProjectSettings.globalize_path(_out_path))
-	quit(0)
+	quit(0 if await AudioTeardown.drain(self) else 1)
 
 func _apply_profile_overrides() -> void:
 	# Forces the listed quality-profile keys off, and/or sets them to a given

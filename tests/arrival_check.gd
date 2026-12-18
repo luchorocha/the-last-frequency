@@ -1,7 +1,7 @@
 extends SceneTree
 ## Run with --headless --fixed-fps 60 -s res://tests/arrival_check.gd
 
-const AudioTeardown = preload("res://tests/audio_teardown.gd")
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 const Layout = preload("res://scripts/world/house_layout.gd")
 var errors: Array[String] = []
 var player: CharacterBody3D
@@ -153,9 +153,7 @@ func _run() -> void:
 	Input.action_release("move_forward")
 	_check(player.position.z < 1 and chapter.entered_house and chapter.recoveries == 0,"Continuous entry")
 	_check(not player.get_node("UI").active_message_text.contains("mujer"),"Unrequested recap")
-	scene.queue_free()
-	await process_frame
-	if not await AudioTeardown.drain(self):
+	if not await AudioTeardown.drain(self, scene):
 		quit(1)
 		return
 	for error in errors: push_error(error)

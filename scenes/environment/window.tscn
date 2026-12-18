@@ -1,8 +1,18 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/uv_box_auto.gd" id="1_uv"]
 [ext_resource type="Material" path="res://materials/furniture_wood.tres" id="2_wood"]
 [ext_resource type="Material" path="res://materials/glass.tres" id="3_glass"]
+[ext_resource type="Shader" path="res://shaders/rain_glass.gdshader" id="4_drops"]
+[ext_resource type="AudioStream" path="res://assets/audio/storm/rain_glass.ogg" id="5_hits"]
+
+[sub_resource type="ShaderMaterial" id="Drops"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("4_drops")
+
+[sub_resource type="QuadMesh" id="Pane"]
+size = Vector2(1.2, 1.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_top"]
 size = Vector3(0.1, 0.1, 1.3)
@@ -69,6 +79,19 @@ surface_material_override/0 = ExtResource("2_wood")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_glass")
 surface_material_override/0 = ExtResource("3_glass")
+
+[node name="Raindrops" type="MeshInstance3D" parent="." groups=["no_batch"]]
+position = Vector3(0.014, 0, 0)
+rotation = Vector3(0, 1.5708, 0)
+cast_shadow = 0
+mesh = SubResource("Pane")
+material_override = SubResource("Drops")
+
+[node name="GlassRain" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("5_hits")
+unit_size = 1.4
+max_db = -5.0
+max_distance = 6.0
 
 [node name="CasingTop" type="MeshInstance3D" parent="."]
 position = Vector3(-0.145, 0.72, 0)

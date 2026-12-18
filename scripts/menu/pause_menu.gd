@@ -148,7 +148,7 @@ func _on_main_menu_pressed() -> void:
 	SceneTransition.change_scene(MENU_SCENE)
 
 func _on_quit_pressed() -> void:
-	get_tree().quit()
+	SceneTransition.quit_game()
 
 func _on_motion_toggled(toggled_on: bool) -> void:
 	Settings.set_camera_motion(toggled_on)

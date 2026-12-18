@@ -1,7 +1,9 @@
 extends SceneTree
+
 ## Checks the first-scene props, spawn height, and pause/resume regression.
 ## Run: godot --headless --path . -s res://tests/ux_regressions_check.gd
 
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 const MAIN := "res://scenes/main/main.tscn"
 var errors: Array[String] = []
 
@@ -85,6 +87,8 @@ func _initialize() -> void:
 	await create_timer(1.0).timeout
 	if paused or current_scene == null or current_scene.scene_file_path != "res://scenes/menu/main_menu.tscn":
 		errors.append("could not return to main menu after chapter end")
+	if not await AudioTeardown.drain(self, current_scene):
+		errors.append("Audio did not finish")
 	if errors.is_empty():
 		print("[ux-regressions] RESULT: PASS")
 	else:

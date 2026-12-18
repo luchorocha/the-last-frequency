@@ -50,6 +50,7 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 
 ## 4. Eventos paranormales y ambiente
 
+- [x] Incorporar tormenta nocturna, lluvia en las ventanas, pisadas según el suelo y crujidos ocasionales dentro de la casa. Atenuar el ambiente durante las voces.
 - [ ] Definir los cambios de luz, sonido y objetos para la llegada, la vuelta de la electricidad, la primera conexión y la señal estable.
 - [ ] Hacer que el reloj detenido a las 03:17 avance tras el primer aviso y vuelva a esa hora más adelante.
 - [ ] Reproducir en la entrada y la cocina los sonidos anticipados por la radio, en el mismo orden.

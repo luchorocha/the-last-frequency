@@ -11,6 +11,7 @@ extends SceneTree
 ## Exits with code 0 when every check passes, 1 otherwise.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 const QUALITY_PROFILES := preload("res://scripts/graphics/quality_profiles.gd")
 const TEXTURE_BASES: Array[String] = [
 	"plaster_wall", "plaster_ceiling", "ceiling_boards", "floor_wood",
@@ -80,6 +81,8 @@ func _run_checks() -> void:
 	_check_brightness_isolation()
 	await _check_native_window_follow()
 	settings.call("reset_to_defaults")
+	if not await AudioTeardown.drain(self, main):
+		failures.append("Audio did not finish")
 	_finish()
 
 ## canvas_items keeps the UI reference canvas fixed while the 3D target follows

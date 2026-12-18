@@ -1,7 +1,7 @@
 extends SceneTree
 ## Run with --headless --fixed-fps 60 -s res://tests/chapter_one_check.gd
 
-const AudioTeardown = preload("res://tests/audio_teardown.gd")
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 var errors: Array[String] = []
 
 func _initialize() -> void:

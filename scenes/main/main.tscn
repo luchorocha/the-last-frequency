@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/environment/room.tscn" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/environment/desk.tscn" id="2_desk"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/fx/post_fx.tscn" id="11_post"]
 [ext_resource type="Script" path="res://scripts/world/chapter_one.gd" id="12_chapter"]
 [ext_resource type="Script" path="res://scripts/world/front_door.gd" id="13_front"]
+[ext_resource type="PackedScene" path="res://scenes/environment/storm.tscn" id="14_storm"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_night"]
 sky_top_color = Color(0.035, 0.052, 0.10, 1)
@@ -30,6 +31,7 @@ sky_material = SubResource("SkyMat_night")
 radiance_size = 3
 
 [sub_resource type="Environment" id="Environment_main"]
+resource_local_to_scene = true
 background_mode = 2
 sky = SubResource("Sky_night")
 background_energy_multiplier = 0.75
@@ -204,6 +206,8 @@ ambient_mode = 1
 [node name="Player" parent="." instance=ExtResource("9_player")]
 position = Vector3(2.15, 0, 1.45)
 rotation = Vector3(0, 0, 0)
+
+[node name="Storm" parent="." instance=ExtResource("14_storm")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("10_pause")]
 

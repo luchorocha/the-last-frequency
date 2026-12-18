@@ -10,6 +10,7 @@ const HIGH := "high"
 const PROFILES := {
 	LOW: {
 		"label": "Baja",
+		"rain_streaks": 3000,
 		# Screen-space AA: 0 off, 1 FXAA, 2 SMAA. MSAA: 0 off, 1 2x.
 		"msaa_3d": 0,
 		"screen_space_aa": 0,
@@ -33,6 +34,7 @@ const PROFILES := {
 	},
 	MEDIUM: {
 		"label": "Media",
+		"rain_streaks": 5200,
 		"msaa_3d": 0,
 		"screen_space_aa": 2,
 		"shadows": true,
@@ -54,6 +56,7 @@ const PROFILES := {
 	},
 	HIGH: {
 		"label": "Alta",
+		"rain_streaks": 7600,
 		"msaa_3d": 1,
 		"screen_space_aa": 0,
 		"shadows": true,

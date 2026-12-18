@@ -1,5 +1,6 @@
 extends SceneTree
 ## Use real time so the Theora decoder and the audio clock stay together.
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -29,5 +30,8 @@ func _run() -> void:
 		await scene_changed
 		assert(current_scene.scene_file_path == "res://scenes/main/arrival.tscn")
 		await create_timer(.7).timeout
+	if not await AudioTeardown.drain(self, current_scene):
+		quit(1)
+		return
 	print("[intro-voice] PASS")
 	quit()
