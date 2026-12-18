@@ -6,13 +6,13 @@
 
 [resource]
 resource_name = "FurnitureWood"
-albedo_color = Color(0.43, 0.34, 0.26, 1)
+albedo_color = Color(1, 1, 1, 1)
 albedo_texture = ExtResource("1_albedo")
-metallic_specular = 0.4
-roughness = 1.0
+metallic = 0.0
+roughness = 0.84
 roughness_texture = ExtResource("2_roughness")
 roughness_texture_channel = 0
 normal_enabled = true
-normal_scale = 0.55
+normal_scale = 0.4
 normal_texture = ExtResource("3_normal")
 uv1_scale = Vector3(1, 1, 1)

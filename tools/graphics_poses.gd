@@ -13,3 +13,10 @@ const POSES := {
 	"chapter_study": {"position": Vector3(-0.1, 0.1, -17.8), "target": Vector3(-1.5, 1.0, -20.6), "flashlight": false},
 	"chapter_service": {"position": Vector3(4.7, 0.1, -11.2), "target": Vector3(6.4, 1.1, -11.4), "flashlight": false},
 }
+
+const ARRIVAL_POSES := {
+	"yard": {"position": Vector3(0, 0.1, 5.5), "target": Vector3(0, 2.1, -8.0), "flashlight": false},
+	"house": {"position": Vector3(0.7, 0.1, -5.8), "target": Vector3(1.3, 2.3, -8.4), "flashlight": false},
+	"path": {"position": Vector3(0.5, 0.1, 2.0), "target": Vector3(-0.2, 0.1, -5.5), "flashlight": true},
+	"forest": {"position": Vector3(0, 0.1, 5.5), "target": Vector3(-13.0, 5.0, -23.0), "flashlight": false},
+}

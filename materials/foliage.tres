@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/foliage_albedo.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/foliage_roughness.png" id="2_roughness"]
+[ext_resource type="Texture2D" path="res://assets/textures/foliage_normal.png" id="3_normal"]
+
+[resource]
+resource_name = "PineFoliage"
+albedo_texture = ExtResource("1_albedo")
+metallic = 0.0
+roughness = 0.96
+roughness_texture = ExtResource("2_roughness")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.28
+normal_texture = ExtResource("3_normal")
+uv1_scale = Vector3(2.5, 2.5, 2.5)

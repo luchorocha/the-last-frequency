@@ -3,6 +3,15 @@ extends Node3D
 ## contract; chapter flags live here so revisits and repeated inspection are safe.
 
 const InteractableScript = preload("res://scripts/world/chapter_prop.gd")
+const MAT_FLOOR := preload("res://materials/floor_wood.tres")
+const MAT_WALL := preload("res://materials/plaster_wall.tres")
+const MAT_CEILING := preload("res://materials/plaster_ceiling.tres")
+const MAT_WOOD := preload("res://materials/furniture_wood.tres")
+const MAT_OUTDOOR_WOOD := preload("res://materials/outdoor_timber.tres")
+const MAT_METAL := preload("res://materials/painted_metal.tres")
+const MAT_BRASS := preload("res://materials/brass.tres")
+const MAT_PAPER := preload("res://materials/paper.tres")
+const MAT_STONE := preload("res://materials/stone.tres")
 const HIDDEN_RADIO_SCENE = preload("res://scenes/interactables/radio.tscn")
 const CHAPTER_TRANSMISSION = preload("res://resources/transmissions/chapter_one_call.tres")
 const Intro := preload("res://scripts/menu/intro_cinematic.gd")
@@ -210,36 +219,36 @@ func _input(event: InputEvent) -> void:
 
 func _build_wings() -> void:
 	# Extension from the original bedroom corridor. Open thresholds keep navigation legible.
-	_box("Hall floor", Vector3(2.5,-0.12,-14.025), Vector3(3,0.24,15.75), Color(0.16,0.11,0.08))
-	_box("Hall ceiling", Vector3(2.5,3.08,-14.025), Vector3(3,0.2,15.75), Color(0.13,0.12,0.12))
+	_box("Hall floor", Vector3(2.5,-0.12,-14.025), Vector3(3,0.24,15.75), MAT_FLOOR)
+	_box("Hall ceiling", Vector3(2.5,3.08,-14.025), Vector3(3,0.2,15.75), MAT_CEILING)
 	# West wall sections leave clear doorways into the kitchen and study.
-	_box("Hall west north", Vector3(1,1.5,-8.375), Vector3(.12,3,4.25), Color(0.22,0.2,0.18))
-	_box("Hall west middle", Vector3(1,1.5,-16.75), Vector3(.12,3,1.0), Color(0.22,0.2,0.18))
-	_box("Hall east north", Vector3(4,1.5,-8.375), Vector3(.12,3,4.25), Color(0.22,0.2,0.18))
-	_box("Hall east south", Vector3(4,1.5,-17.25), Vector3(.12,3,9.1), Color(0.22,0.2,0.18))
-	_box("Hidden doorway header", Vector3(4,2.55,-11.6), Vector3(.12,.9,2.2), Color(0.22,0.2,0.18))
-	_box("Hall end", Vector3(2.5,1.5,-21.8), Vector3(3,3,.12), Color(0.22,0.2,0.18))
+	_box("Hall west north", Vector3(1,1.5,-8.375), Vector3(.12,3,4.25), MAT_WALL)
+	_box("Hall west middle", Vector3(1,1.5,-16.75), Vector3(.12,3,1.0), MAT_WALL)
+	_box("Hall east north", Vector3(4,1.5,-8.375), Vector3(.12,3,4.25), MAT_WALL)
+	_box("Hall east south", Vector3(4,1.5,-17.25), Vector3(.12,3,9.1), MAT_WALL)
+	_box("Hidden doorway header", Vector3(4,2.55,-11.6), Vector3(.12,.9,2.2), MAT_WALL)
+	_box("Hall end", Vector3(2.5,1.5,-21.8), Vector3(3,3,.12), MAT_WALL)
 	# Kitchen shell; the west, north and south sides close the room. Its east
 	# side opens to the hall and its floor overlaps the threshold to avoid seams.
-	_box("Kitchen floor", Vector3(-1.22,-.12,-13.875), Vector3(4.56,.24,6.75), Color(.14,.12,.09))
-	_box("Kitchen ceiling", Vector3(-1.22,3.08,-13.875), Vector3(4.56,.2,6.75), Color(.13,.12,.11))
-	_box("Kitchen west wall", Vector3(-3.5,1.5,-13.875), Vector3(.12,3,6.75), Color(.2,.19,.16))
-	_box("Kitchen north wall", Vector3(-1.22,1.5,-10.5), Vector3(4.56,3,.12), Color(.2,.19,.16))
-	_box("Kitchen study divider", Vector3(-1.22,1.5,-17.25), Vector3(4.56,3,.12), Color(.2,.19,.16))
+	_box("Kitchen floor", Vector3(-1.22,-.12,-13.875), Vector3(4.56,.24,6.75), MAT_FLOOR)
+	_box("Kitchen ceiling", Vector3(-1.22,3.08,-13.875), Vector3(4.56,.2,6.75), MAT_CEILING)
+	_box("Kitchen west wall", Vector3(-3.5,1.5,-13.875), Vector3(.12,3,6.75), MAT_WALL)
+	_box("Kitchen north wall", Vector3(-1.22,1.5,-10.5), Vector3(4.56,3,.12), MAT_WALL)
+	_box("Kitchen study divider", Vector3(-1.22,1.5,-17.25), Vector3(4.56,3,.12), MAT_WALL)
 	# Study is sealed at its west and far sides, with a flush floor/ceiling join.
-	_box("Study floor", Vector3(-1.22,-.12,-19.525), Vector3(4.56,.24,4.55), Color(.12,.1,.08))
-	_box("Study ceiling", Vector3(-1.22,3.08,-19.525), Vector3(4.56,.2,4.55), Color(.11,.1,.09))
-	_box("Study west wall", Vector3(-3.5,1.5,-19.525), Vector3(.12,3,4.55), Color(.16,.13,.1))
-	_box("Study far wall", Vector3(-1.22,1.5,-21.8), Vector3(4.56,3,.12), Color(.16,.13,.1))
+	_box("Study floor", Vector3(-1.22,-.12,-19.525), Vector3(4.56,.24,4.55), MAT_FLOOR)
+	_box("Study ceiling", Vector3(-1.22,3.08,-19.525), Vector3(4.56,.2,4.55), MAT_CEILING)
+	_box("Study west wall", Vector3(-3.5,1.5,-19.525), Vector3(.12,3,4.55), MAT_WALL)
+	_box("Study far wall", Vector3(-1.22,1.5,-21.8), Vector3(4.56,3,.12), MAT_WALL)
 	# Small service space behind the newly opened panel; the first steps descend out of sight.
 	# Leave a full-width stairwell cutout so the stairs descend below the upper floor.
-	_box("Service entry landing", Vector3(4.2,-.12,-10.5), Vector3(.7,.24,4.4), Color(.12,.11,.09))
-	_box("Service floor north", Vector3(5.88,-.12,-9.65), Vector3(3.04,.24,2.7), Color(.12,.11,.09))
-	_box("Service floor south", Vector3(5.88,-.12,-12.45), Vector3(3.04,.24,.5), Color(.12,.11,.09))
-	_box("Service ceiling", Vector3(5.625,3.08,-10.5), Vector3(3.55,.2,4.4), Color(.1,.1,.1))
-	_box("Service far wall", Vector3(7.35,.9,-10.5), Vector3(.12,4.2,4.4), Color(.17,.15,.12))
-	_box("Service north wall", Vector3(5.625,.9,-8.3), Vector3(3.55,4.2,.12), Color(.17,.15,.12))
-	_box("Service south wall", Vector3(5.625,.9,-12.7), Vector3(3.55,4.2,.12), Color(.17,.15,.12))
+	_box("Service entry landing", Vector3(4.2,-.12,-10.5), Vector3(.7,.24,4.4), MAT_STONE)
+	_box("Service floor north", Vector3(5.88,-.12,-9.65), Vector3(3.04,.24,2.7), MAT_STONE)
+	_box("Service floor south", Vector3(5.88,-.12,-12.45), Vector3(3.04,.24,.5), MAT_STONE)
+	_box("Service ceiling", Vector3(5.625,3.08,-10.5), Vector3(3.55,.2,4.4), MAT_CEILING)
+	_box("Service far wall", Vector3(7.35,.9,-10.5), Vector3(.12,4.2,4.4), MAT_WALL)
+	_box("Service north wall", Vector3(5.625,.9,-8.3), Vector3(3.55,4.2,.12), MAT_WALL)
+	_box("Service south wall", Vector3(5.625,.9,-12.7), Vector3(3.55,4.2,.12), MAT_WALL)
 	_build_stairs()
 	_build_kitchen_table()
 	_build_kitchen_dressing()
@@ -259,10 +268,10 @@ func _box_mesh(size: Vector3) -> ArrayMesh:
 		_box_mesh_cache[key] = UVMeshFactory.make_box(size)
 	return _box_mesh_cache[key] as ArrayMesh
 
-func _box(n: String, p: Vector3, s: Vector3, color: Color) -> void:
+func _box(n: String, p: Vector3, s: Vector3, material: Material) -> void:
 	var body := StaticBody3D.new(); body.name=n; body.position=p
 	var mesh := MeshInstance3D.new(); mesh.mesh=_box_mesh(s)
-	mesh.material_override=_mat(color,.95); body.add_child(mesh)
+	mesh.material_override=material; body.add_child(mesh)
 	if n in ["Hall west north", "Hall west middle", "Hall east north", "Hall east south", "Hall end",
 			"Kitchen north wall", "Kitchen study divider", "Study west wall", "Study far wall",
 			"Service far wall", "Service north wall", "Service south wall"]:
@@ -412,8 +421,8 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 		"chapter_completed":
 			shape_size=Vector3(.65,.55,.45)
 			prop.collision_layer=2; prop.collision_mask=0
-			var marker := MeshInstance3D.new(); var stone := BoxMesh.new(); stone.size=Vector3(.42,.12,.34)
-			marker.mesh=stone; marker.material_override=_mat(Color(.16,.14,.12),.96); prop.add_child(marker)
+			var marker := MeshInstance3D.new(); marker.mesh=UVMeshFactory.make_box(Vector3(.42,.12,.34))
+			marker.material_override=MAT_STONE; prop.add_child(marker)
 	var col:=CollisionShape3D.new(); var shape:=BoxShape3D.new(); shape.size=shape_size
 	col.position=collider_offset; col.shape=shape; prop.add_child(col)
 	if key == "photographs_examined":
@@ -425,9 +434,9 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 	return prop
 
 func _build_clock(prop: Node3D) -> void:
-	_add_cylinder(prop,"ClockCase",Vector3(.28,0,0),.245,.055,Color(.12,.09,.065),Vector3(0,0,-PI/2))
-	_add_cylinder(prop,"ClockBezel",Vector3(.245,0,0),.221,.018,Color(.48,.34,.17),Vector3(0,0,-PI/2))
-	_add_cylinder(prop,"ClockFace",Vector3(.228,0,0),.202,.012,Color(.65,.56,.39),Vector3(0,0,-PI/2))
+	_add_cylinder(prop,"ClockCase",Vector3(.28,0,0),.245,.055,Color(.12,.09,.065),Vector3(0,0,-PI/2),0.0,MAT_WOOD)
+	_add_cylinder(prop,"ClockBezel",Vector3(.245,0,0),.221,.018,Color(.48,.34,.17),Vector3(0,0,-PI/2),0.0,MAT_BRASS)
+	_add_cylinder(prop,"ClockFace",Vector3(.228,0,0),.202,.012,Color(.65,.56,.39),Vector3(0,0,-PI/2),0.0,MAT_PAPER)
 	for i in 12:
 		var angle := TAU*float(i)/12.0
 		_add_box_visual(prop,"HourMark%d"%i,Vector3(.218,cos(angle)*.166,sin(angle)*.166),Vector3(.012,.035,.009),_mat(Color(.17,.13,.09),.8),Vector3(angle,0,0))
@@ -436,7 +445,7 @@ func _build_clock(prop: Node3D) -> void:
 	_add_sphere(prop,"ClockPin",Vector3(.196,0,0),.022,Color(.58,.39,.17),Vector3(.012,.022,.022))
 
 func _build_photo(prop: Node3D, texture: Texture2D) -> void:
-	_add_box_visual(prop, "WoodFrame", Vector3(.035,0,0), Vector3(.07,.5,.64), _mat(Color(.19,.115,.064),.94))
+	_add_box_visual(prop, "WoodFrame", Vector3(.035,0,0), Vector3(.07,.5,.64), MAT_WOOD)
 	var print_mesh := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(.56, .42)
@@ -480,27 +489,27 @@ func _close_photo(confirm: bool) -> void:
 func _build_fuse(prop: Node3D) -> void:
 	_add_cylinder(prop,"GlassFuse",Vector3.ZERO,.018,.075,Color(.72,.68,.55),Vector3(PI/2,0,0))
 	for end in [-1,1]:
-		_add_cylinder(prop,"MetalEnd%d"%end,Vector3(0,0,float(end)*.039),.019,.014,Color(.42,.38,.29),Vector3(PI/2,0,0),.42)
+		_add_cylinder(prop,"MetalEnd%d"%end,Vector3(0,0,float(end)*.039),.019,.014,Color(.42,.38,.29),Vector3(PI/2,0,0),0.0,MAT_BRASS)
 	_add_box_visual(prop,"PaperWrap",Vector3(0,.02,.005),Vector3(.056,.008,.027),_mat(Color(.68,.58,.4),1.0),Vector3(0,.08,0))
 	_add_box_visual(prop,"InkMark",Vector3(0,.025,.005),Vector3(.014,.002,.019),_mat(Color(.24,.18,.12),.95))
 
 func _build_fuse_box(prop: Node3D) -> void:
-	_add_box_visual(prop,"Cabinet",Vector3(-.38,0,0),Vector3(.1,.55,.4),_mat(Color(.23,.25,.24),.83,.25))
-	_add_box_visual(prop,"DoorInset",Vector3(-.322,0,0),Vector3(.018,.47,.33),_mat(Color(.31,.32,.29),.88,.18))
-	_add_box_visual(prop,"Label",Vector3(-.309,.13,0),Vector3(.006,.1,.19),_mat(Color(.68,.61,.44),.98))
+	_add_box_visual(prop,"Cabinet",Vector3(-.38,0,0),Vector3(.1,.55,.4),MAT_METAL)
+	_add_box_visual(prop,"DoorInset",Vector3(-.322,0,0),Vector3(.018,.47,.33),MAT_METAL)
+	_add_box_visual(prop,"Label",Vector3(-.309,.13,0),Vector3(.006,.1,.19),MAT_PAPER)
 	for i in 4:
 		_add_box_visual(prop,"FuseSlot%d"%i,Vector3(-.305,.015,-.105+float(i)*.07),Vector3(.008,.05,.042),_mat(Color(.12,.14,.13),.75,.2))
 		_add_sphere(prop,"Fastener%d"%i,Vector3(-.302,-.22 if i<2 else .22,-.14 if i%2==0 else .14),.5,Color(.62,.5,.31),Vector3(.01,.014,.014))
-	_add_box_visual(prop,"Handle",Vector3(-.29,-.1,.125),Vector3(.018,.11,.035),_mat(Color(.14,.15,.14),.78,.35),Vector3(0,0,-.14))
+	_add_box_visual(prop,"Handle",Vector3(-.29,-.1,.125),Vector3(.018,.11,.035),MAT_BRASS,Vector3(0,0,-.14))
 
 func _build_document(prop: Node3D, key: String) -> void:
-	var paper := _mat(Color(.67,.61,.48),.99)
+	var paper: Material = MAT_PAPER
 	var ink := _mat(Color(.19,.16,.12),.96)
 	if key=="research_note":
-		_add_box_visual(prop,"BackCover",Vector3(0,-.012,0),Vector3(.43,.014,.34),_mat(Color(.22,.16,.1),.95))
+		_add_box_visual(prop,"BackCover",Vector3(0,-.012,0),Vector3(.43,.014,.34),MAT_WOOD)
 		_add_box_visual(prop,"LeftPage",Vector3(-.105,.001,0),Vector3(.205,.009,.32),paper,Vector3(-.02,0,.025))
 		_add_box_visual(prop,"RightPage",Vector3(.105,.001,0),Vector3(.205,.009,.32),paper,Vector3(.015,0,-.018))
-		_add_box_visual(prop,"Spine",Vector3(0,.008,0),Vector3(.025,.014,.34),_mat(Color(.14,.1,.07),.95))
+		_add_box_visual(prop,"Spine",Vector3(0,.008,0),Vector3(.025,.014,.34),MAT_WOOD)
 		for row in 5:
 			_add_box_visual(prop,"LeftWriting%d"%row,Vector3(-.11,.008,-.105+float(row)*.047),Vector3(.14,.002,.004),ink,Vector3(0,0,.035))
 			_add_box_visual(prop,"RightWriting%d"%row,Vector3(.105,.008,-.105+float(row)*.047),Vector3(.145,.002,.004),ink,Vector3(0,0,-.025))
@@ -518,13 +527,13 @@ func _build_hidden_panel(prop: Node3D) -> void:
 	occluder.occluder=box_occluder
 	prop.add_child(occluder)
 	var visuals := Node3D.new(); visuals.name="PanelVisuals"; prop.add_child(visuals)
-	_add_box_visual(visuals,"PanelCore",Vector3.ZERO,Vector3(.35,2.05,2.1),_mat(Color(.18,.15,.12),.94))
+	_add_box_visual(visuals,"PanelCore",Vector3.ZERO,Vector3(.35,2.05,2.1),MAT_OUTDOOR_WOOD)
 	for plank in 5:
-		_add_box_visual(visuals,"PanelBoard%d"%plank,Vector3(-.185,-.82+float(plank)*.41,0),Vector3(.018,.39,2.0),_mat(Color(.22,.19,.16),.96))
+		_add_box_visual(visuals,"PanelBoard%d"%plank,Vector3(-.185,-.82+float(plank)*.41,0),Vector3(.018,.39,2.0),MAT_OUTDOOR_WOOD)
 	for side in [-1,1]:
-		_add_box_visual(visuals,"PanelStile%d"%side,Vector3(-.2,0,float(side)*1.0),Vector3(.035,2.05,.07),_mat(Color(.3,.25,.19),.94))
+		_add_box_visual(visuals,"PanelStile%d"%side,Vector3(-.2,0,float(side)*1.0),Vector3(.035,2.05,.07),MAT_OUTDOOR_WOOD)
 	for rail in [-1,1]:
-		_add_box_visual(visuals,"PanelRail%d"%rail,Vector3(-.2,float(rail)*.99,0),Vector3(.035,.07,2.1),_mat(Color(.3,.25,.19),.94))
+		_add_box_visual(visuals,"PanelRail%d"%rail,Vector3(-.2,float(rail)*.99,0),Vector3(.035,.07,2.1),MAT_OUTDOOR_WOOD)
 	for row in 5:
 		for side in [-1,1]:
 			_add_box_visual(visuals,"Nail%d_%d"%[row,side],Vector3(-.222,-.7+float(row)*.35,float(side)*.84),Vector3(.008,.018,.012),_mat(Color(.09,.09,.08),.7,.5))
@@ -543,9 +552,11 @@ func _add_box_visual(parent: Node, node_name: String, pos: Vector3, size: Vector
 	parent.add_child(instance); return instance
 
 func _add_cylinder(parent: Node, node_name: String, pos: Vector3, radius: float, height: float,
-		color: Color, rotation: Vector3 = Vector3.ZERO, metallic: float = 0.0) -> MeshInstance3D:
+		color: Color, rotation: Vector3 = Vector3.ZERO, metallic: float = 0.0,
+		surface_material: Material = null) -> MeshInstance3D:
 	var instance := MeshInstance3D.new(); instance.name=node_name; instance.position=pos; instance.rotation=rotation
-	instance.mesh=_cylinder_mesh(radius,height,16); instance.material_override=_mat(color,.7,metallic)
+	instance.mesh=_cylinder_mesh(radius,height,16)
+	instance.material_override=surface_material if surface_material != null else _mat(color,.7,metallic)
 	if radius <= 0.03 or height <= 0.015:
 		instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(instance); return instance
@@ -586,52 +597,52 @@ func _mat(color: Color, roughness: float = .9, metallic: float = 0.0,
 
 func _build_kitchen_table() -> void:
 	var table := StaticBody3D.new(); table.name="OldTable"; table.position=Vector3(-2,0,-13.5)
-	var wood := _mat(Color(.2,.12,.07),.94)
+	var wood: Material = MAT_WOOD
 	_add_box_visual(table,"WornTop",Vector3(0,.77,0),Vector3(1.62,.09,1.08),wood)
-	_add_box_visual(table,"ApronFront",Vector3(0,.68,.47),Vector3(1.43,.13,.07),_mat(Color(.17,.1,.06),.96))
-	_add_box_visual(table,"ApronBack",Vector3(0,.68,-.47),Vector3(1.43,.13,.07),_mat(Color(.17,.1,.06),.96))
+	_add_box_visual(table,"ApronFront",Vector3(0,.68,.47),Vector3(1.43,.13,.07),wood)
+	_add_box_visual(table,"ApronBack",Vector3(0,.68,-.47),Vector3(1.43,.13,.07),wood)
 	for x_side in [-1,1]:
 		for z_side in [-1,1]:
-			_add_box_visual(table,"Leg%d_%d"%[x_side,z_side],Vector3(float(x_side)*.71,.37,float(z_side)*.46),Vector3(.1,.74,.1),_mat(Color(.18,.105,.06),.96))
-		_add_box_visual(table,"SideApron%d"%x_side,Vector3(float(x_side)*.69,.68,0),Vector3(.07,.13,.84),_mat(Color(.17,.1,.06),.96))
+			_add_box_visual(table,"Leg%d_%d"%[x_side,z_side],Vector3(float(x_side)*.71,.37,float(z_side)*.46),Vector3(.1,.74,.1),wood)
+		_add_box_visual(table,"SideApron%d"%x_side,Vector3(float(x_side)*.69,.68,0),Vector3(.07,.13,.84),wood)
 	var collision := CollisionShape3D.new(); var shape := BoxShape3D.new(); shape.size=Vector3(1.62,.09,1.08)
 	collision.position=Vector3(0,.77,0); collision.shape=shape; table.add_child(collision); add_child(table)
 
 func _build_kitchen_dressing() -> void:
 	# A worn counter run makes the room read as a kitchen and frames the small table as a place someone used.
 	var counter := StaticBody3D.new(); counter.name="KitchenCounter"; counter.position=Vector3(-1.22,0,-10.88); add_child(counter)
-	_add_box_visual(counter,"CabinetCarcass",Vector3(0,.39,0),Vector3(4.02,.74,.52),_mat(Color(.19,.13,.085),.95))
-	_add_box_visual(counter,"StoneWorktop",Vector3(0,.81,.015),Vector3(4.12,.1,.64),_mat(Color(.28,.25,.2),.91))
+	_add_box_visual(counter,"CabinetCarcass",Vector3(0,.39,0),Vector3(4.02,.74,.52),MAT_WOOD)
+	_add_box_visual(counter,"StoneWorktop",Vector3(0,.81,.015),Vector3(4.12,.1,.64),MAT_STONE)
 	for i in 6:
 		var x := -1.67+float(i)*.67
-		_add_box_visual(counter,"CabinetDoor%d"%i,Vector3(x,.39,-.278),Vector3(.61,.55,.022),_mat(Color(.24,.16,.105),.95))
-		_add_box_visual(counter,"DoorInset%d"%i,Vector3(x,.39,-.292),Vector3(.51,.45,.009),_mat(Color(.2,.135,.09),.96))
-		_add_cylinder(counter,"CabinetKnob%d"%i,Vector3(x+.22,.4,-.3),.015,.02,Color(.48,.38,.23),Vector3(PI/2,0,0),.38)
+		_add_box_visual(counter,"CabinetDoor%d"%i,Vector3(x,.39,-.278),Vector3(.61,.55,.022),MAT_WOOD)
+		_add_box_visual(counter,"DoorInset%d"%i,Vector3(x,.39,-.292),Vector3(.51,.45,.009),MAT_WOOD)
+		_add_cylinder(counter,"CabinetKnob%d"%i,Vector3(x+.22,.4,-.3),.015,.02,Color(.48,.38,.23),Vector3(PI/2,0,0),0.0,MAT_BRASS)
 	# A shallow steel sink and a simple old gooseneck tap.
-	_add_box_visual(counter,"SinkRim",Vector3(-1.22,.865,.0),Vector3(.64,.024,.43),_mat(Color(.38,.39,.36),.47,.48))
-	_add_box_visual(counter,"SinkBasin",Vector3(-1.22,.873,.0),Vector3(.53,.018,.33),_mat(Color(.1,.12,.115),.39,.4))
-	_add_cylinder(counter,"TapBase",Vector3(-1.22,.89,-.015),.052,.025,Color(.42,.43,.39),Vector3.ZERO,.58)
-	_add_cylinder(counter,"TapStem",Vector3(-1.22,.98,-.015),.018,.18,Color(.49,.5,.45),Vector3.ZERO,.58)
-	_add_cylinder(counter,"TapSpout",Vector3(-1.13,1.06,-.015),.014,.16,Color(.49,.5,.45),Vector3(0,0,PI/2),.58)
-	_add_cylinder(counter,"TapOutlet",Vector3(-1.04,1.04,-.015),.012,.045,Color(.43,.44,.4),Vector3.ZERO,.58)
+	_add_box_visual(counter,"SinkRim",Vector3(-1.22,.865,.0),Vector3(.64,.024,.43),MAT_METAL)
+	_add_box_visual(counter,"SinkBasin",Vector3(-1.22,.873,.0),Vector3(.53,.018,.33),MAT_METAL)
+	_add_cylinder(counter,"TapBase",Vector3(-1.22,.89,-.015),.052,.025,Color(.42,.43,.39),Vector3.ZERO,0.0,MAT_BRASS)
+	_add_cylinder(counter,"TapStem",Vector3(-1.22,.98,-.015),.018,.18,Color(.49,.5,.45),Vector3.ZERO,0.0,MAT_BRASS)
+	_add_cylinder(counter,"TapSpout",Vector3(-1.13,1.06,-.015),.014,.16,Color(.49,.5,.45),Vector3(0,0,PI/2),0.0,MAT_BRASS)
+	_add_cylinder(counter,"TapOutlet",Vector3(-1.04,1.04,-.015),.012,.045,Color(.43,.44,.4),Vector3.ZERO,0.0,MAT_BRASS)
 	# The four-burner enamel hob is stained and slightly out of square.
-	_add_box_visual(counter,"Hob",Vector3(.92,.866,0),Vector3(.74,.022,.48),_mat(Color(.12,.13,.12),.5,.18))
+	_add_box_visual(counter,"Hob",Vector3(.92,.866,0),Vector3(.74,.022,.48),MAT_METAL)
 	for row in 2:
 		for col in 2:
 			var x := .72+float(col)*.38
 			var z := -.12+float(row)*.24
-			_add_cylinder(counter,"Burner%d_%d"%[row,col],Vector3(x,.883,z),.072,.012,Color(.19,.2,.18),Vector3.ZERO,.4)
-			_add_cylinder(counter,"BurnerCap%d_%d"%[row,col],Vector3(x,.891,z),.034,.006,Color(.11,.12,.11),Vector3.ZERO,.3)
+			_add_cylinder(counter,"Burner%d_%d"%[row,col],Vector3(x,.883,z),.072,.012,Color(.19,.2,.18),Vector3.ZERO,0.0,MAT_METAL)
+			_add_cylinder(counter,"BurnerCap%d_%d"%[row,col],Vector3(x,.891,z),.034,.006,Color(.11,.12,.11),Vector3.ZERO,0.0,MAT_METAL)
 	# Two high wall cupboards leave room for the photograph and stains in the plaster.
 	for cabinet in 2:
 		var x := -1.6+float(cabinet)*1.15
-		_add_box_visual(counter,"WallCupboard%d"%cabinet,Vector3(x,1.96,.14),Vector3(1.02,.7,.36),_mat(Color(.19,.135,.09),.95))
-		_add_box_visual(counter,"WallCupboardDoor%d"%cabinet,Vector3(x,1.96,-.055),Vector3(.9,.58,.03),_mat(Color(.25,.17,.11),.93))
-		_add_box_visual(counter,"UpperPanel%d"%cabinet,Vector3(x,1.96,-.075),Vector3(.76,.44,.009),_mat(Color(.21,.145,.095),.96))
-		_add_cylinder(counter,"UpperKnob%d"%cabinet,Vector3(x+.34,1.96,-.095),.016,.022,Color(.47,.35,.19),Vector3(PI/2,0,0),.45)
+		_add_box_visual(counter,"WallCupboard%d"%cabinet,Vector3(x,1.96,.14),Vector3(1.02,.7,.36),MAT_WOOD)
+		_add_box_visual(counter,"WallCupboardDoor%d"%cabinet,Vector3(x,1.96,-.055),Vector3(.9,.58,.03),MAT_WOOD)
+		_add_box_visual(counter,"UpperPanel%d"%cabinet,Vector3(x,1.96,-.075),Vector3(.76,.44,.009),MAT_WOOD)
+		_add_cylinder(counter,"UpperKnob%d"%cabinet,Vector3(x+.34,1.96,-.095),.016,.022,Color(.47,.35,.19),Vector3(PI/2,0,0),0.0,MAT_BRASS)
 	# The kitchen portrait is a small, yellowed print tucked beside the cupboards.
 	var photo := Node3D.new(); photo.name="KitchenPolaroid"; photo.position=Vector3(.52,1.72,.3); counter.add_child(photo)
-	_add_box_visual(photo,"CreamBorder",Vector3.ZERO,Vector3(.42,.52,.045),_mat(Color(.61,.56,.46),.98))
+	_add_box_visual(photo,"CreamBorder",Vector3.ZERO,Vector3(.42,.52,.045),MAT_PAPER)
 	_add_box_visual(photo,"FadedPrint",Vector3(0,.045,-.03),Vector3(.33,.34,.008),_mat(Color(.27,.28,.24),.98))
 	_add_sphere(photo,"FigureA",Vector3(-.055,.03,-.03),.5,Color(.15,.14,.12),Vector3(.035,.16,.012))
 	_add_sphere(photo,"FigureB",Vector3(.065,.02,-.03),.5,Color(.18,.16,.13),Vector3(.035,.14,.012))
@@ -641,9 +652,9 @@ func _build_kitchen_dressing() -> void:
 	counter_collision.position=Vector3(0,.43,.015); counter_collision.shape=counter_shape; counter.add_child(counter_collision)
 	# The second plate is part of the optional dinner interaction.
 	var notebook := Node3D.new(); notebook.name="KitchenNotebook"; notebook.position=Vector3(-1.98,.834,-13.53); add_child(notebook)
-	_add_box_visual(notebook,"WornCover",Vector3.ZERO,Vector3(.43,.018,.34),_mat(Color(.2,.14,.09),.96))
-	_add_box_visual(notebook,"PageBlock",Vector3(0,.01,0),Vector3(.405,.012,.32),_mat(Color(.63,.57,.45),.99))
-	_add_box_visual(notebook,"Spine",Vector3(0,.01,-.165),Vector3(.025,.018,.34),_mat(Color(.14,.1,.07),.95))
+	_add_box_visual(notebook,"WornCover",Vector3.ZERO,Vector3(.43,.018,.34),MAT_WOOD)
+	_add_box_visual(notebook,"PageBlock",Vector3(0,.01,0),Vector3(.405,.012,.32),MAT_PAPER)
+	_add_box_visual(notebook,"Spine",Vector3(0,.01,-.165),Vector3(.025,.018,.34),MAT_WOOD)
 	var mug := Node3D.new(); mug.name="KitchenMug"; mug.position=Vector3(-1.38,.815,-13.78); add_child(mug)
 	_add_cylinder(mug,"CeramicCup",Vector3(0,.052,0),.052,.104,Color(.39,.34,.27))
 	_add_cylinder(mug,"Coffee",Vector3(0,.105,0),.043,.004,Color(.12,.085,.052))
@@ -656,7 +667,7 @@ func _build_kitchen_dressing() -> void:
 
 func _build_study_desk() -> void:
 	var desk := StaticBody3D.new(); desk.name="StudyDesk"; desk.position=Vector3(-1.8,0,-19.55)
-	var wood := _mat(Color(.16,.095,.055),.94)
+	var wood: Material = MAT_WOOD
 	_add_box_visual(desk,"DeskTop",Vector3(0,.78,0),Vector3(2.4,.1,1.5),wood)
 	_add_box_visual(desk,"FrontApron",Vector3(0,.68,.64),Vector3(2.2,.16,.09),wood)
 	for x_side in [-1,1]:
@@ -664,15 +675,15 @@ func _build_study_desk() -> void:
 			_add_box_visual(desk,"Leg%d_%d"%[x_side,z_side],Vector3(float(x_side)*1.08,.37,float(z_side)*.63),Vector3(.11,.74,.11),wood)
 	for drawer in 2:
 		var x := -.52+float(drawer)*.55
-		_add_box_visual(desk,"Drawer%d"%drawer,Vector3(x,.67,.696),Vector3(.47,.12,.018),_mat(Color(.24,.15,.09),.9))
-		_add_cylinder(desk,"DrawerPull%d"%drawer,Vector3(x,.67,.715),.018,.022,Color(.48,.36,.2),Vector3(PI/2,0,0),.48)
+		_add_box_visual(desk,"Drawer%d"%drawer,Vector3(x,.67,.696),Vector3(.47,.12,.018),MAT_WOOD)
+		_add_cylinder(desk,"DrawerPull%d"%drawer,Vector3(x,.67,.715),.018,.022,Color(.48,.36,.2),Vector3(PI/2,0,0),0.0,MAT_BRASS)
 	var collision := CollisionShape3D.new(); var shape := BoxShape3D.new(); shape.size=Vector3(2.4,.1,1.5)
 	collision.position=Vector3(0,.78,0); collision.shape=shape; desk.add_child(collision); add_child(desk)
 
 func _build_stairs() -> void:
-	var tread_material := _mat(Color(.2,.15,.11),.96)
-	var wear_material := _mat(Color(.25,.19,.14),.98)
-	var riser_material := _mat(Color(.13,.11,.09),.97)
+	var tread_material: Material = MAT_FLOOR
+	var wear_material: Material = MAT_OUTDOOR_WOOD
+	var riser_material: Material = MAT_WOOD
 	for step in 6:
 		var x := 4.55+float(step)*.4
 		var top_y := -float(step)*.16
@@ -693,8 +704,8 @@ func _build_stairs() -> void:
 	ramp_collision.shape=ramp_shape
 	ramp_body.add_child(ramp_collision)
 	add_child(ramp_body)
-	_box("Basement landing",Vector3(6.81,-.88,-11.6),Vector3(.58,.16,1.6),Color(.13,.11,.09))
-	var rail_material := _mat(Color(.12,.09,.065),.96)
+	_box("Basement landing",Vector3(6.81,-.88,-11.6),Vector3(.58,.16,1.6),MAT_STONE)
+	var rail_material: Material = MAT_WOOD
 	for side in [-1,1]:
 		var side_z := -11.6+float(side)*.67
 		_add_box_visual(self,"StairHandrail%d"%side,Vector3(5.55,.4,side_z),Vector3(2.5,.06,.06),rail_material,Vector3(0,0,-.322))

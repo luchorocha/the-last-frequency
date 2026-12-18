@@ -14,11 +14,13 @@ const MAIN_SCENE := "res://scenes/main/main.tscn"
 const QUALITY_PROFILES := preload("res://scripts/graphics/quality_profiles.gd")
 const TEXTURE_BASES: Array[String] = [
 	"plaster_wall", "plaster_ceiling", "floor_wood",
-	"furniture_wood", "painted_metal", "fabric",
+	"furniture_wood", "painted_metal", "fabric", "brass",
+	"ground", "stone", "roof_shingle", "bark", "foliage", "outdoor_timber", "paper",
 ]
 const MATERIAL_BASES: Array[String] = [
 	"plaster_wall", "plaster_ceiling", "floor_wood",
-	"furniture_wood", "painted_metal", "fabric",
+	"furniture_wood", "painted_metal", "fabric", "brass",
+	"ground", "stone", "roof_shingle", "bark", "foliage", "outdoor_timber", "paper",
 ]
 
 var failures: Array[String] = []
@@ -71,6 +73,7 @@ func _run_checks() -> void:
 	_check_settings_video_toggles()
 	_check_scene_structure()
 	_check_materials()
+	_check_material_assignments()
 	_check_quality_profiles()
 	_check_quality_application()
 	_check_render_scale_independence()
@@ -157,6 +160,17 @@ func _check_asset_files() -> void:
 			"res://assets/textures/night_backdrop.png",
 	]:
 		_expect(load(extra) != null, "Missing generated texture: " + extra)
+	var ground_texture := load("res://assets/textures/ground_albedo.png") as Texture2D
+	var ground_image := ground_texture.get_image() if ground_texture != null else null
+	if ground_image == null or ground_image.is_empty():
+		failures.append("generated ground albedo could not be read")
+	else:
+		if ground_image.is_compressed() and ground_image.decompress() != OK:
+			failures.append("generated ground albedo could not be decompressed")
+		else:
+			var sample := ground_image.get_pixel(256, 256)
+			_expect(absf(sample.r - sample.g) + absf(sample.g - sample.b) > 0.02,
+					"generated albedo maps are still grayscale")
 	for background in ["main_menu_background.jpeg"]:
 		var background_cfg := ConfigFile.new()
 		var background_path := "res://assets/%s.import" % background
@@ -394,6 +408,40 @@ func _check_materials() -> void:
 			"lamp hardware does not use back-face culling")
 	_expect(lamp_shade != null and int(lamp_shade.cull_mode) == 2,
 			"lamp shade does not render both faces")
+
+func _check_material_assignments() -> void:
+	for material_name in ["floor_wood", "plaster_wall", "furniture_wood", "paper", "stone", "brass"]:
+		_expect(_tree_uses_material(main, "res://materials/%s.tres" % material_name),
+				"main scene does not use %s material" % material_name)
+	var packed := load("res://scenes/main/arrival.tscn") as PackedScene
+	if packed == null:
+		failures.append("arrival.tscn failed to load for material checks")
+		return
+	var arrival := packed.instantiate()
+	root.add_child(arrival)
+	for material_name in ["ground", "stone", "plaster_wall", "outdoor_timber", "roof_shingle", "bark", "foliage"]:
+		_expect(_tree_uses_material(arrival, "res://materials/%s.tres" % material_name),
+				"arrival scene does not use %s material" % material_name)
+	arrival.queue_free()
+
+func _tree_uses_material(parent: Node, material_path: String) -> bool:
+	var expected := load(material_path) as Material
+	if expected == null:
+		return false
+	for node in parent.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.material_override == expected:
+			return true
+		if mesh_instance.mesh == null:
+			continue
+		for surface in mesh_instance.mesh.get_surface_count():
+			if mesh_instance.get_active_material(surface) == expected:
+				return true
+	for node in parent.find_children("*", "MultiMeshInstance3D", true, false):
+		var multimesh_instance := node as MultiMeshInstance3D
+		if multimesh_instance.material_override == expected:
+			return true
+	return false
 
 func _check_quality_profiles() -> void:
 	var low: Dictionary = QUALITY_PROFILES.get_profile("low")

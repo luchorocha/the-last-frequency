@@ -6,13 +6,13 @@
 
 [resource]
 resource_name = "WornFabric"
-albedo_color = Color(0.34, 0.37, 0.35, 1)
+albedo_color = Color(1, 1, 1, 1)
 albedo_texture = ExtResource("1_albedo")
-metallic_specular = 0.2
+metallic = 0.0
 roughness = 1.0
 roughness_texture = ExtResource("2_roughness")
 roughness_texture_channel = 0
 normal_enabled = true
-normal_scale = 0.8
+normal_scale = 0.45
 normal_texture = ExtResource("3_normal")
 uv1_scale = Vector3(1.5, 1.5, 1.5)

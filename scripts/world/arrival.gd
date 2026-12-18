@@ -4,6 +4,13 @@ extends Node3D
 
 const INTERIOR_SCENE := "res://scenes/main/main.tscn"
 const THOUGHT_RETURN_HOME := preload("res://assets/audio/thoughts/return_home.wav")
+const MAT_GROUND := preload("res://materials/ground.tres")
+const MAT_STONE := preload("res://materials/stone.tres")
+const MAT_WALL := preload("res://materials/plaster_wall.tres")
+const MAT_TIMBER := preload("res://materials/outdoor_timber.tres")
+const MAT_ROOF := preload("res://materials/roof_shingle.tres")
+const MAT_BARK := preload("res://materials/bark.tres")
+const MAT_FOLIAGE := preload("res://materials/foliage.tres")
 
 var transition_started := false
 var _materials: Dictionary = {}
@@ -21,15 +28,15 @@ func _ready() -> void:
 	StaticMeshBatcher.batch_meshes(self, static_meshes, "BatchedArrival")
 
 func _build_ground_and_path() -> void:
-	_add_box("Yard", Vector3(0, -0.2, 2), Vector3(100, 0.4, 100), Color(0.018, 0.028, 0.022))
+	_add_box("Yard", Vector3(0, -0.2, 2), Vector3(100, 0.4, 100), Color.WHITE, true, MAT_GROUND)
 	# These strips sit almost level with the yard floor and overlap at the porch,
 	# leaving a continuous collision surface from the spawn point to the doorway.
-	_add_box("Front walk", Vector3(0, -0.005, -0.25), Vector3(2.0, 0.04, 14.5), Color(0.075, 0.073, 0.067), false)
-	_add_box("Porch", Vector3(0, -0.005, -7.7), Vector3(3.8, 0.04, 1.7), Color(0.09, 0.075, 0.06))
+	_add_box("Front walk", Vector3(0, -0.005, -0.25), Vector3(2.0, 0.04, 14.5), Color.WHITE, false, MAT_STONE)
+	_add_box("Porch", Vector3(0, -0.005, -7.7), Vector3(3.8, 0.04, 1.7), Color.WHITE, true, MAT_TIMBER)
 	for index in 6:
 		var step_z := 4.4 - float(index) * 1.65
 		_add_box("Walk stone %02d" % index, Vector3(0, 0.014, step_z),
-				Vector3(1.55, 0.018, 0.9), Color(0.12, 0.115, 0.10), false)
+				Vector3(1.55, 0.018, 0.9), Color.WHITE, false, MAT_STONE)
 
 func _build_forest() -> void:
 	# Keep the immediate yard open while surrounding the house and the approach
@@ -68,15 +75,14 @@ func _build_forest() -> void:
 	trunk.bottom_radius = 0.25
 	trunk.height = 1.0
 	trunk.radial_segments = 7
-	_add_multimesh("PineTrunks", trunk, _material(Color(0.055, 0.038, 0.028)), trunk_transforms)
+	_add_multimesh("PineTrunks", trunk, MAT_BARK, trunk_transforms)
 	for tier in 3:
 		var crown := CylinderMesh.new()
 		crown.top_radius = 0.015
 		crown.bottom_radius = 1.0
 		crown.height = 1.0
 		crown.radial_segments = 7
-		var color := Color(0.018 + float(tier) * 0.003, 0.055 + float(tier) * 0.004, 0.035 + float(tier) * 0.003)
-		_add_multimesh("PineCrowns%d" % tier, crown, _material(color), crown_transforms[tier],
+		_add_multimesh("PineCrowns%d" % tier, crown, MAT_FOLIAGE, crown_transforms[tier],
 				GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 func _add_multimesh(mesh_name: String, mesh: PrimitiveMesh, material: Material,
@@ -97,30 +103,37 @@ func _add_multimesh(mesh_name: String, mesh: PrimitiveMesh, material: Material,
 
 func _build_house_front() -> void:
 	# A low, plain facade with the doorway left open so the trigger can be crossed.
-	_add_box("Facade left", Vector3(-3.2, 2.0, -8.5), Vector3(4.6, 4.0, 0.38), Color(0.16, 0.15, 0.14))
-	_add_box("Facade right", Vector3(3.2, 2.0, -8.5), Vector3(4.6, 4.0, 0.38), Color(0.16, 0.15, 0.14))
-	_add_box("Facade above doorway", Vector3(0, 3.12, -8.5), Vector3(1.8, 1.76, 0.38), Color(0.16, 0.15, 0.14))
+	_add_box("Facade left", Vector3(-3.2, 2.0, -8.5), Vector3(4.6, 4.0, 0.38), Color.WHITE, true, MAT_WALL)
+	_add_box("Facade right", Vector3(3.2, 2.0, -8.5), Vector3(4.6, 4.0, 0.38), Color.WHITE, true, MAT_WALL)
+	_add_box("Facade above doorway", Vector3(0, 3.12, -8.5), Vector3(1.8, 1.76, 0.38), Color.WHITE, true, MAT_WALL)
 
 	# Simple pitched roof silhouette and front eaves.
 	_add_visual_box("Roof left", Vector3(-2.65, 4.15, -8.5), Vector3(5.9, 0.28, 0.68),
-			Color(0.035, 0.04, 0.05), Vector3(0, 0, -0.31))
+			Color.WHITE, Vector3(0, 0, -0.31), false, MAT_ROOF)
 	_add_visual_box("Roof right", Vector3(2.65, 4.15, -8.5), Vector3(5.9, 0.28, 0.68),
-			Color(0.035, 0.04, 0.05), Vector3(0, 0, 0.31))
-	_add_visual_box("Front eaves", Vector3(0, 3.92, -8.08), Vector3(11.3, 0.22, 0.88), Color(0.045, 0.05, 0.06))
+			Color.WHITE, Vector3(0, 0, 0.31), false, MAT_ROOF)
+	_add_visual_box("Front eaves", Vector3(0, 3.92, -8.08), Vector3(11.3, 0.22, 0.88), Color.WHITE,
+			Vector3.ZERO, false, MAT_TIMBER)
 
 	# Door frame, an ajar leaf on the left, and two dark front windows.
-	_add_visual_box("Door jamb left", Vector3(-1.0, 1.1, -8.19), Vector3(0.12, 2.2, 0.12), Color(0.23, 0.17, 0.12))
-	_add_visual_box("Door jamb right", Vector3(1.0, 1.1, -8.19), Vector3(0.12, 2.2, 0.12), Color(0.23, 0.17, 0.12))
-	_add_visual_box("Door lintel", Vector3(0, 2.22, -8.19), Vector3(2.12, 0.12, 0.12), Color(0.23, 0.17, 0.12))
+	_add_visual_box("Door jamb left", Vector3(-1.0, 1.1, -8.19), Vector3(0.12, 2.2, 0.12), Color.WHITE,
+			Vector3.ZERO, false, MAT_TIMBER)
+	_add_visual_box("Door jamb right", Vector3(1.0, 1.1, -8.19), Vector3(0.12, 2.2, 0.12), Color.WHITE,
+			Vector3.ZERO, false, MAT_TIMBER)
+	_add_visual_box("Door lintel", Vector3(0, 2.22, -8.19), Vector3(2.12, 0.12, 0.12), Color.WHITE,
+			Vector3.ZERO, false, MAT_TIMBER)
 	_add_visual_box("Dark entry", Vector3(0, 1.08, -9.14), Vector3(1.7, 2.05, 0.04), Color(0.012, 0.012, 0.016))
-	_add_visual_box("Open front door", Vector3(-0.91, 1.08, -8.88), Vector3(0.1, 2.08, 1.5), Color(0.12, 0.075, 0.05))
+	_add_visual_box("Open front door", Vector3(-0.91, 1.08, -8.88), Vector3(0.1, 2.08, 1.5), Color.WHITE,
+			Vector3.ZERO, false, MAT_TIMBER)
 	_add_visual_box("Left window", Vector3(-2.65, 2.15, -8.27), Vector3(1.45, 1.15, 0.045), Color(0.025, 0.035, 0.05))
 	_add_visual_box("Right window", Vector3(2.65, 2.15, -8.27), Vector3(1.45, 1.15, 0.045), Color(0.025, 0.035, 0.05))
-	_add_visual_box("Left window divider", Vector3(-2.65, 2.15, -8.22), Vector3(0.045, 1.15, 0.04), Color(0.12, 0.11, 0.1))
-	_add_visual_box("Right window divider", Vector3(2.65, 2.15, -8.22), Vector3(0.045, 1.15, 0.04), Color(0.12, 0.11, 0.1))
+	_add_visual_box("Left window divider", Vector3(-2.65, 2.15, -8.22), Vector3(0.045, 1.15, 0.04), Color.WHITE,
+			Vector3.ZERO, false, MAT_TIMBER)
+	_add_visual_box("Right window divider", Vector3(2.65, 2.15, -8.22), Vector3(0.045, 1.15, 0.04), Color.WHITE,
+			Vector3.ZERO, false, MAT_TIMBER)
 
-	_add_box("Porch post left", Vector3(-1.55, 1.45, -7.65), Vector3(0.16, 2.9, 0.16), Color(0.1, 0.085, 0.07))
-	_add_box("Porch post right", Vector3(1.55, 1.45, -7.65), Vector3(0.16, 2.9, 0.16), Color(0.1, 0.085, 0.07))
+	_add_box("Porch post left", Vector3(-1.55, 1.45, -7.65), Vector3(0.16, 2.9, 0.16), Color.WHITE, true, MAT_TIMBER)
+	_add_box("Porch post right", Vector3(1.55, 1.45, -7.65), Vector3(0.16, 2.9, 0.16), Color.WHITE, true, MAT_TIMBER)
 	_add_visual_box("Porch lamp", Vector3(1.42, 2.72, -8.16), Vector3(0.22, 0.3, 0.18), Color(0.8, 0.45, 0.2), Vector3.ZERO, true)
 	var lamp := OmniLight3D.new()
 	lamp.name = "PorchLight"
@@ -184,15 +197,14 @@ func _show_arrival_guidance() -> void:
 		get_tree().call_group("player_voice", "narrate_thought", THOUGHT_RETURN_HOME,
 			"Nunca pensé que fuera a volver a esta casa.")
 
-func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color, collision_enabled := true) -> StaticBody3D:
+func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color,
+		collision_enabled := true, surface_material: Material = null) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = box_name
 	body.position = pos
-	var mesh := BoxMesh.new()
-	mesh.size = size
 	var instance := MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.material_override = _material(color)
+	instance.mesh = UVMeshFactory.make_box(size)
+	instance.material_override = surface_material if surface_material != null else _material(color)
 	if box_name == "Yard" or box_name == "Front walk" or box_name.begins_with("Walk stone"):
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(instance)
@@ -216,15 +228,14 @@ func _add_collision_barrier(barrier_name: String, pos: Vector3, size: Vector3) -
 	barrier.add_child(collision)
 	add_child(barrier)
 
-func _add_visual_box(box_name: String, pos: Vector3, size: Vector3, color: Color, angles := Vector3.ZERO, emissive := false) -> void:
+func _add_visual_box(box_name: String, pos: Vector3, size: Vector3, color: Color,
+		angles := Vector3.ZERO, emissive := false, surface_material: Material = null) -> void:
 	var instance := MeshInstance3D.new()
 	instance.name = box_name
 	instance.position = pos
 	instance.rotation = angles
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	instance.mesh = mesh
-	instance.material_override = _material(color, emissive)
+	instance.mesh = UVMeshFactory.make_box(size)
+	instance.material_override = surface_material if surface_material != null else _material(color, emissive)
 	if box_name == "Dark entry" or box_name.to_lower().contains("window"):
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instance)

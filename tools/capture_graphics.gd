@@ -15,6 +15,7 @@ extends SceneTree
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const GRAPHICS_POSES := preload("res://tools/graphics_poses.gd")
 const POSES: Dictionary = GRAPHICS_POSES.POSES
+const ARRIVAL_POSES: Dictionary = GRAPHICS_POSES.ARRIVAL_POSES
 
 var arrival := false
 var powered := false
@@ -99,7 +100,7 @@ func _run_captures() -> void:
 		main.get_node("ChapterOne").call("_set_scene_lighting", powered)
 	var shots := POSES.duplicate()
 	if arrival:
-		shots = {"yard": {"position": Vector3(0,0,5.5), "target": Vector3(0,1,-8), "flashlight": false}}
+		shots = ARRIVAL_POSES.duplicate()
 	for preset: String in presets:
 		settings.call("set_quality", preset)
 		for i in 3:

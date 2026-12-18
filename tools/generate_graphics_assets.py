@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generates the in-repo textures for The Last Frequency.
 
-The images are tileable scalar fields authored at modest resolutions and
-converted to albedo, roughness and tangent-space normal maps. Run from the
-project root:
+The images are deterministic, tileable material fields converted to muted
+colour albedo, roughness and tangent-space normal maps. Run from the project
+root:
 
     python3 tools/generate_graphics_assets.py
 
@@ -113,6 +113,20 @@ def save_gray(path: Path, field: list[list[float]], lo: int = 0, hi: int = 255) 
     Image.frombytes("RGB", (size, size), bytes(buf)).save(path, optimize=True)
 
 
+def save_color_field(path: Path, field: list[list[float]],
+                     low: tuple[int, int, int], high: tuple[int, int, int]) -> None:
+    size = len(field)
+    buf = bytearray(size * size * 3)
+    i = 0
+    for row in field:
+        for value in row:
+            t = clamp01(value)
+            for channel in range(3):
+                buf[i + channel] = int(low[channel] + (high[channel] - low[channel]) * t + 0.5)
+            i += 3
+    Image.frombytes("RGB", (size, size), bytes(buf)).save(path, optimize=True)
+
+
 def save_rgb(path: Path, size: int, pixels: list[int]) -> None:
     Image.frombytes("RGB", (size, size), bytes(pixels)).save(path, optimize=True)
 
@@ -149,28 +163,29 @@ def save_normal(path: Path, height: list[list[float]], strength: float) -> None:
 
 
 def write_set(name: str, albedo: list[list[float]], rough: list[list[float]],
-              height: list[list[float]], albedo_lo: int, albedo_hi: int,
+              height: list[list[float]], palette: tuple[tuple[int, int, int], tuple[int, int, int]],
               rough_lo: int, rough_hi: int, normal_strength: float) -> None:
-    save_gray(OUT / f"{name}_albedo.png", albedo, albedo_lo, albedo_hi)
+    save_color_field(OUT / f"{name}_albedo.png", albedo, palette[0], palette[1])
     save_gray(OUT / f"{name}_roughness.png", rough, rough_lo, rough_hi)
     save_normal(OUT / f"{name}_normal.png", normalize(height), normal_strength)
     print(f"  {name}: albedo / roughness / normal")
 
 
-def make_plaster(name: str, seed: int, albedo_lo: int, albedo_hi: int,
+def make_plaster(name: str, seed: int,
+                 palette: tuple[tuple[int, int, int], tuple[int, int, int]],
                  rough_lo: int, rough_hi: int, normal_strength: float) -> None:
     broad = normalize(fbm(SIZE, 4, 4, seed))
     fine = normalize(fbm(SIZE, 32, 3, seed + 40, 0.6))
     height = combine(broad, fine, 0.55, 0.45)
-    albedo = remap(combine(broad, fine, 0.55, 0.45), 0.0, 1.0)
-    # Broad trowel/wear patches make roughness vary more than colour.
+    # Broad trowel marks and faint stains soften the uniform noise field.
     wear = normalize(fbm(SIZE, 3, 3, seed + 90))
+    albedo = combine(height, wear, 0.82, 0.18)
     rough = combine(wear, fine, 0.8, 0.2)
-    write_set(name, albedo, rough, height, albedo_lo, albedo_hi,
-              rough_lo, rough_hi, normal_strength)
+    write_set(name, albedo, rough, height, palette, rough_lo, rough_hi, normal_strength)
 
 
-def make_wood(name: str, seed: int, planks: int, albedo_lo: int, albedo_hi: int,
+def make_wood(name: str, seed: int, planks: int,
+              palette: tuple[tuple[int, int, int], tuple[int, int, int]],
               rough_lo: int, rough_hi: int, normal_strength: float,
               seams: bool = True) -> None:
     grain_near = value_noise(SIZE, 4, 64, seed)
@@ -180,14 +195,16 @@ def make_wood(name: str, seed: int, planks: int, albedo_lo: int, albedo_hi: int,
     albedo = [[0.0] * SIZE for _ in range(SIZE)]
     rough = [[0.0] * SIZE for _ in range(SIZE)]
     worn = normalize(fbm(SIZE, 4, 3, seed + 71))
-    row_h = SIZE // planks
     # Deterministic per-board tone so neighbouring planks read as separate
     # pieces of timber instead of one continuous printed sheet.
     row_tones = [0.94 + 0.12 * math.sin((row + 1) * 2.399 + seed * 0.37)
                  for row in range(planks)]
     for y in range(SIZE):
-        row = y // row_h
-        local_y = y % row_h
+        row = min(planks - 1, y * planks // SIZE)
+        row_start = row * SIZE // planks
+        row_end = (row + 1) * SIZE // planks
+        local_y = y - row_start
+        row_height = row_end - row_start
         tone_scale = row_tones[row]
         # Shift grain per plank so neighbouring boards do not line up.
         grain_row = (y + row * 37) % SIZE
@@ -197,12 +214,12 @@ def make_wood(name: str, seed: int, planks: int, albedo_lo: int, albedo_hi: int,
             local_x = (x + joint_offset) % SIZE
             seam = 0.0
             if seams:
-                if local_y < 2 or local_y >= row_h - 1:
+                if local_y < 2 or local_y >= row_height - 1:
                     seam = 1.0
                 if local_x < 2 or local_x >= SIZE - 1:
                     seam = 1.0
             edge = 1.0
-            if seams and not seam and (local_y < 5 or local_y >= row_h - 4):
+            if seams and not seam and (local_y < 5 or local_y >= row_height - 4):
                 edge = 0.82
             g = grain_near[grain_row][x] * 0.68 + grain_fine[fine_row][x] * 0.32
             body = broad[y][x] * 0.22 + g * 0.78
@@ -221,11 +238,11 @@ def make_wood(name: str, seed: int, planks: int, albedo_lo: int, albedo_hi: int,
             elif edge < 1.0:
                 r = min(1.0, r + 0.18)
             rough[y][x] = clamp01(r)
-    write_set(name, albedo, rough, height, albedo_lo, albedo_hi,
-              rough_lo, rough_hi, normal_strength)
+    write_set(name, albedo, rough, height, palette, rough_lo, rough_hi, normal_strength)
 
 
-def make_metal(name: str, seed: int) -> None:
+def make_metal(name: str, seed: int,
+               palette: tuple[tuple[int, int, int], tuple[int, int, int]]) -> None:
     broad = normalize(fbm(SIZE, 3, 3, seed))
     brushed = value_noise(SIZE, 4, 96, seed + 7)
     speckle = value_noise(SIZE, 128, 128, seed + 19)
@@ -241,10 +258,11 @@ def make_metal(name: str, seed: int) -> None:
             elif s < 0.08:
                 rough[y][x] = clamp01(rough[y][x] - 0.12)
     height = combine(brushed, broad, 0.7, 0.3)
-    write_set(name, albedo, rough, height, 150, 245, 78, 200, 1.4)
+    write_set(name, albedo, rough, height, palette, 78, 200, 1.4)
 
 
-def make_fabric(name: str, seed: int) -> None:
+def make_fabric(name: str, seed: int,
+                palette: tuple[tuple[int, int, int], tuple[int, int, int]]) -> None:
     noise = normalize(fbm(SIZE, 24, 3, seed, 0.65))
     broad = normalize(fbm(SIZE, 4, 3, seed + 41))
     albedo = [[0.0] * SIZE for _ in range(SIZE)]
@@ -260,11 +278,104 @@ def make_fabric(name: str, seed: int) -> None:
             height[y][x] = weave * 0.6 + noise[y][x] * 0.4
             albedo[y][x] = weave * 0.45 + noise[y][x] * 0.25 + broad[y][x] * 0.30
             rough[y][x] = 0.80 + (1.0 - broad[y][x]) * 0.12 + (noise[y][x] - 0.5) * 0.08
-    write_set(name, albedo, rough, height, 140, 235, 195, 250, 2.6)
+    write_set(name, albedo, rough, height, palette, 195, 250, 2.6)
+
+
+def make_ground(name: str, seed: int) -> None:
+    broad = normalize(fbm(SIZE, 5, 4, seed))
+    fine = normalize(fbm(SIZE, 48, 3, seed + 19, 0.6))
+    grass = normalize(fbm(SIZE, 22, 3, seed + 47, 0.55))
+    height = combine(broad, fine, 0.72, 0.28)
+    albedo = combine(height, grass, 0.78, 0.22)
+    rough = combine(grass, broad, 0.72, 0.28)
+    write_set(name, albedo, rough, height,
+              ((27, 31, 23), (112, 99, 67)), 205, 250, 1.8)
+
+
+def make_stone(name: str, seed: int) -> None:
+    broad = normalize(fbm(SIZE, 7, 4, seed))
+    grain = normalize(fbm(SIZE, 56, 3, seed + 23, 0.58))
+    flecks = normalize(value_noise(SIZE, 128, 128, seed + 41))
+    height = combine(broad, grain, 0.68, 0.32)
+    albedo = combine(height, flecks, 0.88, 0.12)
+    rough = combine(broad, flecks, 0.62, 0.38)
+    write_set(name, albedo, rough, height,
+              ((61, 59, 52), (158, 148, 126)), 190, 250, 1.35)
+
+
+def make_shingles(name: str, seed: int) -> None:
+    broad = normalize(fbm(SIZE, 4, 4, seed))
+    fine = normalize(fbm(SIZE, 36, 3, seed + 31, 0.62))
+    damp = normalize(fbm(SIZE, 3, 3, seed + 59))
+    albedo = [[0.0] * SIZE for _ in range(SIZE)]
+    rough = [[0.0] * SIZE for _ in range(SIZE)]
+    height = [[0.0] * SIZE for _ in range(SIZE)]
+    rows = 8
+    row_h = SIZE // rows
+    shingle_w = SIZE // 8
+    for y in range(SIZE):
+        row = y // row_h
+        local_y = y % row_h
+        row_offset = (row % 2) * (shingle_w // 2)
+        for x in range(SIZE):
+            local_x = (x + row_offset) % SIZE
+            seam = local_y < 3 or local_x % shingle_w < 2
+            edge = local_y < 7 or local_y >= row_h - 5
+            grain = 0.48 * broad[y][x] + 0.37 * fine[y][x] + 0.15 * damp[y][x]
+            if seam:
+                albedo[y][x] = 0.12 + grain * 0.18
+                height[y][x] = 0.12
+                rough[y][x] = 0.96
+            else:
+                fade = 0.82 if edge else 1.0
+                albedo[y][x] = clamp01((0.32 + grain * 0.62) * fade)
+                height[y][x] = clamp01(0.52 + grain * 0.28 - (0.12 if edge else 0.0))
+                rough[y][x] = clamp01(0.78 + damp[y][x] * 0.16 + fine[y][x] * 0.06)
+    write_set(name, albedo, rough, height,
+              ((27, 34, 43), (94, 101, 103)), 205, 250, 1.7)
+
+
+def make_bark(name: str, seed: int) -> None:
+    vertical = value_noise(SIZE, 5, 80, seed)
+    fissures = normalize(fbm(SIZE, 12, 3, seed + 27, 0.58, cells_y=48))
+    broad = normalize(fbm(SIZE, 4, 3, seed + 49))
+    height = [[0.0] * SIZE for _ in range(SIZE)]
+    albedo = [[0.0] * SIZE for _ in range(SIZE)]
+    rough = [[0.0] * SIZE for _ in range(SIZE)]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            grain = 0.62 * vertical[y][x] + 0.24 * fissures[y][x] + 0.14 * broad[y][x]
+            albedo[y][x] = clamp01(grain * (0.68 + 0.32 * fissures[y][x]))
+            height[y][x] = clamp01(0.24 + grain * 0.76)
+            rough[y][x] = clamp01(0.78 + (1.0 - fissures[y][x]) * 0.2)
+    write_set(name, albedo, rough, height,
+              ((35, 27, 21), (118, 86, 58)), 220, 255, 2.0)
+
+
+def make_foliage(name: str, seed: int) -> None:
+    broad = normalize(fbm(SIZE, 6, 4, seed))
+    clusters = normalize(fbm(SIZE, 24, 3, seed + 29, 0.62))
+    fine = normalize(value_noise(SIZE, 96, 96, seed + 61))
+    height = combine(clusters, fine, 0.75, 0.25)
+    albedo = combine(broad, clusters, 0.38, 0.62)
+    rough = combine(clusters, fine, 0.7, 0.3)
+    write_set(name, albedo, rough, height,
+              ((18, 35, 27), (57, 82, 54)), 220, 255, 1.4)
+
+
+def make_paper(name: str, seed: int) -> None:
+    stains = normalize(fbm(SIZE, 4, 4, seed))
+    fibers = normalize(fbm(SIZE, 40, 3, seed + 31, 0.58, cells_y=52))
+    flecks = normalize(value_noise(SIZE, 112, 112, seed + 53))
+    height = combine(stains, fibers, 0.28, 0.72)
+    albedo = combine(stains, fibers, 0.66, 0.34)
+    rough = combine(stains, flecks, 0.62, 0.38)
+    write_set(name, albedo, rough, height,
+              ((116, 98, 72), (211, 194, 157)), 225, 255, 0.55)
 
 
 def make_flashlight_cookie() -> None:
-    size = 512
+    size = 256
     buf = bytearray(size * size * 3)
     i = 0
     for y in range(size):
@@ -276,10 +387,11 @@ def make_flashlight_cookie() -> None:
             if r > 0.74:
                 edge = max(0.0, 1.0 - (r - 0.74) / 0.26)
                 edge = edge * edge * (3.0 - 2.0 * edge)
-            r *= 1.0 + 0.012 * math.sin(13 * u + v) * math.cos(17 * v)
-            core = math.exp(-((r / 0.40) ** 2) * 1.7)
+            # A broad hotspot keeps the beam readable on nearby surfaces;
+            # the halo and smooth edge prevent a hard circular cutoff.
+            core = math.exp(-((r / 0.58) ** 2) * 1.7)
             halo = math.exp(-((r / 0.90) ** 2) * 1.65)
-            value = (0.08 + 0.55 * core + 0.37 * halo) * edge
+            value = (0.16 + 0.64 * core + 0.20 * halo) * edge
             value = clamp01(value)
             # Slightly cool-white flashlight, no coloured ring.
             buf[i] = int(clamp01(value * 0.96) * 255 + 0.5)
@@ -374,12 +486,20 @@ def make_night_backdrop() -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     print(f"Generating textures in {OUT}")
-    make_plaster("plaster_wall", 101, 178, 238, 172, 242, 1.8)
-    make_plaster("plaster_ceiling", 211, 160, 224, 196, 250, 1.6)
-    make_wood("floor_wood", 307, 8, 112, 210, 96, 234, 2.6)
-    make_wood("furniture_wood", 409, 1, 126, 208, 110, 208, 1.6, seams=False)
-    make_metal("painted_metal", 503)
-    make_fabric("fabric", 601)
+    make_plaster("plaster_wall", 101, ((105, 101, 91), (202, 194, 174)), 172, 242, 1.8)
+    make_plaster("plaster_ceiling", 211, ((112, 112, 105), (207, 204, 190)), 196, 250, 1.6)
+    make_wood("floor_wood", 307, 24, ((65, 40, 25), (160, 111, 67)), 96, 234, 2.6)
+    make_wood("furniture_wood", 409, 1, ((55, 34, 23), (151, 100, 58)), 110, 208, 1.6, seams=False)
+    make_wood("outdoor_timber", 809, 1, ((43, 36, 28), (133, 112, 83)), 142, 245, 1.9, seams=False)
+    make_metal("painted_metal", 503, ((59, 69, 70), (155, 164, 157)))
+    make_metal("brass", 607, ((76, 51, 23), (184, 145, 75)))
+    make_fabric("fabric", 601, ((54, 65, 56), (154, 156, 133)))
+    make_ground("ground", 701)
+    make_stone("stone", 809)
+    make_shingles("roof_shingle", 907)
+    make_bark("bark", 1009)
+    make_foliage("foliage", 1103)
+    make_paper("paper", 1201)
     make_flashlight_cookie()
     make_night_backdrop()
     print("Done.")

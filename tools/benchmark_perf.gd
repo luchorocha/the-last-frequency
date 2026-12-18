@@ -69,7 +69,10 @@ func _run() -> void:
 		"resolution": {"width": 1280, "height": 720},
 		"warmup_frames_per_pose": WARMUP_FRAMES,
 		"sampled_frames_per_pose": SAMPLED_FRAMES,
-		"poses": POSES.keys(),
+		"poses": {
+			"arrival": GRAPHICS_POSES.ARRIVAL_POSES.keys(),
+			"main": POSES.keys(),
+		},
 		"scenes": {},
 	}
 	for preset: String in _presets:
@@ -121,8 +124,9 @@ func _benchmark_variant(scene_path: String, scene_name: String, state: String, v
 			await process_frame
 	var pose_results: Array[Dictionary] = []
 	var aggregate_samples := _new_samples()
-	for pose_name: String in POSES:
-		var pose: Dictionary = POSES[pose_name]
+	var poses: Dictionary = GRAPHICS_POSES.ARRIVAL_POSES if scene_name == "arrival" else POSES
+	for pose_name: String in poses:
+		var pose: Dictionary = poses[pose_name]
 		_place_camera(player, camera, flashlight, pose)
 		for warmup in WARMUP_FRAMES:
 			await process_frame
