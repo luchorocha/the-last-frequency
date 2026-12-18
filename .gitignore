@@ -9,3 +9,8 @@ export_presets.cfg
 # Godot Android export-template output (regenerated locally)
 /android/build/
 /android/.build_version
+
+# Android release signing keys
+/android/*.keystore
+/android/*.jks
+dist/**/*
