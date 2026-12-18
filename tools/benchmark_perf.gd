@@ -1,6 +1,10 @@
 extends SceneTree
 ## Windowed performance capture for arrival and Chapter One.
-## Run with: godot --path . --resolution 1280x720 -s res://tools/benchmark_perf.gd -- --presets=low,medium,high
+## Run with: godot --path . -s res://tools/benchmark_perf.gd -- --size=1280x720 --presets=low,medium,high
+## --size selects the measured window resolution (defaults to 1280x720).
+## --scale selects the 3D render scale (defaults to 1.0; e.g. 0.75 with FSR).
+## --no=ssao,glow forces those quality-profile keys off for the run.
+## --set=positional_shadow_atlas_size=1024 overrides profile keys to a value.
 
 const ARRIVAL_SCENE := "res://scenes/main/arrival.tscn"
 const MAIN_SCENE := "res://scenes/main/main.tscn"
@@ -13,6 +17,10 @@ const SAMPLE_KEYS := ["frame_times_ms", "cpu_render_ms", "gpu_render_ms", "draw_
 var _latest_delta := 0.0
 var _out_path := "user://perf_report.json"
 var _presets: Array[String] = ["low", "medium", "high"]
+var _size := Vector2i(1280, 720)
+var _render_scale := 1.0
+var _disable: Array[String] = []
+var _set: Dictionary = {}
 
 func _initialize() -> void:
 	_parse_args()
@@ -38,6 +46,26 @@ func _parse_args() -> void:
 					_presets.append(preset)
 			if _presets.is_empty():
 				_presets = ["low", "medium", "high"]
+		elif arg.begins_with("--size="):
+			var width := int(value.get_slice("x", 0))
+			var height := int(value.get_slice("x", 1))
+			if width >= 320 and height >= 240:
+				_size = Vector2i(width, height)
+		elif arg.begins_with("--scale="):
+			var scale := float(value)
+			if scale > 0.0 and scale <= 1.0:
+				_render_scale = scale
+		elif arg.begins_with("--no="):
+			# Force individual quality-profile keys off, e.g. --no=ssao,glow
+			_disable.clear()
+			for key: String in value.split(",", false):
+				if not key.is_empty():
+					_disable.append(key)
+		elif arg.begins_with("--set="):
+			# Override profile keys to a value, e.g. --set=ssao_quality=0
+			var pair := value.split("=", false)
+			if pair.size() == 2 and not pair[0].is_empty():
+				_set[pair[0]] = pair[1]
 
 func _run() -> void:
 	await process_frame
@@ -56,7 +84,8 @@ func _run() -> void:
 		"show_fps": settings.get("show_fps"),
 	}
 	settings.call("set_fullscreen", false)
-	settings.call("set_window_size", Vector2i(1280, 720))
+	settings.call("set_window_size", _size)
+	settings.call("set_render_scale", _render_scale)
 	settings.call("set_show_fps", false)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -66,7 +95,10 @@ func _run() -> void:
 		"format_version": 1,
 		"renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method", "unknown")),
 		"adapter": RenderingServer.get_video_adapter_name(),
-		"resolution": {"width": 1280, "height": 720},
+		"resolution": {"width": _size.x, "height": _size.y},
+		"render_scale": _render_scale,
+		"disabled_profile_keys": _disable.duplicate(),
+		"profile_overrides": _set.duplicate(),
 		"warmup_frames_per_pose": WARMUP_FRAMES,
 		"sampled_frames_per_pose": SAMPLED_FRAMES,
 		"poses": {
@@ -77,6 +109,7 @@ func _run() -> void:
 	}
 	for preset: String in _presets:
 		settings.call("set_quality", preset)
+		_apply_profile_overrides()
 		for i in 3:
 			await process_frame
 		var arrival_result := await _benchmark_variant(ARRIVAL_SCENE, "arrival", "dark", viewport_rid)
@@ -96,6 +129,39 @@ func _run() -> void:
 	RenderingServer.viewport_set_measure_render_time(viewport_rid, false)
 	print("[benchmark] report -> ", ProjectSettings.globalize_path(_out_path))
 	quit(0)
+
+func _apply_profile_overrides() -> void:
+	# Forces the listed quality-profile keys off, and/or sets them to a given
+	# value, so individual effects can be priced against each other. Graphics
+	# re-derives its profile only on Settings.changed, and later scene nodes
+	# inherit it on node add.
+	if _disable.is_empty() and _set.is_empty():
+		return
+	var graphics := root.get_node_or_null("Graphics")
+	if graphics == null:
+		return
+	var profile: Dictionary = (graphics.get("profile") as Dictionary).duplicate()
+	for key: String in _disable:
+		if not profile.has(key):
+			push_warning("Unknown quality-profile key ignored: " + key)
+			continue
+		var value: Variant = profile[key]
+		profile[key] = false if value is bool else 0
+	for key: String in _set:
+		if not profile.has(key):
+			push_warning("Unknown quality-profile key ignored: " + key)
+			continue
+		var raw := str(_set[key])
+		var current: Variant = profile[key]
+		if current is bool:
+			profile[key] = raw == "true" or raw == "1"
+		elif current is int:
+			profile[key] = int(raw)
+		elif current is float:
+			profile[key] = float(raw)
+		else:
+			push_warning("Cannot override non-numeric quality-profile key: " + key)
+	graphics.set("profile", profile)
 
 func _benchmark_variant(scene_path: String, scene_name: String, state: String, viewport_rid: RID) -> Dictionary:
 	var started_usec := Time.get_ticks_usec()
@@ -122,6 +188,7 @@ func _benchmark_variant(scene_path: String, scene_name: String, state: String, v
 			chapter.call("_set_scene_lighting", state == "powered")
 		for i in 3:
 			await process_frame
+	_apply_profile_overrides()
 	var pose_results: Array[Dictionary] = []
 	var aggregate_samples := _new_samples()
 	var poses: Dictionary = GRAPHICS_POSES.ARRIVAL_POSES if scene_name == "arrival" else POSES
