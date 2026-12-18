@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnyioy35p3ewt"
-path.s3tc="res://.godot/imported/brass_normal.png-982290050c49775b80b9a7d1fe55be2e.s3tc.ctex"
+path="res://.godot/imported/brass_normal.png-982290050c49775b80b9a7d1fe55be2e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/brass_normal.png"
-dest_files=["res://.godot/imported/brass_normal.png-982290050c49775b80b9a7d1fe55be2e.s3tc.ctex"]
+dest_files=["res://.godot/imported/brass_normal.png-982290050c49775b80b9a7d1fe55be2e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -41,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=2
+detect_3d/compress_to=0

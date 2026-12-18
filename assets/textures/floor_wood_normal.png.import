@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqf2re7vru2dt"
-path.s3tc="res://.godot/imported/floor_wood_normal.png-baf820ff03bad59a9da03790541e453f.s3tc.ctex"
+path="res://.godot/imported/floor_wood_normal.png-baf820ff03bad59a9da03790541e453f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/textures/floor_wood_normal.png"
-dest_files=["res://.godot/imported/floor_wood_normal.png-baf820ff03bad59a9da03790541e453f.s3tc.ctex"]
+dest_files=["res://.godot/imported/floor_wood_normal.png-baf820ff03bad59a9da03790541e453f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -41,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=2
+detect_3d/compress_to=0

@@ -23,6 +23,24 @@ godot --headless --path . --fixed-fps 60 -s res://tests/reveal_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/graphics_check.gd
 ```
 
+## Android release signing
+The Android export preset is local (`export_presets.cfg` is gitignored). Generate
+a release keystore once with Java's `keytool`; it prompts for passwords locally:
+
+```sh
+keytool -genkeypair -v -keystore android/release.keystore -alias upload \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+When prompted for the key password, press Enter to use the same password as the
+keystore.
+
+In Godot's **Project → Export → Android** preset, set the **Release** keystore
+to `res://android/release.keystore`, **User** to `upload`, and enter the
+keystore password in the editor. Keep the keystore and export preset out of Git;
+back up the keystore and password securely because future app updates must use
+the same signing key.
+
 For visual review, run the fixed camera capture harness on a machine with a
 desktop display and GPU. It saves lamp, window, corridor and flashlight views
 for Low, Medium and High to `user://captures` by default:
