@@ -1,5 +1,7 @@
 extends SceneTree
 
+const AudioTeardown = preload("res://tests/audio_teardown.gd")
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -53,6 +55,8 @@ func _run() -> void:
 		scene.queue_free()
 		await process_frame
 	settings.set_camera_motion(original)
-	await create_timer(6).timeout
+	if not await AudioTeardown.drain(self):
+		quit(1)
+		return
 	print("[reveal] PASS")
 	quit()

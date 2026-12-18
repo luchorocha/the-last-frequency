@@ -1,5 +1,7 @@
 extends SceneTree
 ## Run with --headless --fixed-fps 60 -s res://tests/chapter_one_check.gd
+
+const AudioTeardown = preload("res://tests/audio_teardown.gd")
 var errors: Array[String] = []
 
 func _initialize() -> void:
@@ -81,6 +83,9 @@ func _run() -> void:
 		_check(chapter.flags.chapter_completed, "chapter ending")
 		scene.queue_free()
 		await process_frame
+	if not await AudioTeardown.drain(self):
+		quit(1)
+		return
 	for error in errors: push_error(error)
 	if errors.is_empty(): print("[chapter1] PASS")
 	quit(0 if errors.is_empty() else 1)
