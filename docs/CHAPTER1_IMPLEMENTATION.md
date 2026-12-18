@@ -2,7 +2,15 @@
 
 [Seguimiento de las cinco mejoras del episodio 1](CHAPTER1_PROGRESS.md)
 
-La escena `scenes/main/main.tscn` mantiene la habitación inicial y suma `ChapterOne`, que prolonga el corredor con una cocina y un estudio mediante geometría nativa. `scripts/world/chapter_one.gd` crea el contenido y centraliza el estado narrativo; `scripts/world/chapter_prop.gd` adapta las interacciones al contrato `interact(actor)` existente. El menú, el jugador, la linterna, el HUD y la pausa siguen siendo los sistemas originales. La radio ya no aparece en la primera habitación: está en el estudio.
+La partida empieza en el patio. Mirá la puerta principal y presioná E para abrirla o cerrarla desde cualquiera de los dos lados. Si Brian bloquea el cierre, la puerta vuelve a abrirse. Se puede salir y volver a entrar sin perder el progreso de la partida.
+
+`arrival.tscn` hereda de `main.tscn` y solo cambia la posición inicial del jugador. Las dos escenas comparten la fachada, el patio y el interior. El primer ingreso activa el resumen si se omitió la intro. El tiempo de las pistas se detiene en el patio.
+
+El farol del porche arranca apagado. Tanto la luz como el brillo del vidrio se activan al restablecer la corriente en el tablero de la cocina. Los interiores combinan paredes de revoque mate y cielorrasos de machimbre pintado.
+
+La planta de `scripts/world/house_layout.gd` define los ambientes y los límites de recuperación. La sala de entrada da a un pasillo de 1,6 × 5 m con cocina a la izquierda, fotos a la derecha y estudio al fondo. El panel abre hacia una escalera con dos descansos. La prueba `house_check` desactiva las barreras de respaldo y la recuperación para controlar la arquitectura. Al final provoca una caída deliberada para probar la recuperación, que registra una advertencia.
+
+`scripts/world/chapter_one.gd` crea el contenido y centraliza el estado narrativo; `scripts/world/chapter_prop.gd` adapta las interacciones al contrato `interact(actor)` existente. El menú, el jugador, la linterna, el HUD y la pausa siguen siendo los sistemas originales. La radio ya no aparece en la primera habitación: está en el estudio.
 
 La introducción de 20 segundos usa `assets/videos/intro.ogv`, convertido desde el MP4 de la misma carpeta. Los subtítulos siguen el reloj del video desde el segundo 9. Si se omite, Brian recuerda el mensaje al entrar a la casa. La voz del celular se reproduce por separado y el volumen del video baja durante el mensaje. Las llaves y la mesa son interacciones opcionales.
 
@@ -16,6 +24,8 @@ La [guía de voces](../VOICES.md) enumera los audios y sus textos. Ejecutá la p
 
 ```sh
 godot --headless --path . -s res://tests/intro_voice_check.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/arrival_check.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/house_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/chapter_one_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/reveal_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/ux_regressions_check.gd

@@ -149,7 +149,7 @@ que devuelve JSON con el audio en base64 y alineación por palabra.
 
 ## Integrar un pensamiento en Godot
 
-Guardá el WAV en `assets/audio/thoughts/`. Para los pensamientos del interior, registrá la clave, el recurso y su subtítulo en `THOUGHTS` de `scripts/world/chapter_one.gd`. Llamá a `_think(clave)` para una reacción puntual o usá la clave en `HINTS` para una ayuda gradual. La reacción del exterior se configura en `scripts/world/arrival.gd`.
+Guardá el WAV en `assets/audio/thoughts/`. Para los pensamientos del interior, registrá la clave, el recurso y su subtítulo en `THOUGHTS` de `scripts/world/chapter_one.gd`. Llamá a `_think(clave)` para una reacción puntual o usá la clave en `HINTS` para una ayuda gradual. La reacción del exterior se configura en `_arrival_guidance()` del mismo archivo.
 
 `PlayerController.narrate_thought()` reproduce el audio y muestra ese texto en
 los subtítulos durante la duración del clip. Mantené el subtítulo igual al texto

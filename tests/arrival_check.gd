@@ -1,0 +1,163 @@
+extends SceneTree
+## Run with --headless --fixed-fps 60 -s res://tests/arrival_check.gd
+const Layout = preload("res://scripts/world/house_layout.gd")
+var errors: Array[String] = []
+var player: CharacterBody3D
+var door: StaticBody3D
+var ray: RayCast3D
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		errors.append("%s at %s" % [message,player.position])
+
+func _check_porch(powered: bool) -> void:
+	var lamp := current_scene.get_node("Exterior/PorchLight") as OmniLight3D
+	var glass := current_scene.get_node("Exterior/PorchGlass").material_override as StandardMaterial3D
+	_check(lamp.visible == powered and is_equal_approx(lamp.light_energy, 2.1 if powered else 0.0),
+			"Porch light does not match the fuse box")
+	_check(glass.emission_enabled == powered and is_equal_approx(glass.emission_energy_multiplier, 3.0 if powered else 0.0),
+			"Lantern glass does not match the fuse box")
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+		if not Layout.playable(player.position):
+			_check(false,"Outside playable footprint")
+			return
+
+func _walk(action: String, count: int) -> void:
+	Input.action_press(action)
+	Input.action_press("run")
+	await _frames(count)
+	Input.action_release(action)
+	Input.action_release("run")
+	player.velocity = Vector3.ZERO
+
+func _use_door(expected: String, frames := 55) -> void:
+	var leaf := door.get_node("CollisionShape3D") as CollisionShape3D
+	ray.look_at(leaf.global_position)
+	ray.force_raycast_update()
+	_check(ray.get_collider() == door, "Door out of reach")
+	_check(door.get("interaction_text").begins_with(expected),"Wrong door prompt")
+	var event := InputEventAction.new()
+	event.action = "interact"
+	event.pressed = true
+	root.push_input(event)
+	event.pressed = false
+	root.push_input(event)
+	ray.rotation = Vector3.ZERO
+	await _frames(frames)
+
+func _run() -> void:
+	var intro = load("res://scripts/menu/intro_cinematic.gd")
+	intro.recap_pending = true
+	var scene := (load("res://scenes/main/arrival.tscn") as PackedScene).instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	player = scene.get_node("Player")
+	ray = player.get_node("CameraPivot/Camera3D/InteractionRay")
+	door = scene.get_node("FrontDoor")
+	var chapter := scene.get_node("ChapterOne")
+	await _frames(60)
+	_check(player.position.z > 14 and player.is_on_floor(),"Arrival spawn")
+	_check_porch(false)
+	_check(not chapter.entered_house and intro.recap_pending and chapter.hint_elapsed == 0,"Premature chapter")
+	_check(get_nodes_in_group("player_voice").size() == 1,"Duplicate player")
+	# Test the entire playable fence including the two returns to the facade.
+	chapter.safeguards = false
+	for guard in get_nodes_in_group("perimeter"):
+		guard.collision_layer = 0
+		guard.collision_mask = 0
+	for normal: Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+		var along := normal.orthogonal()
+		var length := absf(along.dot(Layout.YARD.size))
+		for i in roundi(length*10)+1:
+			var offset := clampf(.1*i,.31,length-.31)-length*.5
+			var p := Layout.YARD.get_center()+normal*(absf(normal.dot(Layout.YARD.size))*.5-.45)+along*offset
+			var pose := Transform3D(Basis.IDENTITY,Vector3(p.x,.03,p.y))
+			_check(player.test_move(pose,Vector3(normal.x,0,normal.y)*.85),"Unsealed fence or facade at %s" % p)
+	for guard in get_nodes_in_group("perimeter"):
+		guard.collision_layer = 1
+		guard.collision_mask = 1
+	chapter.safeguards = true
+	await _walk("move_forward",190)
+	_check(player.position.z > 2.65 and player.position.z < 2.8,"Closed front door")
+	await _use_door("Abrir")
+	await _walk("move_forward",39)
+	_check(chapter.entered_house and not intro.recap_pending and player.position.z < 1,"First entry")
+	_check(player.get_node("UI").active_message_text.contains("mujer"),"Missing intro recap")
+	await _use_door("Cerrar")
+	await _walk("move_backward",60)
+	_check(player.position.z < 2.1,"Closed from inside")
+	await _use_door("Abrir")
+	chapter.handle_prop("fuse_box","","")
+	_check_porch(false)
+	chapter.handle_prop("fuse_found","","")
+	_check_porch(false)
+	chapter.handle_prop("fuse_box","","")
+	await _frames(210)
+	_check_porch(true)
+	_check(chapter.flags.first_warning_heard,"Missing radio warning")
+	chapter.handle_prop("research_note_read","","")
+	var flash := player.get_node("CameraPivot/Camera3D/Flashlight")
+	flash.toggle()
+	await _walk("move_backward",80)
+	_check(player.position.z > 6,"Exit to yard")
+	_check_porch(true)
+	var elapsed: float = chapter.hint_elapsed
+	await _frames(120)
+	_check(chapter.hint_elapsed == elapsed,"Indoor hints advanced in yard")
+	await _walk("move_forward",86)
+	_check(player.position.z < 2.25,"Re-entry")
+	_check(chapter.flags.research_note_read and chapter.flags.power_restored and not flash.visible,"Lost progress")
+	_check(not chapter.has_node("Spare fuse") and scene.get_node("CeilingLamp/Light").visible,"Lost room state")
+	_check(not player.get_node("UI").active_message_text.contains("mujer"),"Repeated recap")
+	# Try closing while standing in the sweep. The leaf must return to open.
+	player.position = Vector3(Layout.DOOR,0,2.375)
+	await _frames(3)
+	await _use_door("Cerrar")
+	_check(absf(door.rotation.y)>1.5,"Door trapped player")
+	await _walk("move_backward",230)
+	_check(player.position.z > 17 and player.position.z < Layout.YARD.end.y,"Far fence")
+	await _walk("move_forward",220)
+	_check(player.position.z < 2.25,"Return from far fence")
+	_check(chapter.recoveries == 0 and current_scene == scene,"Recovery or reload crossing threshold")
+	# Start another game without skipping the film. Hold forward through
+	# the opening animation, including a pause while the leaf is moving.
+	scene.queue_free()
+	await process_frame
+	scene = (load("res://scenes/main/arrival.tscn") as PackedScene).instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	player = scene.get_node("Player")
+	ray = player.get_node("CameraPivot/Camera3D/InteractionRay")
+	door = scene.get_node("FrontDoor")
+	chapter = scene.get_node("ChapterOne")
+	await _frames(60)
+	_check(player.get_node("UI").active_message_text.contains("volver a esta casa"),"Missing arrival thought")
+	_check_porch(false)
+	await _walk("move_forward",185)
+	Input.action_press("move_forward")
+	await _use_door("Abrir",8)
+	var angle := door.rotation.y
+	scene.get_node("PauseMenu").open()
+	await _frames(15)
+	_check(angle > .1 and angle < 1.5 and is_equal_approx(door.rotation.y,angle),"Pause during swing")
+	scene.get_node("PauseMenu").close()
+	await _frames(67)
+	Input.action_release("move_forward")
+	_check(player.position.z < 1 and chapter.entered_house and chapter.recoveries == 0,"Continuous entry")
+	_check(not player.get_node("UI").active_message_text.contains("mujer"),"Unrequested recap")
+	# Finish the audio mix before shutting down the fixed-fps test tree.
+	player.get_node("ThoughtVoice").stop()
+	var deadline := Time.get_ticks_msec() + 200
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
+	scene.queue_free()
+	await process_frame
+	for error in errors: push_error(error)
+	if errors.is_empty(): print("[arrival] PASS")
+	quit(int(not errors.is_empty()))

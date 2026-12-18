@@ -17,6 +17,8 @@ Run the episode, controls and graphics checks with Godot 4.8. The intro test use
 
 ```sh
 godot --headless --path . -s res://tests/intro_voice_check.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/arrival_check.gd
+godot --headless --path . --fixed-fps 60 -s res://tests/house_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/chapter_one_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/ux_regressions_check.gd
 godot --headless --path . --fixed-fps 60 -s res://tests/reveal_check.gd
@@ -49,7 +51,7 @@ for Low, Medium and High to `user://captures` by default:
 godot --path . --resolution 1280x720 -s res://tools/capture_graphics.gd
 ```
 
-Each pose is captured with the flashlight off and on. Use separate output folders for the default unpowered interior, `--powered` and `--arrival`.
+Each pose is captured with the flashlight off and on. Use separate output folders for the default unpowered interior, `--powered`, `--arrival` and `--arrival --powered`. The last two show the porch before and after the fuse box repair.
 
 Optional capture arguments go after `--`, for example
 `--out=user://captures --presets=medium --width=1920 --height=1080`.
@@ -90,7 +92,7 @@ In game:
 - F: toggle flashlight
 - Space or Enter: skip the radio close-up
 - Configuración → Movimiento de cámara: disable bob, roll and sprint FOV changes
-- E: interact with the object shown in the contextual prompt
+- E: interact with the object shown in the contextual prompt or open and close the front door from either side
 - Esc: pause menu (Continuar, Menú principal, Salir)
 - F11: toggle fullscreen
 
@@ -130,8 +132,8 @@ site/            promotional landing page deployed to GitHub Pages
   volumetric fog and film grain independently of the window resolution.
 - Pause menu on Esc: Continuar, Menú principal (back to the boot menu) and
   Salir; the world freezes while it is open
-- Explorable 8x6 m room with doorway, exit corridor, desk, chair, door,
-  window and ceiling lamp — native primitives only
+- Walk between the yard and house without loading or resetting the chapter
+- Explorable 6 × 4.5 m entry room, gallery, kitchen, study and hidden stairwell
 - Modular FPS controller: WASD, sprint, mouse look, gravity, collision,
   normalized diagonals, independent yaw/pitch
 - Flashlight and camera interaction ray with a contextual prompt
@@ -140,7 +142,7 @@ site/            promotional landing page deployed to GitHub Pages
 - Fuse gated story: restore power, hear the hidden radio's first warning,
   read one research notebook, tune to 88.7 MHz, then inspect the family photo
 - Textured plaster, wood, metal and fabric materials with generated albedo,
-  roughness and normal maps, plus room trim and an exterior night backdrop
+  roughness and normal maps, plus room trim, a covered porch and a fenced yard surrounded by pine trees
 - Warm ceiling practical, cool moonlight through the window, a corridor fill
   light and a shaped player flashlight, with configurable shadows and
   atmospheric effects

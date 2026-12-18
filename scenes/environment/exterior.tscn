@@ -1,25 +1,30 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Material" path="res://materials/night_backdrop.tres" id="1_backdrop"]
-[ext_resource type="Material" path="res://materials/exterior_silhouette.tres" id="2_silhouette"]
+[ext_resource type="Script" path="res://scripts/world/arrival.gd" id="1_yard"]
 
-[sub_resource type="QuadMesh" id="QuadMesh_backdrop"]
-size = Vector2(7.2, 3.6)
+[sub_resource type="StandardMaterial3D" id="LanternGlass"]
+albedo_color = Color(0.27, 0.26, 0.23, 1)
+roughness = 0.32
+emission = Color(1, 0.46, 0.11, 1)
+emission_energy_multiplier = 0.0
 
-[sub_resource type="BoxMesh" id="BoxMesh_roof"]
-size = Vector3(0.3, 1.2, 1.8)
+[sub_resource type="BoxMesh" id="LanternPane"]
+size = Vector3(0.19, 0.32, 0.19)
 
 [node name="Exterior" type="Node3D"]
+script = ExtResource("1_yard")
 
-[node name="NightBackdrop" type="MeshInstance3D" parent="."]
-position = Vector3(9, 1.95, 0)
-rotation = Vector3(0, -1.5708, 0)
+[node name="PorchGlass" type="MeshInstance3D" parent="."]
+position = Vector3(1.14, 1.94, 2.72)
+mesh = SubResource("LanternPane")
+material_override = SubResource("LanternGlass")
 cast_shadow = 0
-mesh = SubResource("QuadMesh_backdrop")
-surface_material_override/0 = ExtResource("1_backdrop")
 
-[node name="RoofSilhouette" type="MeshInstance3D" parent="."]
-position = Vector3(7.6, 0.72, -2.4)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_roof")
-surface_material_override/0 = ExtResource("2_silhouette")
+[node name="PorchLight" type="OmniLight3D" parent="." groups=["graphics_quality_light"]]
+position = Vector3(1.14, 1.94, 2.88)
+visible = false
+light_energy = 0.0
+light_size = 0.12
+light_color = Color(1, 0.58, 0.28, 1)
+omni_range = 4.9
+shadow_enabled = true

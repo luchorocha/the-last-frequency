@@ -96,8 +96,7 @@ func _run_captures() -> void:
 
 	print("[capture] adapter: ", RenderingServer.get_video_adapter_name(),
 			" | renderer: ", ProjectSettings.get_setting("rendering/renderer/rendering_method"))
-	if not arrival:
-		main.get_node("ChapterOne").call("_set_scene_lighting", powered)
+	main.get_node("ChapterOne").call("_set_scene_lighting", powered)
 	var shots := POSES.duplicate()
 	if arrival:
 		shots = ARRIVAL_POSES.duplicate()

@@ -1,91 +1,222 @@
 extends Node3D
-## Playable arrival yard. The side fences funnel the player to the front door,
-## whose doorway loads the existing interior start scene.
-
-const INTERIOR_SCENE := "res://scenes/main/main.tscn"
-const THOUGHT_RETURN_HOME := preload("res://assets/audio/thoughts/return_home.wav")
+## Exterior of the same house as ChapterOne. Coordinates match the entry
+## room so the porch, the doorway slab and the lawn meet at floor level.
+const Layout = preload("res://scripts/world/house_layout.gd")
 const MAT_GROUND := preload("res://materials/ground.tres")
 const MAT_STONE := preload("res://materials/stone.tres")
-const MAT_WALL := preload("res://materials/plaster_wall.tres")
 const MAT_TIMBER := preload("res://materials/outdoor_timber.tres")
 const MAT_ROOF := preload("res://materials/roof_shingle.tres")
+const MAT_METAL := preload("res://materials/painted_metal.tres")
 const MAT_BARK := preload("res://materials/bark.tres")
 const MAT_FOLIAGE := preload("res://materials/foliage.tres")
 
-var transition_started := false
-var _materials: Dictionary = {}
+var _static: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	_build_ground_and_path()
-	_build_forest()
-	_build_house_front()
+	_build_roof()
+	_build_porch()
 	_build_fences()
-	_build_doorway_trigger()
-	_show_arrival_guidance()
-	var static_meshes: Array[MeshInstance3D] = []
-	for node in find_children("*", "MeshInstance3D", true, false):
-		static_meshes.append(node as MeshInstance3D)
-	StaticMeshBatcher.batch_meshes(self, static_meshes, "BatchedArrival")
+	StaticMeshBatcher.batch_meshes(self, _static, "BatchedYard")
+	_static.clear()
+	_build_forest()
+	_build_understory()
+
+func _box(pos: Vector3, size: Vector3, material: Material, angle := Vector3.ZERO,
+		solid_name := "") -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = UVMeshFactory.make_box(size)
+	mesh.position = pos
+	mesh.rotation = angle
+	mesh.material_override = material
+	add_child(mesh)
+	_static.append(mesh)
+	if not solid_name.is_empty():
+		_solid(solid_name, pos, size)
+
+func _solid(label: String, pos: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = pos
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 func _build_ground_and_path() -> void:
-	_add_box("Yard", Vector3(0, -0.2, 2), Vector3(100, 0.4, 100), Color.WHITE, true, MAT_GROUND)
-	# These strips sit almost level with the yard floor and overlap at the porch,
-	# leaving a continuous collision surface from the spawn point to the doorway.
-	_add_box("Front walk", Vector3(0, -0.005, -0.25), Vector3(2.0, 0.04, 14.5), Color.WHITE, false, MAT_STONE)
-	_add_box("Porch", Vector3(0, -0.005, -7.7), Vector3(3.8, 0.04, 1.7), Color.WHITE, true, MAT_TIMBER)
-	for index in 6:
-		var step_z := 4.4 - float(index) * 1.65
-		_add_box("Walk stone %02d" % index, Vector3(0, 0.014, step_z),
-				Vector3(1.55, 0.018, 0.9), Color.WHITE, false, MAT_STONE)
+	var yard := Layout.YARD
+	var center := yard.get_center()
+	_solid("Yard", Vector3(center.x,-.1,center.y), Vector3(yard.size.x,.2,yard.size.y))
+	# The forest floor stops at the house, clear of the basement stairs.
+	_box(Vector3(0,-.11,27.5), Vector3(100,.2,50), MAT_GROUND)
+	_box(Vector3(-26.625,-.11,-22.5),Vector3(46.75,.2,50),MAT_GROUND)
+	_box(Vector3(29,-.11,-22.5),Vector3(42,.2,50),MAT_GROUND)
+	_box(Vector3(5.625,-.11,-1.25),Vector3(4.75,.2,7.5),MAT_GROUND)
+	# Irregular stone pavers, starting flush with the porch.
+	for i in 17:
+		var seam := sin(i*3.71)*.23
+		for side in [-1,1]:
+			var edge: float = side*.83
+			_box(Vector3(Layout.DOOR+(edge+seam)/2,-.036,4.875+i*.75),
+					Vector3(absf(seam-edge)-.018,.078,.729),MAT_STONE)
+	_box(Vector3(0,-.05,3.5),Vector3(6.5,.09,2),MAT_TIMBER)
+	for i in 13:
+		_box(Vector3(0,-.018,2.5+(i+.5)*2/13),Vector3(6.5,.04,.148),MAT_TIMBER)
+
+func _build_roof() -> void:
+	# Both pitches extend past the ridge and the eaves. Tapered siding
+	# closes the gable behind the bargeboards.
+	var slope := .5
+	var pitch := atan(slope)
+	for side in [-1,1]:
+		var angle := Vector3(0,0,-side*pitch)
+		_box(Vector3(side*1.8,4.1,-4.7),Vector3(3.65/cos(pitch),.17,15.4),MAT_ROOF,angle)
+		_box(Vector3(side*1.8,4.08,3.04),Vector3(3.65/cos(pitch),.23,.12),MAT_TIMBER,angle)
+		_box(Vector3(side*3.57,3.13,-4.7),Vector3(.14,.25,15.5),MAT_TIMBER)
+		_box(Vector3(side*3.14,3.04,-4.7),Vector3(.24,.53,14.4),MAT_TIMBER)
+	_box(Vector3(5.58,3.02,-6.5),Vector3(5.24,.2,2.24),MAT_ROOF)
+	_box(Vector3(0,5.06,-4.7),Vector3(.24,.14,15.5),MAT_METAL)
+	for i in 16:
+		var y := 3.06 + i*.125
+		_box(Vector3(0,y,2.46),Vector3(minf(6.5,(5.07-y)*4),.13,.12),MAT_TIMBER)
+	_box(Vector3(0,3.16,2.55),Vector3(6.55,.32,.22),MAT_TIMBER)
+	_box(Vector3(0,4,2.54),Vector3(.85,.68,.09),MAT_METAL)
+	for i in 6:
+		_box(Vector3(0,3.73+i*.11,2.61),Vector3(.85,.05,.14),MAT_TIMBER,Vector3(.24,0,0))
+	for x in [-.47,.47]:
+		_box(Vector3(x,4,2.58),Vector3(.09,.8,.15),MAT_TIMBER)
+	_box(Vector3(-2.17,4.58,-.8),Vector3(.68,1.75,.78),MAT_STONE)
+	_box(Vector3(-2.17,5.43,-.8),Vector3(.84,.16,.94),MAT_STONE)
+	_box(Vector3(-2.17,5.57,-.8),Vector3(.54,.15,.62),MAT_METAL)
+
+func _build_porch() -> void:
+	# Cover the exposed edge of the interior ceiling above the facade.
+	_box(Vector3(0,Layout.HEIGHT+.1,2.55),Vector3(6.5,.21,.12),MAT_TIMBER)
+	_box(Vector3(0,2.82,3.66),Vector3(6.96,.15,2.57),MAT_ROOF,Vector3(.18,0,0))
+	_box(Vector3(0,2.56,4.37),Vector3(6.8,.23,.22),MAT_TIMBER)
+	for x: float in [-3.08,.94,3.08]:
+		_box(Vector3(x,1.25,4.37),Vector3(.18,2.5,.18),MAT_TIMBER,Vector3.ZERO,"Porch post")
+		_box(Vector3(x,.18,4.37),Vector3(.27,.36,.27),MAT_STONE)
+		_box(Vector3(x,2.37,4.37),Vector3(.31,.16,.31),MAT_TIMBER)
+		_box(Vector3(x,2.71,3.5),Vector3(.16,.18,2.16),MAT_TIMBER,Vector3(.18,0,0))
+		for side in [-1,1]:
+			if absf(x+side*.48)<3.2:
+				_box(Vector3(x+side*.32,2.23,4.37),Vector3(.86,.115,.13),MAT_TIMBER,Vector3(0,0,side*.72))
+	for y in [.14,.88]:
+		_box(Vector3(-1.07,y,4.37),Vector3(4.02,.09,.12),MAT_TIMBER)
+	for i in 19:
+		_box(Vector3(-2.87+i*.2,.51,4.37),Vector3(.055,.72,.055),MAT_TIMBER)
+	_solid("Porch balustrade",Vector3(-1.07,.46,4.37),Vector3(4.02,.92,.12))
+	# Bench and a pair of louvered shutters under the front window.
+	for side in [-1,1]:
+		_box(Vector3(-1+side*.81,.21,2.92),Vector3(.12,.42,.44),MAT_TIMBER)
+		var x: float = -1+side*1.03
+		_box(Vector3(x,1.6,2.54),Vector3(.56,1.46,.08),MAT_TIMBER)
+		for i in 11:
+			_box(Vector3(x,1+i*.12,2.6),Vector3(.47,.085,.06),MAT_TIMBER,Vector3(.28,0,0))
+	_box(Vector3(-1,.45,2.92),Vector3(1.95,.1,.47),MAT_TIMBER,Vector3.ZERO,"Bench")
+	_box(Vector3(-1,.69,2.71),Vector3(1.95,.4,.08),MAT_TIMBER,Vector3.ZERO,"Backrest")
+	for x in [-1.69,-.31]:
+		_box(Vector3(x,1.6,2.53),Vector3(.1,1.5,.09),MAT_TIMBER)
+	for y in [.9,2.3]:
+		_box(Vector3(-1,y,2.54),Vector3(1.48,.1,.14),MAT_TIMBER)
+	_build_lantern_frame()
+
+func _build_lantern_frame() -> void:
+	# The switchable glass and light live in exterior.tscn, outside the batch.
+	var start := _static.size()
+	_box(Vector3(1.14,1.94,2.56),Vector3(.15,.42,.13),MAT_METAL)
+	for y in [1.76,2.12]:
+		_box(Vector3(1.14,y,2.72),Vector3(.29,.05,.29),MAT_METAL)
+	for x in [1.04,1.24]:
+		_box(Vector3(x,1.94,2.82),Vector3(.018,.32,.018),MAT_METAL)
+	# The lantern emits light. Exclude its own housing from the shadow pass
+	# so the offset point source doesn't project a giant box onto the plaster.
+	for i in range(start,_static.size()):
+		_static[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _build_fences() -> void:
+	var yard := Layout.YARD
+	for side in [-1,1]:
+		var corner := Vector3(side*yard.size.x/2,0,yard.position.y)
+		_fence(Vector3(side*3.25,0,yard.position.y),corner)
+		_fence(corner,corner+Vector3.BACK*yard.size.y)
+	_fence(Vector3(yard.position.x,0,yard.end.y),Vector3(yard.end.x,0,yard.end.y))
+
+func _fence(start: Vector3, end: Vector3) -> void:
+	var span := (end-start).abs()
+	var center := (end+start)/2
+	var count := ceili(span.length()/1.6)
+	_solid("Fence",center+Vector3.UP*.69,span+Vector3(.15,1.38,.15))
+	for i in count+1:
+		var p := start.lerp(end,float(i)/count)
+		if absf(p.x) == Layout.YARD.end.x and span.z == 0:
+			continue
+		_box(p+Vector3.UP*.71,Vector3(.14,1.42,.14),MAT_TIMBER)
+		_box(p+Vector3.UP*1.43,Vector3(.19,.06,.19),MAT_TIMBER)
+	for y in [.28,.79,1.28]:
+		_box(center+Vector3.UP*y,span+Vector3(.08,.12,.08),MAT_TIMBER)
 
 func _build_forest() -> void:
 	# Keep the immediate yard open while surrounding the house and the approach
 	# with uneven rows of low-poly pines.
-	var trees: Array[Vector3] = [
-		Vector3(-8.5, 0, -12), Vector3(8.5, 0, -12),
-		Vector3(-12, 0, -18), Vector3(13, 0, -20),
-		Vector3(-18, 0, -12), Vector3(19, 0, -16),
-		Vector3(-10, 0, -3), Vector3(11, 0, -2),
-		Vector3(-16, 0, 3), Vector3(17, 0, 5),
-		Vector3(-9, 0, 13), Vector3(10, 0, 14),
-		Vector3(-17, 0, 20), Vector3(16, 0, 19),
-		Vector3(-24, 0, -27), Vector3(-17, 0, -31), Vector3(-8, 0, -29),
-		Vector3(7, 0, -32), Vector3(17, 0, -28), Vector3(25, 0, -32),
-		Vector3(-27, 0, -4), Vector3(27, 0, -10),
-		Vector3(-26, 0, 14), Vector3(25, 0, 16),
-		Vector3(-25, 0, 31), Vector3(-16, 0, 35), Vector3(-7, 0, 32),
-		Vector3(8, 0, 35), Vector3(17, 0, 32), Vector3(26, 0, 36),
-	]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1987
+	var trees: Array[Vector3] = []
+	for i in 180:
+		var x := rng.randf_range(-36,36)
+		var z := rng.randf_range(-26,43)
+		if absf(x) > 9.5 or z > 20 or z < -15:
+			trees.append(Vector3(x,0,z))
+	for side in [-1,1]:
+		for i in 10:
+			trees.append(Vector3(side*rng.randf_range(7.8,10.3),0,1.2+i*2.3+rng.randf_range(-.65,.65)))
 	var trunk_transforms: Array = []
-	var crown_transforms: Array = [[], [], []]
-	for index in trees.size():
-		var origin: Vector3 = trees[index]
-		var tree_height: float = 8.0 + float((index * 7) % 5)
-		var trunk_height := tree_height * 0.48
-		trunk_transforms.append(Transform3D(Basis.from_scale(Vector3(1.0, trunk_height, 1.0)),
-				Vector3(origin.x, trunk_height * 0.5, origin.z)))
-		for tier in 3:
-			var cone_height := tree_height * (0.48 - float(tier) * 0.055)
-			var radius := tree_height * (0.22 - float(tier) * 0.035)
-			var crown_center := tree_height * (0.48 + float(tier) * 0.18) + cone_height * 0.28
-			crown_transforms[tier].append(Transform3D(Basis.from_scale(Vector3(radius, cone_height, radius)),
-					Vector3(origin.x, crown_center, origin.z)))
+	var crown_transforms: Array = []
+	for origin in trees:
+		var height := rng.randf_range(6.5,13)
+		var trunk_height := height * .85
+		var width := rng.randf_range(.72,1.08)
+		trunk_transforms.append(Transform3D(Basis.from_scale(Vector3(width,trunk_height,width)),
+				origin + Vector3.UP*trunk_height*.5))
+		var scale := Vector3(height*width,height,height*width)
+		crown_transforms.append(Transform3D(Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(scale),origin))
 	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.13
-	trunk.bottom_radius = 0.25
-	trunk.height = 1.0
+	trunk.top_radius = .04
+	trunk.bottom_radius = .23
+	trunk.height = 1
 	trunk.radial_segments = 7
 	_add_multimesh("PineTrunks", trunk, MAT_BARK, trunk_transforms)
-	for tier in 3:
-		var crown := CylinderMesh.new()
-		crown.top_radius = 0.015
-		crown.bottom_radius = 1.0
-		crown.height = 1.0
-		crown.radial_segments = 7
-		_add_multimesh("PineCrowns%d" % tier, crown, MAT_FOLIAGE, crown_transforms[tier],
-				GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_multimesh("PineCrowns",_pine_mesh(rng),MAT_FOLIAGE,crown_transforms,
+			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-func _add_multimesh(mesh_name: String, mesh: PrimitiveMesh, material: Material,
+# A shared crown of irregular, overlapping boughs. Model at unit height,
+# then rotate and scale per tree to vary the silhouette for one draw call.
+func _pine_mesh(rng: RandomNumberGenerator) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for tier in 10:
+		var level := .18+tier*.077
+		var radius := .235*(1.0-tier*.086)
+		var peak := Vector3.UP*minf(1,level+.235)
+		for branch in 12:
+			var angle := (branch+tier*.37)*TAU/12
+			var radial := Vector3(cos(angle),0,sin(angle))
+			var tangent := radial.cross(Vector3.UP)
+			var reach := radius*rng.randf_range(.76,1.14)
+			var tip := radial*reach + Vector3.UP*(level+rng.randf_range(-.045,.045))
+			var base := radial*radius*.45 + Vector3.UP*(level+.065)
+			var half_width := tangent*radius*.32
+			for point: Vector3 in [peak,base-half_width,tip, peak,tip,base+half_width]:
+				surface.set_uv(Vector2(point.dot(tangent)*4,point.y*3))
+				surface.add_vertex(point)
+	surface.generate_normals()
+	surface.generate_tangents()
+	return surface.commit()
+
+func _add_multimesh(mesh_name: String, mesh: Mesh, material: Material,
 		transforms: Array, cast_shadow: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MultiMeshInstance3D:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -101,155 +232,58 @@ func _add_multimesh(mesh_name: String, mesh: PrimitiveMesh, material: Material,
 	add_child(instance)
 	return instance
 
-func _build_house_front() -> void:
-	# A low, plain facade with the doorway left open so the trigger can be crossed.
-	_add_box("Facade left", Vector3(-3.2, 2.0, -8.5), Vector3(4.6, 4.0, 0.38), Color.WHITE, true, MAT_WALL)
-	_add_box("Facade right", Vector3(3.2, 2.0, -8.5), Vector3(4.6, 4.0, 0.38), Color.WHITE, true, MAT_WALL)
-	_add_box("Facade above doorway", Vector3(0, 3.12, -8.5), Vector3(1.8, 1.76, 0.38), Color.WHITE, true, MAT_WALL)
+func _build_understory() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 331
+	var leaves: Array = []
+	var rocks: Array = []
+	for i in 460:
+		var p := Vector3(rng.randf_range(-10,10),0,rng.randf_range(3,20))
+		if absf(p.x) < 6.45 and p.z < 17.45:
+			continue
+		var radius := rng.randf_range(.25,.94)
+		var scale := Vector3(radius,radius*rng.randf_range(.55,1.3),radius*.85)
+		leaves.append(Transform3D(Basis(Vector3.UP,i).scaled(scale),p))
+	for i in 100:
+		var p := Vector3(Layout.DOOR+(-1 if i%2 else 1)*rng.randf_range(.98,1.45),0,rng.randf_range(5,17))
+		var radius := rng.randf_range(.04,.16)
+		rocks.append(Transform3D(Basis(Vector3.UP,i).scaled(Vector3(radius,.045,radius*.8)),p))
+	var grass: Array = []
+	for i in 1000:
+		var p := Vector3(rng.randf_range(-6.5,6.5),0,rng.randf_range(2.5,17.5))
+		var path_distance := absf(p.x-Layout.DOOR)
+		if (p.z < 4.58 and absf(p.x) < 3.29) or path_distance < .9:
+			continue
+		var size := rng.randf_range(.05,.22)
+		if absf(p.x) > 5.4 or p.z > 16.5:
+			size *= 1.85
+		if path_distance > 1.5 and absf(p.x) < 5.4:
+			size *= .55
+		grass.append(Transform3D(Basis(Vector3.UP,i).scaled(Vector3.ONE*size),p))
+	_add_multimesh("Grass",_grass_mesh(),MAT_FOLIAGE,grass,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var mesh := SphereMesh.new()
+	mesh.radius = 1
+	mesh.height = 2
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	_add_multimesh("Undergrowth",mesh,MAT_FOLIAGE,leaves,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_multimesh("Gravel",mesh,MAT_STONE,rocks,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
-	# Simple pitched roof silhouette and front eaves.
-	_add_visual_box("Roof left", Vector3(-2.65, 4.15, -8.5), Vector3(5.9, 0.28, 0.68),
-			Color.WHITE, Vector3(0, 0, -0.31), false, MAT_ROOF)
-	_add_visual_box("Roof right", Vector3(2.65, 4.15, -8.5), Vector3(5.9, 0.28, 0.68),
-			Color.WHITE, Vector3(0, 0, 0.31), false, MAT_ROOF)
-	_add_visual_box("Front eaves", Vector3(0, 3.92, -8.08), Vector3(11.3, 0.22, 0.88), Color.WHITE,
-			Vector3.ZERO, false, MAT_TIMBER)
-
-	# Door frame, an ajar leaf on the left, and two dark front windows.
-	_add_visual_box("Door jamb left", Vector3(-1.0, 1.1, -8.19), Vector3(0.12, 2.2, 0.12), Color.WHITE,
-			Vector3.ZERO, false, MAT_TIMBER)
-	_add_visual_box("Door jamb right", Vector3(1.0, 1.1, -8.19), Vector3(0.12, 2.2, 0.12), Color.WHITE,
-			Vector3.ZERO, false, MAT_TIMBER)
-	_add_visual_box("Door lintel", Vector3(0, 2.22, -8.19), Vector3(2.12, 0.12, 0.12), Color.WHITE,
-			Vector3.ZERO, false, MAT_TIMBER)
-	_add_visual_box("Dark entry", Vector3(0, 1.08, -9.14), Vector3(1.7, 2.05, 0.04), Color(0.012, 0.012, 0.016))
-	_add_visual_box("Open front door", Vector3(-0.91, 1.08, -8.88), Vector3(0.1, 2.08, 1.5), Color.WHITE,
-			Vector3.ZERO, false, MAT_TIMBER)
-	_add_visual_box("Left window", Vector3(-2.65, 2.15, -8.27), Vector3(1.45, 1.15, 0.045), Color(0.025, 0.035, 0.05))
-	_add_visual_box("Right window", Vector3(2.65, 2.15, -8.27), Vector3(1.45, 1.15, 0.045), Color(0.025, 0.035, 0.05))
-	_add_visual_box("Left window divider", Vector3(-2.65, 2.15, -8.22), Vector3(0.045, 1.15, 0.04), Color.WHITE,
-			Vector3.ZERO, false, MAT_TIMBER)
-	_add_visual_box("Right window divider", Vector3(2.65, 2.15, -8.22), Vector3(0.045, 1.15, 0.04), Color.WHITE,
-			Vector3.ZERO, false, MAT_TIMBER)
-
-	_add_box("Porch post left", Vector3(-1.55, 1.45, -7.65), Vector3(0.16, 2.9, 0.16), Color.WHITE, true, MAT_TIMBER)
-	_add_box("Porch post right", Vector3(1.55, 1.45, -7.65), Vector3(0.16, 2.9, 0.16), Color.WHITE, true, MAT_TIMBER)
-	_add_visual_box("Porch lamp", Vector3(1.42, 2.72, -8.16), Vector3(0.22, 0.3, 0.18), Color(0.8, 0.45, 0.2), Vector3.ZERO, true)
-	var lamp := OmniLight3D.new()
-	lamp.name = "PorchLight"
-	lamp.position = Vector3(1.4, 2.65, -7.75)
-	lamp.light_color = Color(1.0, 0.62, 0.32)
-	lamp.light_energy = 1.6
-	lamp.omni_range = 6.0
-	lamp.shadow_enabled = true
-	lamp.add_to_group("graphics_quality_light")
-	add_child(lamp)
-
-func _build_fences() -> void:
-	# Continuous collision rails keep the player in the yard lane; spaced posts
-	# retain the look of a basic wooden picket fence.
-	var post_transforms: Array = []
-	var rail_transforms: Array = []
-	for side in [-1.0, 1.0]:
-		var x: float = float(side) * 3.05
-		_add_collision_barrier("Fence boundary", Vector3(x, 0.82, 1.0), Vector3(0.16, 1.64, 19.0))
-		for post_index in 20:
-			var z := -8.0 + float(post_index) * 0.95
-			post_transforms.append(Transform3D(Basis.from_scale(Vector3(0.14, 1.56, 0.14)), Vector3(x, 0.78, z)))
-		for rail_y in [0.3, 1.05, 1.46]:
-			rail_transforms.append(Transform3D(Basis.from_scale(Vector3(0.12, 0.12, 19.0)), Vector3(x, rail_y, 1.0)))
-	# Close the far edge of the yard so the player cannot walk around the ends
-	# of the side fences and bypass the house entrance.
-	_add_collision_barrier("Back fence boundary", Vector3(0, 0.82, 10.5), Vector3(6.1, 1.64, 0.16))
-	for post_index in 7:
-		var x := -3.0 + float(post_index) * 1.0
-		post_transforms.append(Transform3D(Basis.from_scale(Vector3(0.14, 1.56, 0.14)), Vector3(x, 0.78, 10.5)))
-	for rail_y in [0.3, 1.05, 1.46]:
-		rail_transforms.append(Transform3D(Basis.from_scale(Vector3(6.1, 0.12, 0.12)), Vector3(0, rail_y, 10.5)))
-	var post_mesh := BoxMesh.new()
-	post_mesh.size = Vector3.ONE
-	var rail_mesh := BoxMesh.new()
-	rail_mesh.size = Vector3.ONE
-	_add_multimesh("FencePosts", post_mesh, _material(Color(0.12, 0.09, 0.065)), post_transforms)
-	_add_multimesh("FenceRails", rail_mesh, _material(Color(0.14, 0.105, 0.075)), rail_transforms)
-
-func _build_doorway_trigger() -> void:
-	var doorway := Area3D.new()
-	doorway.name = "FrontDoorway"
-	doorway.position = Vector3(0, 1.1, -8.45)
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.9, 2.3, 1.4)
-	var collision := CollisionShape3D.new()
-	collision.shape = shape
-	doorway.add_child(collision)
-	doorway.body_entered.connect(_on_doorway_body_entered)
-	add_child(doorway)
-
-func _on_doorway_body_entered(body: Node3D) -> void:
-	if transition_started or body.name != "Player":
-		return
-	transition_started = true
-	SceneTransition.change_scene(INTERIOR_SCENE)
-
-func _show_arrival_guidance() -> void:
-	await get_tree().create_timer(0.8).timeout
-	if is_inside_tree() and not preload("res://scripts/menu/intro_cinematic.gd").recap_pending:
-		get_tree().call_group("player_voice", "narrate_thought", THOUGHT_RETURN_HOME,
-			"Nunca pensé que fuera a volver a esta casa.")
-
-func _add_box(box_name: String, pos: Vector3, size: Vector3, color: Color,
-		collision_enabled := true, surface_material: Material = null) -> StaticBody3D:
-	var body := StaticBody3D.new()
-	body.name = box_name
-	body.position = pos
-	var instance := MeshInstance3D.new()
-	instance.mesh = UVMeshFactory.make_box(size)
-	instance.material_override = surface_material if surface_material != null else _material(color)
-	if box_name == "Yard" or box_name == "Front walk" or box_name.begins_with("Walk stone"):
-		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	body.add_child(instance)
-	if collision_enabled:
-		var collision := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = size
-		collision.shape = shape
-		body.add_child(collision)
-	add_child(body)
-	return body
-
-func _add_collision_barrier(barrier_name: String, pos: Vector3, size: Vector3) -> void:
-	var barrier := StaticBody3D.new()
-	barrier.name = barrier_name
-	barrier.position = pos
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = size
-	collision.shape = shape
-	barrier.add_child(collision)
-	add_child(barrier)
-
-func _add_visual_box(box_name: String, pos: Vector3, size: Vector3, color: Color,
-		angles := Vector3.ZERO, emissive := false, surface_material: Material = null) -> void:
-	var instance := MeshInstance3D.new()
-	instance.name = box_name
-	instance.position = pos
-	instance.rotation = angles
-	instance.mesh = UVMeshFactory.make_box(size)
-	instance.material_override = surface_material if surface_material != null else _material(color, emissive)
-	if box_name == "Dark entry" or box_name.to_lower().contains("window"):
-		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(instance)
-
-func _material(color: Color, emissive := false) -> StandardMaterial3D:
-	var key := "%s:%s" % [color.to_html(true), str(emissive)]
-	if _materials.has(key):
-		return _materials[key] as StandardMaterial3D
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.94
-	if emissive:
-		material.emission_enabled = true
-		material.emission = color
-		material.emission_energy_multiplier = 2.0
-	_materials[key] = material
-	return material
+func _grass_mesh() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 9:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,i*2.4)
+		var base := axis*(i*.07)-Vector3.UP*.2
+		var side := axis.cross(Vector3.UP)*.14
+		var tip := base+Vector3.UP*(1.23-i*.06)+axis*(i*.12)
+		for face in [-1,1]:
+			surface.set_uv(Vector2.ZERO)
+			surface.add_vertex(tip)
+			surface.set_uv(Vector2.DOWN)
+			surface.add_vertex(base+side*face)
+			surface.set_uv(Vector2.ONE)
+			surface.add_vertex(base-side*face)
+	surface.generate_normals()
+	surface.generate_tangents()
+	return surface.commit()

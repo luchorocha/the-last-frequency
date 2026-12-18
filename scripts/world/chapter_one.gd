@@ -2,10 +2,14 @@ extends Node3D
 ## Chapter one extension. All narrative props use the project's interact(actor)
 ## contract; chapter flags live here so revisits and repeated inspection are safe.
 
+const Layout = preload("res://scripts/world/house_layout.gd")
+var last_safe := Layout.START
+var entered_house := false
+var recoveries := 0
 const InteractableScript = preload("res://scripts/world/chapter_prop.gd")
 const MAT_FLOOR := preload("res://materials/floor_wood.tres")
 const MAT_WALL := preload("res://materials/plaster_wall.tres")
-const MAT_CEILING := preload("res://materials/plaster_ceiling.tres")
+const MAT_CEILING := preload("res://materials/ceiling_boards.tres")
 const MAT_WOOD := preload("res://materials/furniture_wood.tres")
 const MAT_OUTDOOR_WOOD := preload("res://materials/outdoor_timber.tres")
 const MAT_METAL := preload("res://materials/painted_metal.tres")
@@ -93,21 +97,35 @@ func _ready() -> void:
 	static_batch_meshes.clear()
 	_batching_static_visuals = false
 	_set_scene_lighting(false)
-	_add_prop("Clock", Vector3(3.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
-	family_photographs_body = _add_prop("Family photographs", Vector3(3.88, 1.55, -9.8), "Examinar la foto familiar", "", "photographs_examined")
-	_add_prop("Brian photograph", Vector3(3.88, 1.55, -8.45), "Examinar la foto del río", "", "brian_photo")
-	hidden_button_body = _add_prop("Hidden button", Vector3(3.93, 1.55, -9.8), "Presionar el botón", "", "hidden_button")
-	spare_fuse_body = _add_prop("Spare fuse", Vector3(-3.68, 0.798, -1.0), "Tomar el fusible", "", "fuse_found")
-	_add_prop("Fuse box", Vector3(-3.0, 1.5, -15.2), "Revisar la caja de fusibles", "", "fuse_box")
-	_add_prop("Research notebook", Vector3(-2.0, 0.835, -19.2), "Leer el cuaderno", "", "research_note_read")
+	_add_prop("Clock", Vector3(2.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
+	family_photographs_body = _add_prop("Family photographs", Vector3(2.88, 1.55, -5.15), "Examinar la foto familiar", "", "photographs_examined")
+	_add_prop("Brian photograph", Vector3(2.88, 1.55, -3.65), "Examinar la foto del río", "", "brian_photo")
+	hidden_button_body = _add_prop("Hidden button", Vector3(2.92, 1.55, -5.15), "Presionar el botón", "", "hidden_button")
+	spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.68, 0.798, -1.0), "Tomar el fusible", "", "fuse_found")
+	_add_prop("Fuse box", Vector3(-2.57, 1.5, -6.6), "Revisar la caja de fusibles", "", "fuse_box")
+	_add_prop("Research notebook", Layout.DESK + Vector3(-.2,.835,.35), "Leer el cuaderno", "", "research_note_read")
 	hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
 	hidden_radio.name="HiddenShortwaveRadio"
-	hidden_radio.position=Vector3(-1.15,.83,-19.95)
+	hidden_radio.position=Layout.DESK + Vector3(.65,.83,-.4)
 	add_child(hidden_radio)
-	hidden_panel_body = _add_prop("Hidden panel", Vector3(4.1, 1.05, -11.6), "Examinar el panel", "", "hidden_access_revealed")
-	_add_prop("Basement stair", Vector3(6.82, -0.74, -11.6), "Bajar los últimos escalones", "", "chapter_completed")
-	_add_prop("Keys", Vector3(3.945, 1.28, -.55), "Examinar los llaveros", "Las llaves de los dos. Papá nunca salía sin las suyas.", "keys")
-	_add_prop("Dinner", Vector3(-2, .865, -13.5), "Examinar la mesa", "Dos platos. El café está frío. Ni siquiera levantaron la mesa.", "dinner")
+	hidden_panel_body = _add_prop("Hidden panel", Vector3(3.075, 1.05, -6.5), "Examinar el panel", "", "hidden_access_revealed")
+	_add_prop("Basement stair", Vector3(7.1, -0.74, -6.5), "Bajar los últimos escalones", "", "chapter_completed")
+	_add_prop("Keys", Vector3(2.95, 1.28, 1.25), "Examinar los llaveros", "Las llaves de los dos. Papá nunca salía sin las suyas.", "keys")
+	_add_prop("Dinner", Layout.TABLE + Vector3.UP*.865, "Examinar la mesa", "Dos platos. El café está frío. Ni siquiera levantaron la mesa.", "dinner")
+	last_safe = player_body.position
+	if Layout.inside(player_body.position):
+		_enter_house()
+	else:
+		_arrival_guidance()
+
+func _arrival_guidance() -> void:
+	await get_tree().create_timer(.8, false).timeout
+	if not entered_house and not Intro.recap_pending:
+		player_body.narrate_thought(preload("res://assets/audio/thoughts/return_home.wav"),
+				"Nunca pensé que fuera a volver a esta casa.")
+
+func _enter_house() -> void:
+	entered_house = true
 	_show_initial_guidance.call_deferred()
 
 func _show_initial_guidance() -> void:
@@ -119,7 +137,7 @@ func _show_initial_guidance() -> void:
 		await get_tree().create_timer(wait_time, false).timeout
 	else:
 		await get_tree().create_timer(0.8, false).timeout
-	if not flags.fuse_found and hud.active_message_text.is_empty():
+	if Layout.inside(player_body.position) and not flags.fuse_found and hud.active_message_text.is_empty():
 		hud.show_message("WASD: moverte · mouse: mirar · F: linterna · E: interactuar.", 4.0)
 
 func _think(key: String) -> void:
@@ -138,9 +156,9 @@ func _objective() -> String:
 	return "stairs"
 
 func _process(delta: float) -> void:
-	if flags.chapter_completed:
+	if flags.chapter_completed or not entered_house or not Layout.inside(player_body.position):
 		return
-	if player_body.position.z < -17.25 and player_body.position.x < 1:
+	if Layout.STUDY.has_point(Vector2(player_body.position.x, player_body.position.z)):
 		flags.study_discovered = true
 	var objective := _objective()
 	if objective != hint_objective:
@@ -217,46 +235,106 @@ func _input(event: InputEvent) -> void:
 			_close_radio()
 			get_viewport().set_input_as_handled()
 
+var safeguards := true
+
+func _physics_process(_delta: float) -> void:
+	if not entered_house and Layout.ENTRY.has_point(Vector2(player_body.position.x, player_body.position.z)):
+		_enter_house()
+	if not safeguards:
+		return
+	if not Layout.playable(player_body.position):
+		recoveries += 1
+		push_warning("Outside house at %s" % player_body.position)
+		player_body.position = last_safe
+		player_body.velocity = Vector3.ZERO
+	elif player_body.is_on_floor():
+		last_safe = player_body.position
+
+func _wall(n: String, x: float, z: float, w: float, d: float, bottom := 0.0) -> void:
+	_box(n, Vector3(x,(Layout.HEIGHT+bottom)/2,z), Vector3(w,Layout.HEIGHT-bottom,d),MAT_WALL)
+	if bottom != 0:
+		return
+	for trim in [Vector2(.06,.12),Vector2(2.69,.07)]:
+		_add_box_visual(self,n+"Trim",Vector3(x,trim.x,z),Vector3(w+.04,trim.y,d+.04),MAT_WOOD)
+
+func _slab(n: String, area: Rect2) -> void:
+	var center := area.get_center()
+	var size := Vector3(area.size.x,.2,area.size.y)
+	_box(n+" floor",Vector3(center.x,-.1,center.y),size,MAT_FLOOR)
+	_box(n+" ceiling",Vector3(center.x,Layout.HEIGHT+.1,center.y),size,MAT_CEILING)
+
+func _doorway(label: String, center: Vector3, axis: Vector3, start: float, end: float) -> void:
+	var normal := Vector3(axis.z,0,axis.x)
+	var span := center.dot(axis)
+	for signum in [-1,1]:
+		var edge := start if signum < 0 else end
+		var length := absf(edge-span)-.5
+		var pos: Vector3 = center + axis*signum*(.5+length/2)
+		var size := axis*length+normal*.15
+		_wall(label+str(signum),pos.x,pos.z,size.x,size.z)
+		for face in [-1,1]:
+			var jamb: Vector3 = center + axis*signum*.535 + normal*face*.09
+			_add_box_visual(self,label+"Casing",jamb+Vector3.UP*1.05,axis*.07+normal*.045+Vector3.UP*2.1,MAT_WOOD)
+		var lintel: Vector3 = center + normal*signum*.09 + Vector3.UP*2.14
+		_add_box_visual(self,label+"Lintel",lintel,axis*1.14+normal*.045+Vector3.UP*.08,MAT_WOOD)
+	var header := axis + normal*.15
+	_wall(label+" header",center.x,center.z,header.x,header.z,2.1)
+
 func _build_wings() -> void:
-	# Extension from the original bedroom corridor. Open thresholds keep navigation legible.
-	_box("Hall floor", Vector3(2.5,-0.12,-14.025), Vector3(3,0.24,15.75), MAT_FLOOR)
-	_box("Hall ceiling", Vector3(2.5,3.08,-14.025), Vector3(3,0.2,15.75), MAT_CEILING)
-	# West wall sections leave clear doorways into the kitchen and study.
-	_box("Hall west north", Vector3(1,1.5,-8.375), Vector3(.12,3,4.25), MAT_WALL)
-	_box("Hall west middle", Vector3(1,1.5,-16.75), Vector3(.12,3,1.0), MAT_WALL)
-	_box("Hall east north", Vector3(4,1.5,-8.375), Vector3(.12,3,4.25), MAT_WALL)
-	_box("Hall east south", Vector3(4,1.5,-17.25), Vector3(.12,3,9.1), MAT_WALL)
-	_box("Hidden doorway header", Vector3(4,2.55,-11.6), Vector3(.12,.9,2.2), MAT_WALL)
-	_box("Hall end", Vector3(2.5,1.5,-21.8), Vector3(3,3,.12), MAT_WALL)
-	# Kitchen shell; the west, north and south sides close the room. Its east
-	# side opens to the hall and its floor overlaps the threshold to avoid seams.
-	_box("Kitchen floor", Vector3(-1.22,-.12,-13.875), Vector3(4.56,.24,6.75), MAT_FLOOR)
-	_box("Kitchen ceiling", Vector3(-1.22,3.08,-13.875), Vector3(4.56,.2,6.75), MAT_CEILING)
-	_box("Kitchen west wall", Vector3(-3.5,1.5,-13.875), Vector3(.12,3,6.75), MAT_WALL)
-	_box("Kitchen north wall", Vector3(-1.22,1.5,-10.5), Vector3(4.56,3,.12), MAT_WALL)
-	_box("Kitchen study divider", Vector3(-1.22,1.5,-17.25), Vector3(4.56,3,.12), MAT_WALL)
-	# Study is sealed at its west and far sides, with a flush floor/ceiling join.
-	_box("Study floor", Vector3(-1.22,-.12,-19.525), Vector3(4.56,.24,4.55), MAT_FLOOR)
-	_box("Study ceiling", Vector3(-1.22,3.08,-19.525), Vector3(4.56,.2,4.55), MAT_CEILING)
-	_box("Study west wall", Vector3(-3.5,1.5,-19.525), Vector3(.12,3,4.55), MAT_WALL)
-	_box("Study far wall", Vector3(-1.22,1.5,-21.8), Vector3(4.56,3,.12), MAT_WALL)
-	# Small service space behind the newly opened panel; the first steps descend out of sight.
-	# Leave a full-width stairwell cutout so the stairs descend below the upper floor.
-	_box("Service entry landing", Vector3(4.2,-.12,-10.5), Vector3(.7,.24,4.4), MAT_STONE)
-	_box("Service floor north", Vector3(5.88,-.12,-9.65), Vector3(3.04,.24,2.7), MAT_STONE)
-	_box("Service floor south", Vector3(5.88,-.12,-12.45), Vector3(3.04,.24,.5), MAT_STONE)
-	_box("Service ceiling", Vector3(5.625,3.08,-10.5), Vector3(3.55,.2,4.4), MAT_CEILING)
-	_box("Service far wall", Vector3(7.35,.9,-10.5), Vector3(.12,4.2,4.4), MAT_WALL)
-	_box("Service north wall", Vector3(5.625,.9,-8.3), Vector3(3.55,4.2,.12), MAT_WALL)
-	_box("Service south wall", Vector3(5.625,.9,-12.7), Vector3(3.55,4.2,.12), MAT_WALL)
+	_slab("Hall",Layout.HALL.grow_side(SIDE_LEFT,.15))
+	_slab("Kitchen",Layout.KITCHEN)
+	_slab("Study",Layout.STUDY.grow_side(SIDE_BOTTOM,.15))
+	_wall("Kitchen west",-3.125,-5,.25,5)
+	_wall("Kitchen back",-1.175,-7.575,4.15,.15)
+	_wall("Study west",-2.175,-9.725,.25,4.15)
+	_wall("Study back",.45,-11.775,5.5,.25)
+	_wall("Study east",3.075,-9.425,.25,4.45)
+	_doorway("Study",Vector3(Layout.DOOR,0,-7.575),Vector3.RIGHT,.9,2.95)
+	_doorway("Kitchen",Vector3(1.275,0,-4.9),Vector3.BACK,-7.5,-2.5)
+	_wall("Gallery",3.075,-4.15,.25,3.3)
+	_wall("Panel header",3.075,-6.5,.25,1.4,2.1)
+	_box("Service landing",Vector3(3.675,-.1,-6.5),Vector3(1.45,.2,1.4),MAT_STONE)
+	_box("Service ceiling",Vector3(5.325,2.9,-6.5),Vector3(4.75,.2,1.4),MAT_CEILING)
+	_wall("Service north",5.45,-7.325,4.5,.25,-1.1)
+	_wall("Service south",5.45,-5.675,4.5,.25,-1.1)
+	_wall("Service end",7.825,-6.5,.25,1.9,-1.1)
+	# Secondary perimeter behind the exterior masonry.
+	for span: Vector4 in [Vector4(-3.35,-2.6,.1,10.5),
+			Vector4(-2.7,-7.85,1.5,.1),Vector4(-2.4,-10,.1,4.4),Vector4(.5,-12,6,.1),
+			Vector4(3.35,-9.7,.1,4.7),Vector4(5.7,-7.55,4.8,.1),Vector4(8,-6.5,.1,2.2),
+			Vector4(5.7,-5.45,4.8,.1),Vector4(3.35,-1.45,.1,8.2)]:
+		var guard := StaticBody3D.new()
+		guard.name = "Perimeter"
+		guard.position = Vector3(span.x,.8,span.y)
+		var col := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(span.z,4,span.w)
+		col.shape = shape
+		guard.add_child(col)
+		add_child(guard)
+		guard.add_to_group("perimeter")
 	_build_stairs()
 	_build_kitchen_table()
 	_build_kitchen_dressing()
 	_build_study_desk()
-	for p in [Vector3(2.5,2.76,-8.4), Vector3(2.5,2.76,-13.6), Vector3(2.5,2.76,-19.2),
-			Vector3(-1.3,2.76,-12.4), Vector3(-1.3,2.76,-15.6),
-			Vector3(-1.3,2.76,-18.4), Vector3(-1.3,2.76,-20.5), Vector3(5.7,2.76,-10.5)]:
-		_add_practical_light(p)
+	for seat: Vector3 in [Layout.TABLE+Vector3(.42,0,.83), Layout.TABLE+Vector3(-.42,0,-.77), Layout.DESK+Vector3(-.45,0,1.1)]:
+		var chair := preload("res://scenes/environment/chair.tscn").instantiate() as StaticBody3D
+		chair.position = seat
+		if seat.z < Layout.TABLE.z and seat.z > -7.5:
+			chair.rotation.y = PI
+		add_child(chair)
+	_box("Study bookcase",Vector3(-1.86,1,-9.32),Vector3(.38,2,2.25),MAT_WOOD)
+	for shelf in 4:
+		for book in 13:
+			var h := .25 + .03*((book*7+shelf)%5)
+			var pos := Vector3(-1.65,.1+shelf*.47+h*.5,-10.28+book*.155)
+			_add_box_visual(self,"Journal",pos,Vector3(.13,h,.12),[MAT_WOOD,MAT_PAPER,MAT_OUTDOOR_WOOD][(book+shelf)%3])
+		_add_box_visual(self,"Shelf",Vector3(-1.64,.08+shelf*.47,-9.32),Vector3(.19,.04,2.25),MAT_WOOD)
+	for p in [Vector3(-1.8,2.55,-4), Vector3(.1,2.55,-6.4)]:
+		_add_practical_light(p,"kitchen")
+	_add_practical_light(Vector3(2.15,2.55,-6.4),"hall")
+	for p in [Vector3(-.7,2.55,-10), Vector3(1.85,2.55,-9), Vector3(4.4,2.55,-6.5)]:
+		_add_practical_light(p,"other")
 	for mesh in find_children("*", "MeshInstance3D", true, false):
 		var instance := mesh as MeshInstance3D
 		if instance != null and _batching_static_visuals and not static_batch_meshes.has(instance):
@@ -272,9 +350,7 @@ func _box(n: String, p: Vector3, s: Vector3, material: Material) -> void:
 	var body := StaticBody3D.new(); body.name=n; body.position=p
 	var mesh := MeshInstance3D.new(); mesh.mesh=_box_mesh(s)
 	mesh.material_override=material; body.add_child(mesh)
-	if n in ["Hall west north", "Hall west middle", "Hall east north", "Hall east south", "Hall end",
-			"Kitchen north wall", "Kitchen study divider", "Study west wall", "Study far wall",
-			"Service far wall", "Service north wall", "Service south wall"]:
+	if material == MAT_WALL:
 		var occluder := OccluderInstance3D.new()
 		var box_occluder := BoxOccluder3D.new()
 		box_occluder.size=s
@@ -284,7 +360,7 @@ func _box(n: String, p: Vector3, s: Vector3, material: Material) -> void:
 		static_batch_meshes.append(mesh)
 	var collision:=CollisionShape3D.new(); var shape:=BoxShape3D.new(); shape.size=s; collision.shape=shape; body.add_child(collision); add_child(body)
 
-func _add_practical_light(p: Vector3) -> void:
+func _add_practical_light(p: Vector3, zone: String) -> void:
 	var light:=OmniLight3D.new()
 	light.position=p
 	light.light_color=Color(1.0,.69,.42)
@@ -298,7 +374,6 @@ func _add_practical_light(p: Vector3) -> void:
 	light.add_to_group("graphics_quality_light")
 	add_child(light)
 	power_lights.append(light)
-	var zone := "kitchen" if p.x < 0 and p.z > -17 else ("hall" if p.x == 2.5 else "other")
 	light.set_meta("zone", zone)
 	if not bulb_materials.has(zone):
 		var power_bulb_material: StandardMaterial3D
@@ -335,6 +410,7 @@ func _light_level(level: float) -> void:
 		return
 	var scene_light_levels := {
 		"CeilingLamp/Light": 2.7,
+		"Exterior/PorchLight": 2.1,
 		"LightingRig/Moonlight": 1.5,
 		"LightingRig/WindowFill": 0.8,
 		"LightingRig/CorridorFill": 1.25,
@@ -354,6 +430,7 @@ func _light_level(level: float) -> void:
 	_set_emission(main.get_node_or_null("CeilingLamp/Bulb"),powered,5.2 * level)
 	_set_emission(main.get_node_or_null("CeilingLamp/Filament"),powered,5.2 * level)
 	_set_emission(main.get_node_or_null("LightingRig/CorridorBulb"),powered,4.0 * level)
+	_set_emission(main.get_node_or_null("Exterior/PorchGlass"), powered, 3.0 * level)
 
 func _set_emission(node: Node, enabled: bool, energy: float) -> void:
 	var mesh := node as MeshInstance3D
@@ -417,13 +494,13 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 		"research_note_read":
 			shape_size=Vector3(.5,.1,.42); _build_document(prop,"research_note")
 		"hidden_access_revealed":
-			shape_size=Vector3(.45,2.05,2.1); _build_hidden_panel(prop)
+			shape_size=Vector3(.25,2.1,1.4); _build_hidden_panel(prop)
 		"chapter_completed":
 			shape_size=Vector3(.65,.55,.45)
 			prop.collision_layer=2; prop.collision_mask=0
 			var marker := MeshInstance3D.new(); marker.mesh=UVMeshFactory.make_box(Vector3(.42,.12,.34))
 			marker.material_override=MAT_STONE; prop.add_child(marker)
-	var col:=CollisionShape3D.new(); var shape:=BoxShape3D.new(); shape.size=shape_size
+	var col:=CollisionShape3D.new(); col.name="CollisionShape3D"; var shape:=BoxShape3D.new(); shape.size=shape_size
 	col.position=collider_offset; col.shape=shape; prop.add_child(col)
 	if key == "photographs_examined":
 		family_photographs_collision=col
@@ -523,11 +600,11 @@ func _build_document(prop: Node3D, key: String) -> void:
 func _build_hidden_panel(prop: Node3D) -> void:
 	var occluder := OccluderInstance3D.new()
 	var box_occluder := BoxOccluder3D.new()
-	box_occluder.size=Vector3(.45,2.05,2.1)
+	box_occluder.size=Vector3(.25,2.1,1.4)
 	occluder.occluder=box_occluder
 	prop.add_child(occluder)
-	var visuals := Node3D.new(); visuals.name="PanelVisuals"; prop.add_child(visuals)
-	_add_box_visual(visuals,"PanelCore",Vector3.ZERO,Vector3(.35,2.05,2.1),MAT_OUTDOOR_WOOD)
+	var visuals := Node3D.new(); visuals.scale=Vector3(.59,1,2.0/3.0); visuals.name="PanelVisuals"; prop.add_child(visuals)
+	_add_box_visual(visuals,"PanelCore",Vector3.ZERO,Vector3(.35,2.1,2.1),MAT_OUTDOOR_WOOD)
 	for plank in 5:
 		_add_box_visual(visuals,"PanelBoard%d"%plank,Vector3(-.185,-.82+float(plank)*.41,0),Vector3(.018,.39,2.0),MAT_OUTDOOR_WOOD)
 	for side in [-1,1]:
@@ -596,7 +673,7 @@ func _mat(color: Color, roughness: float = .9, metallic: float = 0.0,
 	return material
 
 func _build_kitchen_table() -> void:
-	var table := StaticBody3D.new(); table.name="OldTable"; table.position=Vector3(-2,0,-13.5)
+	var table := StaticBody3D.new(); table.name="OldTable"; table.position=Layout.TABLE
 	var wood: Material = MAT_WOOD
 	_add_box_visual(table,"WornTop",Vector3(0,.77,0),Vector3(1.62,.09,1.08),wood)
 	_add_box_visual(table,"ApronFront",Vector3(0,.68,.47),Vector3(1.43,.13,.07),wood)
@@ -610,7 +687,7 @@ func _build_kitchen_table() -> void:
 
 func _build_kitchen_dressing() -> void:
 	# A worn counter run makes the room read as a kitchen and frames the small table as a place someone used.
-	var counter := StaticBody3D.new(); counter.name="KitchenCounter"; counter.position=Vector3(-1.22,0,-10.88); add_child(counter)
+	var counter := StaticBody3D.new(); counter.name="KitchenCounter"; counter.position=Vector3(-.9,0,-2.84); add_child(counter)
 	_add_box_visual(counter,"CabinetCarcass",Vector3(0,.39,0),Vector3(4.02,.74,.52),MAT_WOOD)
 	_add_box_visual(counter,"StoneWorktop",Vector3(0,.81,.015),Vector3(4.12,.1,.64),MAT_STONE)
 	for i in 6:
@@ -651,22 +728,22 @@ func _build_kitchen_dressing() -> void:
 	var counter_collision := CollisionShape3D.new(); var counter_shape := BoxShape3D.new(); counter_shape.size=Vector3(4.12,.86,.64)
 	counter_collision.position=Vector3(0,.43,.015); counter_collision.shape=counter_shape; counter.add_child(counter_collision)
 	# The second plate is part of the optional dinner interaction.
-	var notebook := Node3D.new(); notebook.name="KitchenNotebook"; notebook.position=Vector3(-1.98,.834,-13.53); add_child(notebook)
+	var notebook := Node3D.new(); notebook.name="KitchenNotebook"; notebook.position=Layout.TABLE + Vector3(.02,.834,-.03); add_child(notebook)
 	_add_box_visual(notebook,"WornCover",Vector3.ZERO,Vector3(.43,.018,.34),MAT_WOOD)
 	_add_box_visual(notebook,"PageBlock",Vector3(0,.01,0),Vector3(.405,.012,.32),MAT_PAPER)
 	_add_box_visual(notebook,"Spine",Vector3(0,.01,-.165),Vector3(.025,.018,.34),MAT_WOOD)
-	var mug := Node3D.new(); mug.name="KitchenMug"; mug.position=Vector3(-1.38,.815,-13.78); add_child(mug)
+	var mug := Node3D.new(); mug.name="KitchenMug"; mug.position=Layout.TABLE + Vector3(.62,.815,-.28); add_child(mug)
 	_add_cylinder(mug,"CeramicCup",Vector3(0,.052,0),.052,.104,Color(.39,.34,.27))
 	_add_cylinder(mug,"Coffee",Vector3(0,.105,0),.043,.004,Color(.12,.085,.052))
 	_add_cylinder(mug,"GlazedRim",Vector3(0,.107,0),.054,.009,Color(.57,.49,.36),Vector3.ZERO,.08)
-	var plate := MeshInstance3D.new(); plate.name="ChippedPlate"; plate.position=Vector3(-2.4,.822,-13.2)
+	var plate := MeshInstance3D.new(); plate.name="ChippedPlate"; plate.position=Layout.TABLE + Vector3(-.4,.822,.3)
 	var plate_mesh := CylinderMesh.new(); plate_mesh.top_radius=.14; plate_mesh.bottom_radius=.14; plate_mesh.height=.018; plate_mesh.radial_segments=24
 	plate.mesh=plate_mesh; plate.material_override=_mat(Color(.45,.41,.34),.83); add_child(plate)
 	for i in 5:
-		_add_sphere(self,"BreadCrumb%d"%i,Vector3(-2.36+float(i%3)*.035,.833,-13.22+float(i/3)*.035),.5,Color(.36,.22,.11),Vector3(.008,.003,.006))
+		_add_sphere(self,"BreadCrumb%d"%i,Layout.TABLE + Vector3(-.36+float(i%3)*.035,.833,.28+float(i/3)*.035),.5,Color(.36,.22,.11),Vector3(.008,.003,.006))
 
 func _build_study_desk() -> void:
-	var desk := StaticBody3D.new(); desk.name="StudyDesk"; desk.position=Vector3(-1.8,0,-19.55)
+	var desk := StaticBody3D.new(); desk.name="StudyDesk"; desk.position=Layout.DESK
 	var wood: Material = MAT_WOOD
 	_add_box_visual(desk,"DeskTop",Vector3(0,.78,0),Vector3(2.4,.1,1.5),wood)
 	_add_box_visual(desk,"FrontApron",Vector3(0,.68,.64),Vector3(2.2,.16,.09),wood)
@@ -685,30 +762,30 @@ func _build_stairs() -> void:
 	var wear_material: Material = MAT_OUTDOOR_WOOD
 	var riser_material: Material = MAT_WOOD
 	for step in 6:
-		var x := 4.55+float(step)*.4
+		var x := 4.4+float(step)*.4
 		var top_y := -float(step)*.16
-		var z := -11.6
-		_add_box_visual(self,"StairTread%d"%step,Vector3(x,top_y-.06,z),Vector3(.4,.12,1.2),tread_material)
+		var z := -6.5
+		_add_box_visual(self,"StairTread%d"%step,Vector3(x+(.1 if step==0 else (-.1 if step==5 else 0.0)),top_y-.06,z),Vector3(.2 if step in [0,5] else .4,.12,1.4),tread_material)
 		_add_box_visual(self,"TreadWear%d"%step,Vector3(x,top_y+.004,z),Vector3(.36,.008,1.12),wear_material)
 		if step < 5:
-			_add_box_visual(self,"StairRiser%d"%step,Vector3(x+.2,top_y-.08,z),Vector3(.035,.16,1.2),riser_material)
+			_add_box_visual(self,"StairRiser%d"%step,Vector3(x+.2,top_y-.08,z),Vector3(.035,.16,1.4),riser_material)
 	# The visible treads form a normal staircase. A thin sloped collider underneath
 	# lets the CharacterBody walk it smoothly instead of catching on each riser.
 	var ramp_body := StaticBody3D.new()
 	ramp_body.name="WalkableStairSlope"
-	ramp_body.position=Vector3(5.55,-.437,-11.6)
+	ramp_body.position=Vector3(5.4,-.437,-6.5)
 	var ramp_collision := CollisionShape3D.new()
 	var ramp_shape := BoxShape3D.new()
-	ramp_shape.size=Vector3(2.154,.08,1.2)
+	ramp_shape.size=Vector3(2.154,.08,1.4)
 	ramp_collision.rotation.z=-atan(.4)
 	ramp_collision.shape=ramp_shape
 	ramp_body.add_child(ramp_collision)
 	add_child(ramp_body)
-	_box("Basement landing",Vector3(6.81,-.88,-11.6),Vector3(.58,.16,1.6),MAT_STONE)
+	_box("Basement landing",Vector3(7.05,-.88,-6.5),Vector3(1.3,.16,1.4),MAT_STONE)
 	var rail_material: Material = MAT_WOOD
 	for side in [-1,1]:
-		var side_z := -11.6+float(side)*.67
-		_add_box_visual(self,"StairHandrail%d"%side,Vector3(5.55,.4,side_z),Vector3(2.5,.06,.06),rail_material,Vector3(0,0,-.322))
+		var side_z := -6.5+float(side)*.67
+		_add_box_visual(self,"StairHandrail%d"%side,Vector3(5.4,.4,side_z),Vector3(2.5,.06,.06),rail_material,Vector3(0,0,-.322))
 
 func handle_prop(key: String, _prompt: String, line: String) -> void:
 	if flags.chapter_completed:
@@ -773,21 +850,19 @@ func _reveal_hidden_access() -> void:
 	if not is_instance_valid(hidden_panel_body):
 		hidden_panel_body=null
 		return
-	# Remove the whole panel body so no stale or nested collider can keep blocking
-	# the doorway after its visuals disappear.
-	hidden_panel_body.collision_layer=0
-	hidden_panel_body.collision_mask=0
-	for collider_node in hidden_panel_body.find_children("*", "CollisionShape3D", true, false):
-		var collider := collider_node as CollisionShape3D
-		if collider:
-			collider.disabled=true
+	# Keep a stationary barrier until the sliding leaf clears the opening.
+	var gate := StaticBody3D.new()
+	gate.position = hidden_panel_body.position
+	add_child(gate)
+	hidden_panel_body.get_node("CollisionShape3D").reparent(gate)
 	var panel_to_move := hidden_panel_body
 	hidden_panel_body=null
-	var open_position := panel_to_move.position + Vector3(0, 0, 2.25)
+	var open_position := panel_to_move.position + Vector3(0, 0, -1.45)
 	var tween := create_tween()
 	tween.tween_property(panel_to_move, "position", open_position, 0.85) \
 		.set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_callback(panel_to_move.queue_free)
+	tween.tween_callback(gate.queue_free)
 
 func _reveal_hidden_button() -> void:
 	if flags.hidden_button_found:

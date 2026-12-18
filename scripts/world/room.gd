@@ -1,33 +1,25 @@
 class_name Room
 extends Node3D
 ## Room shell built from native box primitives in _ready(): floor, ceiling,
-## four walls, a doorway in the north wall opening onto the exit corridor, and
-## a window opening in the east wall. Meshes use metre-scaled UVs and the
+## four walls, the front and hall doorways, and two window openings. Meshes use metre-scaled UVs and the
 ## shared material library; collision stays simple box shapes.
 
 const MAT_FLOOR := preload("res://materials/floor_wood.tres")
 const MAT_WALL := preload("res://materials/plaster_wall.tres")
-const MAT_CEILING := preload("res://materials/plaster_ceiling.tres")
+const MAT_CEILING := preload("res://materials/ceiling_boards.tres")
 const MAT_TRIM := preload("res://materials/furniture_wood.tres")
 
 var _shell_visuals: Array[MeshInstance3D] = []
 var _trim_visuals: Array[MeshInstance3D] = []
 
-@export_group("Interior")
-@export var width: float = 8.0        # interior extent along x
-@export var depth: float = 6.0        # interior extent along z
-@export var height: float = 3.0       # interior height
-
-@export_group("Structure")
-@export var wall_thickness: float = 0.25
-
-@export_group("Doorway (north wall)")
-@export var doorway_left: float = 2.0   # opening starts here (x)
-@export var doorway_right: float = 3.0  # opening ends here (x)
-@export var doorway_height: float = 2.1
-@export var corridor_length: float = 3.0
-## Leave the corridor open when another room/level extends from its end.
-@export var corridor_open_ended: bool = false
+const Layout = preload("res://scripts/world/house_layout.gd")
+const width := Layout.ENTRY.size.x
+const depth := Layout.ENTRY.size.y
+const height := Layout.HEIGHT
+const wall_thickness := .25
+const doorway_left := Layout.DOOR - .5
+const doorway_right := Layout.DOOR + .5
+const doorway_height := 2.1
 
 @export_group("Window (east wall)")
 @export var window_center_z: float = 0.0
@@ -52,9 +44,6 @@ func _build_shell() -> void:
 	var south_z := hd + t * 0.5
 	var west_x := -(hw + t * 0.5)
 	var east_x := hw + t * 0.5
-	var corridor_cz := -(hd + t + corridor_length * 0.5)
-	var corridor_end_z := -(hd + t + corridor_length) - t * 0.5
-
 	# Slabs extend under the walls so there are no gaps at the edges.
 	_add_box("Floor", Vector3(0, -0.1, 0),
 			Vector3(width + 2.0 * t, 0.2, depth + 2.0 * t), MAT_FLOOR)
@@ -62,15 +51,25 @@ func _build_shell() -> void:
 			Vector3(width + 2.0 * t, 0.2, depth + 2.0 * t), MAT_CEILING)
 
 	# North wall, split around the doorway.
-	_add_box("WallNorthLeft", Vector3((doorway_left - hw) * 0.5, half_h, north_z),
-			Vector3(doorway_left + hw, height, t), MAT_WALL)
-	_add_box("WallNorthRight", Vector3((doorway_right + hw) * 0.5, half_h, north_z),
-			Vector3(hw - doorway_right, height, t), MAT_WALL)
+	_add_box("WallNorthLeft", Vector3((doorway_left - hw - t) * 0.5, half_h, north_z),
+			Vector3(doorway_left + hw + t, height, t), MAT_WALL)
+	_add_box("WallNorthRight", Vector3((doorway_right + hw + t) * 0.5, half_h, north_z),
+			Vector3(hw + t - doorway_right, height, t), MAT_WALL)
 	_add_box("WallNorthHeader", Vector3(door_cx, doorway_height + (height - doorway_height) * 0.5, north_z),
 			Vector3(doorway_w, height - doorway_height, t), MAT_WALL)
 
-	# South and west walls.
-	_add_box("WallSouth", Vector3(0, half_h, south_z), Vector3(width, height, t), MAT_WALL)
+	# The entry room wall is also the facade. Leave openings for the real
+	# front window (x = -1) and the hinged door above the shared floor.
+	_add_box("FacadeLeft", Vector3((-hw-t-1.6)/2, half_h, south_z),
+			Vector3(hw+t-1.6, height, t), MAT_WALL)
+	_add_box("FacadeBelowWindow", Vector3(-1,.5,south_z), Vector3(1.2,1,t), MAT_WALL)
+	_add_box("FacadeAboveWindow", Vector3(-1,(height+2.2)/2,south_z), Vector3(1.2,height-2.2,t), MAT_WALL)
+	_add_box("FacadeMiddle", Vector3((doorway_left-.4)/2,half_h,south_z),
+			Vector3(doorway_left+.4,height,t), MAT_WALL)
+	_add_box("FacadeRight", Vector3((doorway_right+hw+t)/2,half_h,south_z),
+			Vector3(hw+t-doorway_right,height,t), MAT_WALL)
+	_add_box("FacadeHeader", Vector3(door_cx,(height+doorway_height)/2,south_z),
+			Vector3(doorway_w,height-doorway_height,t), MAT_WALL)
 	_add_box("WallWest", Vector3(west_x, half_h, 0), Vector3(t, height, depth), MAT_WALL)
 
 	# East wall, split around the window opening.
@@ -86,29 +85,17 @@ func _build_shell() -> void:
 	_add_box("WallEastAboveWindow", Vector3(east_x, window_top + (height - window_top) * 0.5, window_center_z),
 			Vector3(t, height - window_top, win_size), MAT_WALL)
 
-	# Exit corridor beyond the doorway (north).
-	_add_box("CorridorFloor", Vector3(door_cx, -0.1, corridor_cz),
-			Vector3(doorway_w, 0.2, corridor_length), MAT_FLOOR)
-	_add_box("CorridorCeiling", Vector3(door_cx, height + 0.1, corridor_cz),
-			Vector3(doorway_w, 0.2, corridor_length), MAT_CEILING)
-	_add_box("CorridorWallWest", Vector3(doorway_left - t * 0.5, half_h, corridor_cz),
-			Vector3(t, height, corridor_length), MAT_WALL)
-	_add_box("CorridorWallEast", Vector3(doorway_right + t * 0.5, half_h, corridor_cz),
-			Vector3(t, height, corridor_length), MAT_WALL)
-	if not corridor_open_ended:
-		_add_box("CorridorEndWall", Vector3(door_cx, half_h, corridor_end_z),
-				Vector3(doorway_w + 2.0 * t, height, t), MAT_WALL)
-
 func _add_trim() -> void:
 	var hw := width * 0.5
 	var hd := depth * 0.5
 	var base_h := 0.12
 	var base_t := 0.025
 	var door_cx := (doorway_left + doorway_right) * 0.5
-	var corridor_cz := -(hd + wall_thickness + corridor_length * 0.5)
 	# Skirting boards on the inside faces (no collision; purely visual).
-	_add_visual_box("SkirtingSouth", Vector3(0, base_h * 0.5, hd - base_t * 0.5),
-			Vector3(width, base_h, base_t), MAT_TRIM)
+	_add_visual_box("SkirtingSouth", Vector3((doorway_left-hw)/2, base_h/2, hd-base_t/2),
+			Vector3(hw+doorway_left, base_h, base_t), MAT_TRIM)
+	_add_visual_box("SkirtingSouthRight", Vector3((doorway_right+hw)/2, base_h/2, hd-base_t/2),
+			Vector3(hw-doorway_right, base_h, base_t), MAT_TRIM)
 	_add_visual_box("SkirtingWest", Vector3(-hw + base_t * 0.5, base_h * 0.5, 0),
 			Vector3(base_t, base_h, depth), MAT_TRIM)
 	_add_visual_box("SkirtingEast", Vector3(hw - base_t * 0.5, base_h * 0.5, 0),
@@ -119,13 +106,6 @@ func _add_trim() -> void:
 	_add_visual_box("SkirtingNorthRight",
 			Vector3((doorway_right + hw) * 0.5, base_h * 0.5, -hd + base_t * 0.5),
 			Vector3(hw - doorway_right, base_h, base_t), MAT_TRIM)
-	# Corridor skirtings.
-	_add_visual_box("SkirtingCorridorWest",
-			Vector3(doorway_left + base_t * 0.5, base_h * 0.5, corridor_cz),
-			Vector3(base_t, base_h, corridor_length), MAT_TRIM)
-	_add_visual_box("SkirtingCorridorEast",
-			Vector3(doorway_right - base_t * 0.5, base_h * 0.5, corridor_cz),
-			Vector3(base_t, base_h, corridor_length), MAT_TRIM)
 	# Simple door casing around the north doorway.
 	var casing := 0.07
 	_add_visual_box("DoorCasingLeft",
@@ -138,6 +118,11 @@ func _add_trim() -> void:
 			Vector3(door_cx, doorway_height + casing * 0.5, -hd + 0.03),
 			Vector3(doorway_right - doorway_left + casing * 2.0, casing, 0.06), MAT_TRIM)
 
+	for z in [hd-.03, hd+wall_thickness+.03]:
+		for side in [-1,1]:
+			_add_visual_box("EntranceJamb",Vector3(door_cx+side*.55,1.05,z),Vector3(.1,2.1,.07),MAT_TRIM)
+		_add_visual_box("EntranceHeader",Vector3(door_cx,2.16,z),Vector3(1.2,.12,.07),MAT_TRIM)
+
 	# A chair rail and a shallow cornice break up the large plaster fields and
 	# catch the lamp/moonlight without adding collision.
 	var rail_y := 0.95
@@ -146,8 +131,10 @@ func _add_trim() -> void:
 	var crown_y := height - 0.14
 	var crown_h := 0.06
 	var crown_d := 0.05
-	_add_visual_box("ChairRailSouth", Vector3(0, rail_y, hd - rail_d * 0.5),
-			Vector3(width, rail_h, rail_d), MAT_TRIM)
+	_add_visual_box("ChairRailSouth", Vector3((doorway_left-hw)/2, rail_y, hd-rail_d/2),
+			Vector3(hw+doorway_left, rail_h, rail_d), MAT_TRIM)
+	_add_visual_box("ChairRailSouthRight", Vector3((doorway_right+hw)/2, rail_y, hd-rail_d/2),
+			Vector3(hw-doorway_right, rail_h, rail_d), MAT_TRIM)
 	_add_visual_box("ChairRailWest", Vector3(-hw + rail_d * 0.5, rail_y, 0),
 			Vector3(rail_d, rail_h, depth), MAT_TRIM)
 	_add_visual_box("ChairRailEast", Vector3(hw - rail_d * 0.5, rail_y, 0),
@@ -166,21 +153,6 @@ func _add_trim() -> void:
 			Vector3(crown_d, crown_h, depth), MAT_TRIM)
 	_add_visual_box("CorniceNorth", Vector3(0, crown_y, -hd + crown_d * 0.5),
 			Vector3(width, crown_h, crown_d), MAT_TRIM)
-	# Corridor rails give the exit some depth.
-	var corridor_mid_z := corridor_cz
-	_add_visual_box("ChairRailCorridorWest",
-			Vector3(doorway_left + rail_d * 0.5, rail_y, corridor_mid_z),
-			Vector3(rail_d, rail_h, corridor_length), MAT_TRIM)
-	_add_visual_box("ChairRailCorridorEast",
-			Vector3(doorway_right - rail_d * 0.5, rail_y, corridor_mid_z),
-			Vector3(rail_d, rail_h, corridor_length), MAT_TRIM)
-	_add_visual_box("CorniceCorridorWest",
-			Vector3(doorway_left + crown_d * 0.5, crown_y, corridor_mid_z),
-			Vector3(crown_d, crown_h, corridor_length), MAT_TRIM)
-	_add_visual_box("CorniceCorridorEast",
-			Vector3(doorway_right - crown_d * 0.5, crown_y, corridor_mid_z),
-			Vector3(crown_d, crown_h, corridor_length), MAT_TRIM)
-
 func _add_box(box_name: String, pos: Vector3, size: Vector3, material: Material) -> void:
 	var body := StaticBody3D.new()
 	body.name = box_name
@@ -191,7 +163,7 @@ func _add_box(box_name: String, pos: Vector3, size: Vector3, material: Material)
 	body.add_child(mesh_instance)
 	if box_name != "Floor":
 		_shell_visuals.append(mesh_instance)
-	if box_name in ["WallNorthLeft", "WallNorthRight", "WallSouth", "WallWest"]:
+	if box_name in ["WallNorthLeft", "WallNorthRight", "FacadeLeft", "FacadeMiddle", "FacadeRight", "WallWest"]:
 		var occluder := OccluderInstance3D.new()
 		var box_occluder := BoxOccluder3D.new()
 		box_occluder.size = size

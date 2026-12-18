@@ -241,6 +241,30 @@ def make_wood(name: str, seed: int, planks: int,
     write_set(name, albedo, rough, height, palette, rough_lo, rough_hi, normal_strength)
 
 
+def make_ceiling_boards() -> None:
+    """Eight continuous painted boards with recessed V joints and a narrow bead."""
+    grain = value_noise(SIZE, 7, 170, 213)
+    paint = fbm(SIZE, 5, 4, 214, cells_y=9)
+    width = SIZE // 8
+    albedo = [[0.0] * SIZE for _ in range(SIZE)]
+    rough = [[0.0] * SIZE for _ in range(SIZE)]
+    height = [[0.0] * SIZE for _ in range(SIZE)]
+    for y in range(SIZE):
+        board, row = divmod(y, width)
+        edge = min(row, width - 1 - row)
+        joint = 1.0 - smoothstep(min(1.0, edge / 3.5))
+        bead = math.exp(-((row - 5.5) / 1.6) ** 2)
+        tint = 0.038 * math.sin(board * 2.399)
+        for x in range(SIZE):
+            streak = grain[y][x] - 0.5
+            wear = paint[y][x] - 0.5
+            albedo[y][x] = 0.82 + tint + 0.15 * streak + 0.23 * wear - 0.69 * joint
+            rough[y][x] = 0.38 - 0.28 * streak - 0.5 * wear + 0.55 * joint
+            height[y][x] = 0.72 + 0.06 * streak + 0.13 * bead - 0.64 * joint
+    write_set("ceiling_boards", albedo, rough, height,
+              ((74, 63, 49), (245, 242, 230)), 137, 242, 2.4)
+
+
 def make_metal(name: str, seed: int,
                palette: tuple[tuple[int, int, int], tuple[int, int, int]]) -> None:
     broad = normalize(fbm(SIZE, 3, 3, seed))
@@ -488,6 +512,7 @@ def main() -> None:
     print(f"Generating textures in {OUT}")
     make_plaster("plaster_wall", 101, ((105, 101, 91), (202, 194, 174)), 172, 242, 1.8)
     make_plaster("plaster_ceiling", 211, ((112, 112, 105), (207, 204, 190)), 196, 250, 1.6)
+    make_ceiling_boards()
     make_wood("floor_wood", 307, 24, ((65, 40, 25), (160, 111, 67)), 96, 234, 2.6)
     make_wood("furniture_wood", 409, 1, ((55, 34, 23), (151, 100, 58)), 110, 208, 1.6, seams=False)
     make_wood("outdoor_timber", 809, 1, ((43, 36, 28), (133, 112, 83)), 142, 245, 1.9, seams=False)

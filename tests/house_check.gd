@@ -1,0 +1,109 @@
+extends SceneTree
+
+const Layout = preload("res://scripts/world/house_layout.gd")
+var player: CharacterBody3D
+var errors: Array[String] = []
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _walk(action: String, frames: int) -> void:
+	Input.action_press(action)
+	Input.action_press("run")
+	for i in frames:
+		await physics_frame
+		if not Layout.inside(player.position):
+			errors.append("Escaped at %s" % player.position)
+			break
+	Input.action_release(action)
+	Input.action_release("run")
+	player.velocity = Vector3.ZERO
+
+func _run() -> void:
+	var scene := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	root.add_child(scene)
+	var chapter := scene.get_node("ChapterOne")
+	player = scene.get_node("Player")
+	chapter.safeguards = false
+	for guard in get_nodes_in_group("perimeter"):
+		guard.collision_layer = 0
+		guard.collision_mask = 0
+	await physics_frame
+	await physics_frame
+	var space := player.get_world_3d().direct_space_state
+	for area: Rect2 in [Layout.ENTRY,Layout.HALL,Layout.STUDY,Layout.KITCHEN,Layout.SERVICE]:
+		for ix in roundi(area.size.x*5):
+			for iz in roundi(area.size.y*5):
+				var q := area.position + Vector2(ix+.5,iz+.5)*.2
+				var foot := Vector3(q.x,.04,q.y)
+				var top := Vector3(q.x,2.72,q.y)
+				for segment in [[foot,foot-Vector3.UP*1.1],[top,top+Vector3.UP*.2]]:
+					var query := PhysicsRayQueryParameters3D.create(segment[0],segment[1],1,[player.get_rid()])
+					if space.intersect_ray(query).is_empty():
+						errors.append("Missing slab at %s" % segment[0])
+		# Probe each edge and both corners with the real player capsule.
+		for normal: Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+			var tangent := normal.orthogonal()
+			var length := absf(tangent.dot(area.size))
+			for i in ceili(length*10)+1:
+				var offset := clampf(i*.1,.31,length-.31)-length/2
+				var q: Vector2 = area.get_center()+normal*(absf(normal.dot(area.size))/2-.4)+tangent*offset
+				var end: Vector2 = q+normal*.78
+				# Only the three public openings may connect adjacent rooms.
+				var crossing := (q+end)*.5
+				if normal.x != 0 and absf(crossing.x-1.275)<.1 and absf(q.y+4.9)<.5:
+					continue
+				if normal.y != 0 and absf(q.x-2.15)<.5 and (absf(crossing.y+2.375)<.16 or absf(crossing.y+7.575)<.1):
+					continue
+				var y := clampf((4.4-q.x)*.4,-.8,0) if area == Layout.SERVICE else 0.0
+				var pose := Transform3D(Basis.IDENTITY,Vector3(q.x,y+.03,q.y))
+				if not player.test_move(pose,Vector3(normal.x,0,normal.y)*.8):
+					errors.append("Unsealed edge %s" % q)
+	# Verify interaction lines of sight from standing height with the actual ray.
+	var ray := player.get_node("CameraPivot/Camera3D/InteractionRay") as RayCast3D
+	var stations := {
+		"Spare fuse": Vector3(-1.45,0,.05), "Keys": Vector3(2,0,1),
+		"Clock": Vector3(2,0,-1.3), "Dinner": Vector3(.64,0,-5),
+		"Fuse box": Vector3(-1.8,0,-6.7), "Research notebook": Vector3(.45,0,-9.2),
+		"HiddenShortwaveRadio": Vector3(.65,0,-9.25),
+		"Family photographs": Vector3(2,0,-5.15), "Brian photograph": Vector3(2,0,-3.65),
+		"Hidden panel": Vector3(2.15,0,-6.5)
+	}
+	for key in stations:
+		var target := chapter.get_node(key) as Node3D
+		player.position = stations[key]
+		var shape := target.find_children("*","CollisionShape3D",true,false)[0] as CollisionShape3D
+		ray.look_at(shape.global_position)
+		ray.force_raycast_update()
+		if ray.get_collider() != target: errors.append("Cannot reach %s" % key)
+	ray.rotation = Vector3.ZERO
+	player.position = Vector3(2.15,0,-6.5)
+	await _walk("move_right",60)
+	if player.position.x > 2.95: errors.append("Closed panel bypass")
+	chapter._reveal_hidden_access()
+	await _walk("move_right",20)
+	if player.position.x > 2.95: errors.append("Moving panel bypass")
+	await create_timer(1).timeout
+	for i in 2:
+		await _walk("move_right",110)
+		if player.position.x < 7 or player.position.y > -.7: errors.append("Descent %s" % player.position)
+		await _walk("move_left",110)
+		if player.position.x > 2.95: errors.append("Ascent %s" % player.position)
+	for side in ["move_left","move_right"]:
+		player.position = Vector3(2.15,0,-3.15)
+		Input.action_press(side)
+		await _walk("move_backward",50)
+		Input.action_release(side)
+	player.position = Layout.START
+	await _walk("move_forward",190)
+	if player.position.z > -8: errors.append("Study unreachable")
+	await _walk("move_backward",190)
+	if player.position.z < 0: errors.append("Return blocked")
+	chapter.safeguards = true
+	player.position.y = -4
+	await physics_frame
+	await physics_frame
+	if chapter.recoveries != 1 or not Layout.inside(player.position): errors.append("Recovery failed")
+	for message in errors: push_error(message)
+	if errors.is_empty(): print("[house] PASS")
+	quit(int(not errors.is_empty()))

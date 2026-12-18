@@ -1,0 +1,29 @@
+extends RefCounted
+## Clear interior footprints (x,z). Shared thresholds belong to the adjoining slab.
+const ENTRY := Rect2(-3,-2.25,6,4.5)
+const HALL := Rect2(1.35,-7.5,1.6,5)
+const KITCHEN := Rect2(-3,-7.5,4.2,5)
+const STUDY := Rect2(-2.05,-11.65,5,4)
+const SERVICE := Rect2(3.2,-7.2,4.5,1.4)
+const THRESHOLD := Rect2(1.65,2.25,1,.25)
+const YARD := Rect2(-6.5,2.5,13,15)
+const HEIGHT := 2.8
+const DOOR := 2.15
+const TABLE := Vector3(-.9,0,-5.3)
+const DESK := Vector3(-.1,0,-10.7)
+const START := Vector3(2.15,0,1.45)
+
+static func inside(p: Vector3) -> bool:
+	var q := Vector2(p.x,p.z)
+	if SERVICE.grow(.13).has_point(q):
+		return p.y >= -.95 and p.y < .5
+	for area: Rect2 in [ENTRY,HALL,KITCHEN,STUDY]:
+		if area.grow(.13).has_point(q):
+			return p.y >= -.15 and p.y < .5
+	return false
+
+static func playable(p: Vector3) -> bool:
+	if inside(p):
+		return true
+	var q := Vector2(p.x,p.z)
+	return p.y >= -.15 and p.y < .5 and (THRESHOLD.has_point(q) or YARD.has_point(q))

@@ -13,12 +13,12 @@ extends SceneTree
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const QUALITY_PROFILES := preload("res://scripts/graphics/quality_profiles.gd")
 const TEXTURE_BASES: Array[String] = [
-	"plaster_wall", "plaster_ceiling", "floor_wood",
+	"plaster_wall", "plaster_ceiling", "ceiling_boards", "floor_wood",
 	"furniture_wood", "painted_metal", "fabric", "brass",
 	"ground", "stone", "roof_shingle", "bark", "foliage", "outdoor_timber", "paper",
 ]
 const MATERIAL_BASES: Array[String] = [
-	"plaster_wall", "plaster_ceiling", "floor_wood",
+	"plaster_wall", "plaster_ceiling", "ceiling_boards", "floor_wood",
 	"furniture_wood", "painted_metal", "fabric", "brass",
 	"ground", "stone", "roof_shingle", "bark", "foliage", "outdoor_timber", "paper",
 ]
@@ -294,17 +294,13 @@ func _check_scene_structure() -> void:
 				_expect(batch.cast_shadow == 0, "window glass casts shadows")
 	_expect(glass_found, "missing batched glass")
 
-	var backdrop := main.get_node_or_null("Exterior/NightBackdrop") as MeshInstance3D
-	if backdrop == null:
-		failures.append("Night backdrop outside the window is missing")
-	else:
-		_expect(backdrop.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
-				"night backdrop casts shadows")
-		var backdrop_material := backdrop.get_surface_override_material(0) as StandardMaterial3D
-		_expect(backdrop_material != null and int(backdrop_material.shading_mode) == 0,
-				"night backdrop is not unshaded")
-	_expect(main.get_node_or_null("Exterior/RoofSilhouette") != null,
-			"exterior roof silhouette missing")
+	_expect(main.has_node("Exterior/PineTrunks") and main.has_node("Exterior/Yard"),
+			"missing real forest and yard outside the windows")
+	_expect(main.has_node("FrontWindow/CollisionShape3D") and main.has_node("FrontDoor/CollisionShape3D"),
+			"the front window and door must be solid")
+	_expect(main.get_node("FrontDoor").has_method("interact"), "front door missing interaction")
+	_expect(main.get_node("Exterior/PorchLight").is_in_group("graphics_quality_light"),
+			"porch lamp is missing the quality profile")
 
 	probe = main.get_node_or_null("LightingRig/ReflectionProbe") as ReflectionProbe
 	if probe == null:
@@ -341,7 +337,7 @@ func _check_scene_structure() -> void:
 					_expect(max_u > 1.1, "room floor UVs are not measured in metres")
 					_expect(tangents.size() == uvs.size() * 4,
 							"room floor mesh is missing tangents for normal maps")
-		_expect(room.has_node("CorridorFloor") and not room.has_node("CorridorEndWall"), "exit corridor is incomplete")
+		_expect(main.has_node("ChapterOne/Hall floor") and not room.has_node("CorridorEndWall"), "exit corridor is incomplete")
 
 	var post := main.get_node_or_null("PostFX") as CanvasLayer
 	if post == null:
@@ -410,7 +406,12 @@ func _check_materials() -> void:
 			"lamp shade does not render both faces")
 
 func _check_material_assignments() -> void:
-	for material_name in ["floor_wood", "plaster_wall", "furniture_wood", "paper", "stone", "brass"]:
+	for section in ["Room", "ChapterOne"]:
+		_expect(_tree_uses_material(main.get_node(section), "res://materials/ceiling_boards.tres"),
+				"%s missing painted ceiling boards" % section)
+		_expect(_tree_uses_material(main.get_node(section), "res://materials/plaster_wall.tres"),
+				"%s missing plaster walls" % section)
+	for material_name in ["floor_wood", "furniture_wood", "paper", "stone", "brass"]:
 		_expect(_tree_uses_material(main, "res://materials/%s.tres" % material_name),
 				"main scene does not use %s material" % material_name)
 	var packed := load("res://scenes/main/arrival.tscn") as PackedScene
