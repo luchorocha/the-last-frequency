@@ -37,13 +37,18 @@ func _initialize() -> void:
 		quit(2)
 		return
 	_parse_args()
+	_run.call_deferred()
+
+func _run() -> void:
+	# Settings._ready applies the user's default window size during startup.
+	await process_frame
 	settings = root.get_node_or_null("Settings")
 	if settings == null:
 		print("[capture] Settings autoload missing")
 		quit(2)
 		return
 	settings.call("reset_to_defaults")
-	DisplayServer.window_set_size(Vector2i(width, height))
+	settings.call("set_window_size", Vector2i(width, height))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 
 	var packed: Resource = load("res://scenes/main/arrival.tscn" if arrival else MAIN_SCENE)
@@ -54,11 +59,12 @@ func _initialize() -> void:
 	main = packed.instantiate()
 	GRAPHICS_POSES.prepare_scene(main, root)
 	root.add_child(main)
+	main.get_node("Storm").freeze_weather(0.0)
 	_run_captures()
 
 func _parse_args() -> void:
 	for arg: String in OS.get_cmdline_user_args():
-		var value := arg.get_slice("=", 1)
+		var value := arg.substr(arg.find("=") + 1)
 		if arg == "--arrival": arrival = true
 		elif arg == "--powered": powered = true
 		elif arg.begins_with("--out="):
@@ -109,8 +115,8 @@ func _run_captures() -> void:
 					await process_frame
 				await RenderingServer.frame_post_draw
 				var image := root.get_texture().get_image()
-				if image == null or image.is_empty():
-					print("[capture] ", preset, "/", pose_name, ": no image (renderer unavailable)")
+				if image == null or image.is_empty() or image.get_size() != Vector2i(width, height):
+					push_error("Missing capture or unexpected image size for %s/%s" % [preset, pose_name])
 					capture_failed = true
 					continue
 				var path := "%s/%s_%s.png" % [out_dir, preset, pose_name + ("_on" if lit else "_off")]

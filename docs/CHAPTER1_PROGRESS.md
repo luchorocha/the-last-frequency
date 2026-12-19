@@ -77,6 +77,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-19 | Foundation · Patio a escaleras con audio y en silencio | Los dos recorridos automáticos llegaron al menú final en 2309 cuadros de física (38,48 s a 60 Hz, sin intro), sin ayudas temporizadas ni recuperaciones. Coinciden con `8a0d033`. Sigue pendiente medir una primera partida humana. | [Prueba de recorrido](../tests/route_check.gd) · [Resultados](FOUNDATION_VALIDATION.md) |
 | 2026-12-17 | 1 · Recorrido directo y exploración anticipada | Pruebas automáticas aprobadas. Video y fotos integrados. Pendiente una primera partida sin guía. | [Prueba del capítulo](../tests/chapter_one_check.gd) |
 | 2026-12-17 | 1 · Intro completa y omitida | En tiempo real, las dos rutas llegan a la casa. Brian recuerda el mensaje solo al omitir la intro. | [Cinemática](../scripts/menu/intro_cinematic.gd) |
 | 2026-12-17 | 3 · Fotografías | Pasaron la comparación opcional, la cancelación y el acceso por el botón oculto. | [Prueba del capítulo](../tests/chapter_one_check.gd) |

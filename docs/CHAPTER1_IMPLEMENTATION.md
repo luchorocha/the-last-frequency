@@ -10,7 +10,12 @@ El farol del porche arranca apagado. Tanto la luz como el brillo del vidrio se a
 
 La planta de `scripts/world/house_layout.gd` define los ambientes y los límites de recuperación. La sala de entrada da a un pasillo de 1,6 × 5 m con cocina a la izquierda, fotos a la derecha y estudio al fondo. El panel abre hacia una escalera con dos descansos. La prueba `house_check` desactiva las barreras de respaldo y la recuperación para controlar la arquitectura. Al final provoca una caída deliberada para probar la recuperación, que registra una advertencia.
 
-`scripts/world/chapter_one.gd` crea el contenido y centraliza el estado narrativo; `scripts/world/chapter_prop.gd` adapta las interacciones al contrato `interact(actor)` existente. El menú, el jugador, la linterna, el HUD y la pausa siguen siendo los sistemas originales. La radio ya no aparece en la primera habitación: está en el estudio.
+`scripts/world/chapter_one.gd` coordina las interacciones de la casa. `chapter_prop.gd` conserva el contrato `interact(actor)`. La radio está en el estudio.
+
+- `house_builder.gd` arma los ambientes y agrupa las superficies fijas. Conserva referencias a las luces, los objetos interactivos y las piezas móviles.
+- `chapter_state.gd` registra los descubrimientos, la corriente y la advertencia pendiente de cada partida. Calcula el objetivo y expone una copia de las banderas para las herramientas anteriores.
+- `chapter_hints.gd` administra los pensamientos y las ayudas. `fuse_board.gd` controla la reparación y las luces. `chapter_sequences.gd` anima la cámara, el marco, el panel y el cierre.
+- `scripts/player/interaction_controller.gd` suspende el movimiento durante los primeros planos y devuelve el control, la cámara y el foco al cerrarlos. La radio y el visor de fotos gestionan sus propias interfaces.
 
 La introducción de 20 segundos usa `assets/videos/intro.ogv`, convertido desde el MP4 de la misma carpeta. Los subtítulos siguen el reloj del video desde el segundo 9. Si se omite, Brian recuerda el mensaje al entrar a la casa. La voz del celular se reproduce por separado y el volumen del video baja durante el mensaje. Las llaves y la mesa son interacciones opcionales.
 
@@ -20,15 +25,11 @@ Cada objetivo tiene dos pensamientos de ayuda, separados por 45 segundos de expl
 
 ## Validación
 
-La [guía de voces](../VOICES.md) enumera los audios y sus textos. Ejecutá la prueba de la intro en tiempo real para verificar la reproducción completa y el salto.
+La [guía de voces](../VOICES.md) enumera los audios y sus textos. El primer comando ejecuta todas las pruebas con datos temporales. El segundo verifica solo el capítulo y ambos recorridos. La prueba de la intro corre en tiempo real.
 
 ```sh
-godot --headless --path . -s res://tests/intro_voice_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/arrival_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/house_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/chapter_one_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/reveal_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/ux_regressions_check.gd
+tools/test.sh
+tools/test.sh arrival house chapter_one reveal ux_regressions foundation route
 ```
 
-Queda por validar con una primera partida sin guía si se entienden el motivo del regreso y la investigación de los padres. Registrar tiempos y bloqueos en el checklist.
+Los [resultados de Foundation](FOUNDATION_VALIDATION.md) incluyen la comparación con el prototipo anterior. Queda por validar con una primera partida sin guía si se entienden el motivo del regreso y la investigación de los padres. Registrar tiempos y bloqueos en el checklist.

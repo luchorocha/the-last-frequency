@@ -43,11 +43,17 @@ func _check_benchmark() -> void:
 	settings.set_quality("medium")
 	graphics.set_profile_overrides(options.overrides)
 	var scene := (load(SCENES.main) as PackedScene).instantiate()
+	GraphicsPoses.prepare_scene(scene, root)
 	root.add_child(scene)
 	var storm := scene.get_node("Storm")
 	storm.freeze_weather(2.5)
 	await process_frame
 	await process_frame
+	var player := scene.get_node("Player")
+	_check(root.gui_disable_input and not player.can_process() and not player.get_node("UI").visible
+			and not scene.get_node("PauseMenu").can_process() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE,
+			"Fixed graphics poses allowed gameplay or captured the pointer")
+	_check(not scene.get_node("ChapterOne").entered_house, "Fixed pose started arrival guidance")
 	_check(storm.elapsed == 2.5 and not storm.lightning.visible, "Fixed weather drifted")
 	_check(graphics.profile.positional_shadow_atlas_size == 1024 and not graphics.profile.glow,
 			"Overrides lost from profile")

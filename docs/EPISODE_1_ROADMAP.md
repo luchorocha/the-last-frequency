@@ -1,6 +1,6 @@
 # The Last Frequency · Episode 1 implementation plan
 
-**Proposed work for versions 0.2–0.6** · Based on the 0.1 prototype at `8a0d033`, reviewed 18 December 2026. Contains story spoilers. Checkboxes track future work.
+**Proposed work for versions 0.2–0.6** · Based on the 0.1 prototype at `8a0d033`, reviewed 18 December 2026. Contains story spoilers. Checkboxes track implementation progress.
 
 **First playable goal** — Restore power, find 88.7 MHz by ear or by reading, hear three knocks and breaking glass over the radio, then hear the same sequence in the house. A player with sound muted should recognize the prediction too.
 
@@ -27,30 +27,32 @@ Total working estimate **45–77 person-days**. The first decision point is the 
 
 ## Foundation · Keep a working baseline
 
+See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automated route, test isolation checks, GPU baseline and comparison with the original chapter. The first human playtest is still open.
+
 ### F1 · Isolate tests and run them on pull requests
 
-- [ ] Add `tools/test.sh` with a configurable Godot executable, explicit suite list, timeouts, nonzero failure status and a separate log for each test. Import the project once in a fresh checkout. Use disposable user data per run, including for captures and benchmarks. On Linux set `XDG_DATA_HOME` before launching Godot. Keep reports outside the disposable directory.
-- [ ] Protect direct tool invocations too. Route settings writes for test and capture modes to a temporary config path before the Settings autoload reads or writes. Cover the resets in [graphics_check.gd](../tests/graphics_check.gd) and [capture_graphics.gd](../tools/capture_graphics.gd). Apply the same isolation to checkpoints in P3. Seed a non-default profile, run tools successfully and interrupt a run, then compare the original files byte for byte.
-- [ ] Add `.github/workflows/game-checks.yml` for pull requests and pushes to main. Pin the tested Godot 4.8 release, use a clean import, run the eight [documented suites](../README.md#validation) and publish failure logs. Run `intro_voice_check` in real time and the other seven at fixed 60 FPS. Fail on script errors even if the process exits successfully. Keep the existing Pages deployment separate.
-- [ ] Audit legacy `phase1_check.gd` separately. Port still-useful controls and persistence cases into current suites. Document obsolete assumptions about the old room and radio. Keep real GPU checks out of headless CI.
+- [x] Add `tools/test.sh` with a configurable Godot executable, explicit suite list, timeouts, nonzero failure status and a separate log for each test. Import the project once in a fresh checkout. Use disposable user data per run, including for captures and benchmarks. On Linux set `XDG_DATA_HOME` before launching Godot. Keep reports outside the disposable directory.
+- [x] Protect direct tool invocations too. Route settings writes for test and capture modes to a temporary config path before the Settings autoload reads or writes. Cover the resets in [graphics_check.gd](../tests/graphics_check.gd) and [capture_graphics.gd](../tools/capture_graphics.gd). P3 covers checkpoint isolation when saves are introduced. Seed a non-default profile, run tools successfully and interrupt a run, then compare the original files byte for byte.
+- [x] Add `.github/workflows/game-checks.yml` for pull requests and pushes to main. Pin the tested Godot 4.8 release, use a clean import, run the eight [documented suites](../README.md#validation) and publish failure logs. Run `intro_voice_check` in real time and the other seven at fixed 60 FPS. Fail on script errors even if the process exits successfully. Keep the existing Pages deployment separate.
+- [x] Audit legacy `phase1_check.gd` separately. Port still-useful controls and persistence cases into current suites. Document obsolete assumptions about the old room and radio. Keep real GPU checks out of headless CI.
 
 **Pass when** a clean checkout passes, a deliberately broken assertion fails the job, and local saves and preferences survive. Record the current unassisted route and a muted run as the gameplay baseline.
 
 ### F2 · Fix measurements before adding effects
 
-- [ ] In [benchmark_perf.gd](../tools/benchmark_perf.gd), split each option at the first equals sign, then parse the key/value pair for `--set`. Validate keys, types and ranges. Report invalid input and stop. Record requested and effective values.
-- [ ] In [graphics.gd](../scripts/graphics/graphics.gd), merge temporary overrides into a fresh preset before applying it to the viewport, environment, lights, probes and post-processing. Keep overrides active for newly added nodes and preset changes during the run. Clear them at teardown. Avoid persisting overrides.
-- [ ] Add a regression test for `--presets=medium --set=positional_shadow_atlas_size=1024 --no=glow`. The parser currently drops the override, and changing the dictionary alone leaves the viewport at 2048. Assert both dictionary and viewport read 1024, glow is off in the scene, and an ordinary Medium run restores 2048 and glow.
-- [ ] Extend the report with actual window and render sizes, adapter, preset, VSync, seed and commit. Add configurable warm-up and sample lengths. Use a deterministic storm and fixed poses for comparisons, plus a separate live-storm run. Repeat three times per preset with at least 600 measured frames per pose for release comparisons. The current 60-frame p99 is just the slowest frame.
+- [x] In [benchmark_perf.gd](../tools/benchmark_perf.gd), split each option at the first equals sign, then parse the key/value pair for `--set`. Validate keys, types and ranges. Report invalid input and stop. Record requested and effective values.
+- [x] In [graphics.gd](../scripts/graphics/graphics.gd), merge temporary overrides into a fresh preset before applying it to the viewport, environment, lights, probes and post-processing. Keep overrides active for newly added nodes and preset changes during the run. Clear them at teardown. Avoid persisting overrides.
+- [x] Add a regression test for `--presets=medium --set=positional_shadow_atlas_size=1024 --no=glow`. The old parser dropped the override, and changing the dictionary alone left the viewport at 2048. Assert both dictionary and viewport read 1024, glow is off in the scene, and an ordinary Medium run restores 2048 and glow.
+- [x] Extend the report with actual window and render sizes, adapter, preset, VSync, seed and commit. Add configurable warm-up and sample lengths. Use a deterministic storm and fixed poses for comparisons, plus a separate live-storm run. Repeat three times per preset with at least 600 measured frames per pose for release comparisons. A 60-frame p99 is just the slowest frame.
 
 **Pass when** a real GPU run produces comparable reports for the connected yard and house before and after power, with overrides verified. Keep CPU/GPU times, p95/p99 frame time, draw calls, VRAM and load time. Rebaseline after the single-level rebuild before adopting historical performance targets.
 
 ### F3 · Split chapter responsibilities incrementally
 
-- [ ] Keep [chapter_one.gd](../scripts/world/chapter_one.gd) as the scene coordinator. Preserve the `ChapterOne` node, `chapter_progression` group, `interact(actor)` contract and public methods used by tools while moving one responsibility at a time. Run the chapter, house and reveal suites after each extraction.
-- [ ] Move assembly and furnishing into a house builder using [house_layout.gd](../scripts/world/house_layout.gd). Return explicit handles to lights, props and moving parts. Batch only immutable surfaces. [StaticMeshBatcher](../scripts/world/mesh_batcher.gd) removes the original meshes.
-- [ ] Introduce per-run chapter state with a single place to apply transitions. Separate permanent discoveries, current circuit power and pending events. Derive the current objective from that state. Retain the existing flags as a compatibility view during migration. Test starting a second game in the same process.
-- [ ] Extract hints and timed sequences from geometry. Let the receiver, inspector and circuit board own their UI. Give one interaction controller responsibility for entering and leaving a close-up, disabling movement, hiding prompts, restoring the camera, cursor and focus, and consuming the closing input once.
+- [x] Keep [chapter_one.gd](../scripts/world/chapter_one.gd) as the scene coordinator. Preserve the `ChapterOne` node, `chapter_progression` group, `interact(actor)` contract and public methods used by tools while moving one responsibility at a time. Run the chapter, house and reveal suites after each extraction.
+- [x] Move assembly and furnishing into a house builder using [house_layout.gd](../scripts/world/house_layout.gd). Return explicit handles to lights, props and moving parts. Batch only immutable surfaces. [StaticMeshBatcher](../scripts/world/mesh_batcher.gd) removes the original meshes.
+- [x] Introduce per-run chapter state with a single place to apply transitions. Separate permanent discoveries, current circuit power and pending events. Derive the current objective from that state. Retain the existing flags as a compatibility view during migration. Test starting a second game in the same process.
+- [x] Extract hints and timed sequences from geometry. Let the receiver, inspector and circuit board own their UI. Give one interaction controller responsibility for entering and leaving a close-up, disabling movement, hiding prompts, restoring the camera, cursor and focus, and consuming the closing input once.
 
 **Pass when** the original power-to-stairs route still works, before and after exploring rooms early. Check return to the yard, pause, skipping the radio reveal, cancelling a photo and restarting from the menu. Compare fixed views to catch missing meshes or altered lighting.
 

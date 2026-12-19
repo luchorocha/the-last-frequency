@@ -81,6 +81,11 @@ func _run() -> void:
 	player.hud._on_message_timeout(player.hud.active_message_id)
 	chapter._process(50.0)
 	_check(chapter.radio_open and chapter.hint_level == 0, "Tuner did not suspend hints")
+	var panel := chapter.tuner.get_child(0) as PanelContainer
+	var viewport := root.get_visible_rect()
+	_check(viewport.encloses(panel.get_global_rect())
+			and panel.get_global_rect().get_center().distance_to(viewport.get_center()) <= 1.0,
+			"Tuner must be fully visible and centered")
 	_press(KEY_D)
 	_press(KEY_ESCAPE)
 	_check(not chapter.radio_open and not paused and focus.has_focus(), "Esc also opened pause")

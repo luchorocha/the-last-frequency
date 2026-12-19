@@ -46,6 +46,13 @@ func _commit() -> String:
 		return str(output[0]).strip_edges()
 	return OS.get_environment("GITHUB_SHA") if OS.has_environment("GITHUB_SHA") else "unknown"
 
+func _working_tree_status() -> String:
+	var output := []
+	var base := ProjectSettings.globalize_path("res://")
+	if OS.execute("git", ["-C", base, "status", "--porcelain"], output) != 0:
+		return "unknown"
+	return "clean" if "".join(output).strip_edges().is_empty() else "modified"
+
 func _dimensions(size: Vector2i) -> Dictionary:
 	return {"width": size.x, "height": size.y}
 
@@ -67,6 +74,7 @@ func _run() -> void:
 	var report := {
 		"format_version": 2,
 		"commit": _commit(),
+		"working_tree": _working_tree_status(),
 		"godot": Engine.get_version_info().string,
 		"renderer": RenderingServer.get_current_rendering_method(),
 		"adapter": RenderingServer.get_video_adapter_name(),

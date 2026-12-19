@@ -54,18 +54,40 @@ To regenerate them, run `python3 tools/generate_storm_audio.py` with NumPy,
 SciPy and SoundFile installed, then let Godot reimport the audio.
 
 ## Validation
-Run the episode, controls and graphics checks with Godot 4.8. The intro test uses real time to keep the video and voice in sync.
+Run the headless checks with Godot 4.8, Bash and GNU `timeout`. The runner
+imports the project once, uses disposable user data and prints the log
+directory. Set `GODOT` for a custom executable or `TEST_LOG_DIR` for a fixed
+log directory. Pull requests and pushes to `main` run the same command.
 
 ```sh
-godot --headless --path . -s res://tests/intro_voice_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/arrival_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/storm_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/house_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/chapter_one_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/ux_regressions_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/reveal_check.gd
-godot --headless --path . --fixed-fps 60 -s res://tests/graphics_check.gd
+tools/test.sh
+tools/test.sh --help
+tools/test.sh chapter_one house reveal route
 ```
+
+The 12 suites cover arrival, storm, house, chapter progression, UX, the radio
+reveal, graphics, controls and settings (`phase1`), the direct and muted routes,
+benchmark settings, chapter state and the intro. Only `intro_voice` runs in
+real time. The others use a fixed 60 FPS. Each suite must finish within
+60 seconds, print a pass result and exit successfully without Godot errors.
+
+### GPU checks
+After importing, run these separately on a desktop with a display and GPU.
+Both scripts use temporary Linux user data and keep their output in the
+specified directory. Direct Godot `-s` and `--script` runs also isolate the
+settings file before the autoload reads it.
+
+```sh
+tools/capture.sh dist/views
+tools/benchmark.sh dist/benchmarks
+```
+
+The capture script saves 168 PNGs across the yard and interior, both power
+states, all three presets and both flashlight states. The benchmark runs
+three fixed-weather passes and a separate live storm with 30 warm-up and
+600 measured frames per pose. Allow time for 201,600 measured frames.
+See the [Foundation results](docs/FOUNDATION_VALIDATION.md) for the baseline,
+shorter runs and per-feature overrides.
 
 ## Android release signing
 The Android export preset is local (`export_presets.cfg` is gitignored). Generate
@@ -85,19 +107,6 @@ to `res://android/release.keystore`, **User** to `upload`, and enter the
 keystore password in the editor. Keep the keystore and export preset out of Git;
 back up the keystore and password securely because future app updates must use
 the same signing key.
-
-For visual review, run the fixed camera capture harness on a machine with a
-desktop display and GPU. It saves lamp, window, corridor and flashlight views
-for Low, Medium and High to `user://captures` by default:
-
-```sh
-godot --path . --resolution 1280x720 -s res://tools/capture_graphics.gd
-```
-
-Each pose is captured with the flashlight off and on. Use separate output folders for the default unpowered interior, `--powered`, `--arrival` and `--arrival --powered`. The last two show the porch before and after the fuse box repair.
-
-Optional capture arguments go after `--`, for example
-`--out=user://captures --presets=medium --width=1920 --height=1080`.
 
 ## Landing page (GitHub Pages)
 The promotional public site lives in `site/` (`index.html`, `galeria.html`,
@@ -151,15 +160,15 @@ scenes/
   fx/            world post-processing layer
 scripts/
   menu/          main menu logic, pause menu
-  player/        player controller, camera, flashlight and HUD
-  interactables/ Interactable contract base class + radio
+  player/        movement, camera, flashlight, HUD and close-up control
+  interactables/ Interactable contract, radio, tuner and photo inspection
   graphics/      graphics quality profiles and runtime application
-  world/         code-built room shell and metre-scaled UV meshes
+  world/         house construction, chapter state, hints, power and sequences
   settings.gd    persisted video and graphics settings
 materials/       shared PBR material library
 assets/textures/ generated albedo, roughness and normal maps
 shaders/         restrained screen-space finish
-tools/           texture generation and visual capture tools
+tools/           asset generation, tests, visual captures and GPU benchmarks
 tests/           gameplay/settings, graphics and landing page checks
 site/            promotional landing page deployed to GitHub Pages
 ```

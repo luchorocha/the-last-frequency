@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Checks the first-scene props, spawn height, and pause/resume regression.
+## Checks first-scene props, spawn height, pause/resume and starting another run.
 ## Run: godot --headless --path . -s res://tests/ux_regressions_check.gd
 
 const AudioTeardown = preload("res://scripts/audio_teardown.gd")
@@ -95,6 +95,8 @@ func _initialize() -> void:
 	await create_timer(1.0).timeout
 	if paused or current_scene == null or current_scene.scene_file_path != "res://scenes/menu/main_menu.tscn":
 		errors.append("could not return to main menu after chapter end")
+	else:
+		await _check_restart(run)
 	if not await AudioTeardown.drain(self, current_scene):
 		errors.append("Audio did not finish")
 	if errors.is_empty():
@@ -102,6 +104,24 @@ func _initialize() -> void:
 	else:
 		for error in errors: push_error("[ux-regressions] " + error)
 	quit(0 if errors.is_empty() else 1)
+
+func _check_restart(previous: RefCounted) -> void:
+	current_scene.play_button.pressed.emit()
+	# Let both transition fades finish before sending the next input.
+	await create_timer(1.0).timeout
+	if current_scene == null or current_scene.scene_file_path != "res://scenes/cinematics/intro.tscn":
+		errors.append("Play did not start the intro after returning to the menu")
+		return
+	_press_escape()
+	await create_timer(1.0).timeout
+	if current_scene == null or current_scene.scene_file_path != "res://scenes/main/arrival.tscn":
+		errors.append("skipping the second intro did not reach the yard")
+		return
+	var chapter := current_scene.get_node("ChapterOne")
+	if chapter.state == previous or chapter.entered_house or chapter.state.objective() != "fuse":
+		errors.append("second run inherited chapter progress")
+	if paused or has_group("modal_interaction") or not current_scene.get_node("Player").can_process():
+		errors.append("second run did not restore player control")
 
 func _press_escape() -> void:
 	var event := InputEventKey.new()

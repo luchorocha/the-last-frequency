@@ -28,7 +28,8 @@ for run in fixed-1 fixed-2 fixed-3 live; do
     "$godot" --path "$root" -s res://tools/benchmark_perf.gd -- \
         --size=1280x720 --presets=low,medium,high --warmup=30 --samples=600 \
         --seed=317 --out="$reports/$run.json" "${args[@]}" 2>&1 | tee "$reports/$run.log"
-    if [[ ! -s $reports/$run.json ]] || grep -q 'ERROR:' "$reports/$run.log"; then
+    if [[ ! -s $reports/$run.json ]] || grep -q 'ERROR:' "$reports/$run.log" ||
+        ! grep -Fq '[benchmark] report ->' "$reports/$run.log"; then
         echo "Benchmark failed. See $reports/$run.log" >&2
         exit 1
     fi

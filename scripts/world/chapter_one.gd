@@ -70,6 +70,9 @@ func _ready() -> void:
 	add_child(hints)
 	_set_scene_lighting(false)
 	last_safe = player_body.position
+	if process_mode == Node.PROCESS_MODE_DISABLED:
+		# Fixed graphics poses don't play arrival dialogue or schedule hints.
+		return
 	if Layout.inside(player_body.position):
 		_enter_house()
 	else:

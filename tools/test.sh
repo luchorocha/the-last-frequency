@@ -43,14 +43,9 @@ run_check() {
     local log="$logs/$name.log"
     echo "Running $name"
     timeout --kill-after=5 "$seconds" "$godot" --headless --path "$root" "$@" >"$log" 2>&1 || status=$?
-    # Some Godot script errors do not set the process exit code.
-    local failure='ERROR:'
-    if [[ $name == import ]]; then
-        # The editor also logs socket errors in sandboxes that block its
-        # language server. Check project diagnostics during import.
-        failure='SCRIPT ERROR:|ERROR:.*(res://|[Ss]cript|[Ff]ailed to|[Ii]mport|[Pp]arse)'
-    fi
-    if (( status != 0 )) || grep -Eq "$failure" "$log"; then
+    # Godot can return zero on a script error or quit before a suite finishes.
+    if (( status != 0 )) || grep -q 'ERROR:' "$log" ||
+        { [[ $name != import ]] && ! grep -Eq '^\[[a-z0-9-]+\] (RESULT: )?PASS( |$)' "$log"; }; then
         tail -100 "$log" >&2
         echo "Failed $name (Godot status $status). See $log" >&2
         return 1
