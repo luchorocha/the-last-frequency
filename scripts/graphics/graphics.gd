@@ -5,12 +5,15 @@ extends Node
 ## post-process layers. Scenes register optional features via groups, so this
 ## controller never needs fixed scene paths.
 
+signal profile_applied
+
 const QualityProfiles = preload("res://scripts/graphics/quality_profiles.gd")
 const PROBE_GROUP := &"graphics_reflection_probe"
 const POST_FX_GROUP := &"graphics_post_fx"
 const QUALITY_LIGHT_GROUP := &"graphics_quality_light"
 
 var profile: Dictionary = {}
+var _profile_overrides: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -24,10 +27,17 @@ func _on_settings_changed() -> void:
 func _on_node_added(node: Node) -> void:
 	apply_to_node(node)
 
+## Temporary benchmark values never enter Settings or the saved preferences.
+## Passing an empty dictionary restores the currently selected preset.
+func set_profile_overrides(values: Dictionary) -> void:
+	_profile_overrides = values.duplicate()
+	apply()
+
 ## Reapplies everything after a scene changed or a registered feature became
 ## ready. Cheap enough to call from scene _ready() methods.
 func apply() -> void:
 	profile = QualityProfiles.get_profile(Settings.quality)
+	profile.merge(_profile_overrides, true)
 	_apply_viewport()
 	for node in get_tree().root.find_children("*", "WorldEnvironment", true, false):
 		_apply_environment((node as WorldEnvironment).environment)
@@ -37,6 +47,7 @@ func apply() -> void:
 		_apply_post_fx(node)
 	for node in get_tree().get_nodes_in_group(QUALITY_LIGHT_GROUP):
 		_apply_light(node as Light3D)
+	profile_applied.emit()
 
 ## Applies this controller's ownership to one node. Also called by feature
 ## scripts when they finish _ready() and join their group.

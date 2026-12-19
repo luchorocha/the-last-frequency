@@ -1,0 +1,37 @@
+name: Game checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  godot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.8 stable
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --retry 3 --output godot.zip \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip Godot_v4.8-stable_linux.x86_64
+          echo '282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a  Godot_v4.8-stable_linux.x86_64' | sha256sum -c -
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Import and test the game
+        run: tools/test.sh
+        env:
+          TEST_LOG_DIR: ${{ runner.temp }}/game-checks
+
+      - name: Upload Godot logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-checks
+          path: ${{ runner.temp }}/game-checks/*.log

@@ -30,6 +30,16 @@ preset names `Windows Desktop`, `Linux` and `Android` when customizing them.
 For Android, configure the Java and Android SDK paths in Godot's editor
 settings. The script installs the Gradle build template if `android/build/`
 is missing. Use `--android --debug` to test before setting up release signing.
+To build a debug APK, install it on a connected device, and launch it, run
+`./tools/run_android.sh`. If multiple devices are connected, set
+`ANDROID_SERIAL` to the target device's serial first.
+
+If Godot 4.8 logs `EditorSettings not instantiated yet` for
+`export/android/shutdown_adb_on_exit` after a successful export, clear
+**Runnable** in **Project → Export → Android**. This avoids a
+[Godot shutdown issue](https://github.com/godotengine/godot/issues/126006).
+The sample presets already leave it off. Enable it again if you need
+one-click deployment to an Android device from the editor.
 
 ## Episode 1 audio
 Godot plays the included voice clips offline. See the [voice guide](VOICES.md)

@@ -30,6 +30,7 @@ const CREAKS := [
 	$"../FrontWindow/Raindrops".material_override,
 ]
 
+var rain_seed := 317
 var elapsed := 0.0
 var quiet_db := 0.0
 var next_flash := randf_range(6.0, 10.0)
@@ -43,12 +44,12 @@ func _ready() -> void:
 	drops.mesh = QuadMesh.new()
 	drops.instance_count = Quality.PROFILES[Quality.HIGH].rain_streaks
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 317
+	rng.seed = rain_seed
 	for i in drops.instance_count:
 		var seed_point := Vector3(rng.randf_range(-11, 11), rng.randf(), rng.randf_range(-5, 22))
 		drops.set_instance_transform(i, Transform3D(Basis.IDENTITY, seed_point))
 	rain.multimesh = drops
-	Settings.changed.connect(_apply_quality)
+	Graphics.profile_applied.connect(_apply_quality)
 	_apply_quality()
 	_mix_rain()
 	yard.play()
@@ -59,13 +60,19 @@ func _ready() -> void:
 func _apply_quality() -> void:
 	rain.multimesh.visible_instance_count = Graphics.profile.rain_streaks
 
+## Lock all three rain shaders before the first frame of a fixed-pose capture.
+func freeze_weather(seconds: float) -> void:
+	set_process(false)
+	elapsed = seconds
+	_update_lightning(0.0, true)
+
 func _physics_process(_delta: float) -> void:
 	$Steps.advance(player, quiet_db)
 
 func _process(delta: float) -> void:
 	elapsed += delta
 	var quiet: bool = player.thought_voice.playing or chapter.hidden_radio.voice_player.playing \
-			or get_tree().has_group("modal_interaction") or chapter.flags.chapter_completed
+			or get_tree().has_group("modal_interaction") or chapter.state.chapter_completed
 	quiet_db = move_toward(quiet_db, -11.0 if quiet else 0.0, delta * (75.0 if quiet else 13.0))
 	_mix_rain()
 	_update_lightning(delta, quiet)

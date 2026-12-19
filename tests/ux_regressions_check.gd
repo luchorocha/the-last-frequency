@@ -66,8 +66,16 @@ func _initialize() -> void:
 		errors.append("mouse was not recaptured on resume")
 	if pause.has_node("Panel/Background") or not pause.get_node("Panel/Dim").material is ShaderMaterial:
 		errors.append("pause must overlay the gameplay")
-	for key in ["power_restored", "research_note_read", "correct_frequency_found", "photographs_examined", "hidden_access_revealed"]:
-		chapter.flags[key] = true
+	# Reach the ending through the same state transitions as the props.
+	var run = chapter.state
+	run.take_fuse()
+	run.restore_power()
+	run.hear_warning()
+	run.read_notebook()
+	run.receive_call(chapter.CHAPTER_TRANSMISSION)
+	run.inspect_photo(true)
+	run.move_frame()
+	run.press_button()
 	chapter.handle_prop("chapter_completed", "", "")
 	await process_frame
 	_press_escape()

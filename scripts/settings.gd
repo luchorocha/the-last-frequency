@@ -38,6 +38,8 @@ const QUALITY_LABELS := {
 	"high": "Alta",
 }
 
+var config_path := CONFIG_PATH
+var _temporary_data: DirAccess
 var brightness: float = DEFAULT_BRIGHTNESS
 var window_size: Vector2i = DEFAULT_WINDOW_SIZE
 var render_scale: float = DEFAULT_RENDER_SCALE
@@ -46,6 +48,20 @@ var fullscreen: bool = DEFAULT_FULLSCREEN
 var vsync: bool = DEFAULT_VSYNC
 var camera_motion := true
 var show_fps: bool = DEFAULT_SHOW_FPS
+
+func _init() -> void:
+	# Script entry points (tests, captures and benchmarks) can call setters in
+	# SceneTree._initialize(), before this autoload's _ready(). Keep their
+	# scratch files separate even when launched directly from the editor CLI.
+	var args := OS.get_cmdline_args()
+	if "-s" not in args and "--script" not in args:
+		return
+	_temporary_data = DirAccess.create_temp("tlf-settings")
+	if _temporary_data == null:
+		config_path = ""
+		push_error("Cannot create temporary settings directory")
+		return
+	config_path = _temporary_data.get_current_dir().path_join("settings.cfg")
 
 func _ready() -> void:
 	# F11 must toggle fullscreen even while the pause menu has the tree
@@ -147,6 +163,8 @@ func _apply_vsync() -> void:
 			DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 
 func _save() -> void:
+	if config_path.is_empty():
+		return
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION, "version", CONFIG_VERSION)
 	cfg.set_value(SECTION, "brightness", brightness)
@@ -157,11 +175,14 @@ func _save() -> void:
 	cfg.set_value(SECTION, "vsync", vsync)
 	cfg.set_value(SECTION, "camera_motion", camera_motion)
 	cfg.set_value(SECTION, "show_fps", show_fps)
-	cfg.save(CONFIG_PATH)
+	if cfg.save(config_path) != OK:
+		push_error("Could not save settings to " + config_path)
 
 func _load() -> void:
+	if config_path.is_empty():
+		return
 	var cfg := ConfigFile.new()
-	if cfg.load(CONFIG_PATH) != OK:
+	if cfg.load(config_path) != OK:
 		return
 	var version := int(cfg.get_value(SECTION, "version", 0))
 	brightness = clampf(

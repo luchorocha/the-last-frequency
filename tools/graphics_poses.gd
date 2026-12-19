@@ -1,6 +1,16 @@
 extends RefCounted
 ## Shared fixed camera poses used by visual captures and the performance runner.
 
+## Before adding the scene, keep gameplay, input and pause overlays out of
+## the measurement. The storm is a sibling and can still run independently.
+static func prepare_scene(scene: Node, window: Window) -> void:
+	window.gui_disable_input = true
+	scene.get_node("Player").process_mode = Node.PROCESS_MODE_DISABLED
+	scene.get_node("Player/UI").hide()
+	scene.get_node("ChapterOne").process_mode = Node.PROCESS_MODE_DISABLED
+	scene.get_node("PauseMenu").process_mode = Node.PROCESS_MODE_DISABLED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 const POSES := {
 	"lamp_desk": {"position": Vector3(0.8, 0.1, -0.2), "target": Vector3(-3.5, 0.9, -1.0), "flashlight": false},
 	"window": {"position": Vector3(0.8, 0.1, 0.8), "target": Vector3(4.1, 1.55, 0.0), "flashlight": false},

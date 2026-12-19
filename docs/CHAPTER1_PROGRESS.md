@@ -2,6 +2,8 @@
 
 Seguimiento de las cinco mejoras propuestas para el prototipo. Las casillas reflejan el avance del rediseño. La [implementación actual](CHAPTER1_IMPLEMENTATION.md) ya incluye el fusible, el dial, la foto y el acceso oculto.
 
+El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) detalla el orden de trabajo, las dependencias y las pruebas de cada entrega. Incluye también rendimiento, accesibilidad, partidas guardadas y controles para Android.
+
 ## Progreso general
 
 - [ ] 1. Reescribir y ampliar la progresión narrativa. **En validación.**

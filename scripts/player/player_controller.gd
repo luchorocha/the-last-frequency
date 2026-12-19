@@ -31,7 +31,8 @@ var _last_prompt_text := ""
 func _ready() -> void:
 	add_to_group("player_voice")
 	_apply_body_dimensions()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if can_process():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func narrate_thought(stream: AudioStream, subtitles: String) -> void:
 	if stream == null:

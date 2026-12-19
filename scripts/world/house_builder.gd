@@ -1,0 +1,507 @@
+extends RefCounted
+## One-shot construction. Only the handles below survive assembly.
+## Keep the original node paths by adding geometry directly to ChapterOne.
+
+const Layout = preload("res://scripts/world/house_layout.gd")
+const InteractableScript = preload("res://scripts/world/chapter_prop.gd")
+const MAT_FLOOR := preload("res://materials/floor_wood.tres")
+const MAT_WALL := preload("res://materials/plaster_wall.tres")
+const MAT_CEILING := preload("res://materials/ceiling_boards.tres")
+const MAT_WOOD := preload("res://materials/furniture_wood.tres")
+const MAT_OUTDOOR_WOOD := preload("res://materials/outdoor_timber.tres")
+const MAT_METAL := preload("res://materials/painted_metal.tres")
+const MAT_BRASS := preload("res://materials/brass.tres")
+const MAT_PAPER := preload("res://materials/paper.tres")
+const MAT_STONE := preload("res://materials/stone.tres")
+const HIDDEN_RADIO_SCENE = preload("res://scenes/interactables/radio.tscn")
+const FAMILY_PHOTO := preload("res://assets/photos/family_photo_1.png")
+const BRIAN_PHOTO := preload("res://assets/photos/brian_photo_1.png")
+
+class Handles:
+	var power_lights: Array[OmniLight3D] = []
+	var bulb_materials := {}
+	var hidden_panel_body: StaticBody3D
+	var family_photographs_body: StaticBody3D
+	var family_photographs_collision: CollisionShape3D
+	var hidden_button_body: StaticBody3D
+	var hidden_button_collision: CollisionShape3D
+	var spare_fuse_body: StaticBody3D
+	var hidden_radio: Radio
+	var fuse_box: StaticBody3D
+	var installed_fuse: Node3D
+	var switch_handle: MeshInstance3D
+
+var house := Handles.new()
+var chapter: Node3D
+static var _cylinder_cache: Dictionary = {}
+static var _sphere_cache: Dictionary = {}
+static var _box_mesh_cache: Dictionary = {}
+var generated_materials: Dictionary = {}
+
+func build(parent: Node3D) -> Handles:
+	chapter = parent
+	_build_wings()
+	# Finish static geometry before adding any removable or moving props.
+	var surfaces: Array[MeshInstance3D] = []
+	for mesh in chapter.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.is_queued_for_deletion() and not mesh.is_in_group("no_batch"):
+			surfaces.append(mesh)
+	StaticMeshBatcher.batch_meshes(chapter, surfaces, "BatchedChapterOne")
+	_build_props()
+	return house
+
+func _build_props() -> void:
+	_add_prop("Clock", Vector3(2.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
+	house.family_photographs_body = _add_prop("Family photographs", Vector3(2.88, 1.55, -5.15), "Examinar la foto familiar", "", "photographs_examined")
+	_add_prop("Brian photograph", Vector3(2.88, 1.55, -3.65), "Examinar la foto del río", "", "brian_photo")
+	house.hidden_button_body = _add_prop("Hidden button", Vector3(2.92, 1.55, -5.15), "Presionar el botón", "", "hidden_button")
+	house.spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.68, 0.798, -1.0), "Tomar el fusible", "", "fuse_found")
+	house.fuse_box = _add_prop("Fuse box", Vector3(-2.57, 1.5, -6.6), "Revisar la caja de fusibles", "", "fuse_box")
+	_add_prop("Research notebook", Layout.DESK + Vector3(-.2,.835,.35), "Leer el cuaderno", "", "research_note_read")
+	house.hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
+	house.hidden_radio.name="HiddenShortwaveRadio"
+	house.hidden_radio.position=Layout.DESK + Vector3(.65,.83,-.4)
+	chapter.add_child(house.hidden_radio)
+	house.hidden_panel_body = _add_prop("Hidden panel", Vector3(3.075, 1.05, -6.5), "Examinar el panel", "", "hidden_access_revealed")
+	_add_prop("Basement stair", Vector3(7.1, -0.74, -6.5), "Bajar los últimos escalones", "", "chapter_completed")
+	_add_prop("Keys", Vector3(2.95, 1.28, 1.25), "Examinar los llaveros", "Las llaves de los dos. Papá nunca salía sin las suyas.", "keys")
+	_add_prop("Dinner", Layout.TABLE + Vector3.UP*.865, "Examinar la mesa", "Dos platos. El café está frío. Ni siquiera levantaron la mesa.", "dinner")
+	house.installed_fuse = Node3D.new()
+	house.installed_fuse.visible = false
+	house.fuse_box.add_child(house.installed_fuse)
+	_build_fuse(house.installed_fuse)
+
+func _wall(n: String, x: float, z: float, w: float, d: float, bottom := 0.0) -> void:
+	_box(n, Vector3(x,(Layout.HEIGHT+bottom)/2,z), Vector3(w,Layout.HEIGHT-bottom,d),MAT_WALL)
+	if bottom != 0:
+		return
+	for trim in [Vector2(.06,.12),Vector2(2.69,.07)]:
+		_add_box_visual(chapter,n+"Trim",Vector3(x,trim.x,z),Vector3(w+.04,trim.y,d+.04),MAT_WOOD)
+
+func _slab(n: String, area: Rect2) -> void:
+	var center := area.get_center()
+	var size := Vector3(area.size.x,.2,area.size.y)
+	_box(n+" floor",Vector3(center.x,-.1,center.y),size,MAT_FLOOR)
+	_box(n+" ceiling",Vector3(center.x,Layout.HEIGHT+.1,center.y),size,MAT_CEILING)
+
+func _doorway(label: String, center: Vector3, axis: Vector3, start: float, end: float) -> void:
+	var normal := Vector3(axis.z,0,axis.x)
+	var span := center.dot(axis)
+	for signum in [-1,1]:
+		var edge := start if signum < 0 else end
+		var length := absf(edge-span)-.5
+		var pos: Vector3 = center + axis*signum*(.5+length/2)
+		var size := axis*length+normal*.15
+		_wall(label+str(signum),pos.x,pos.z,size.x,size.z)
+		for face in [-1,1]:
+			var jamb: Vector3 = center + axis*signum*.535 + normal*face*.09
+			_add_box_visual(chapter,label+"Casing",jamb+Vector3.UP*1.05,axis*.07+normal*.045+Vector3.UP*2.1,MAT_WOOD)
+		var lintel: Vector3 = center + normal*signum*.09 + Vector3.UP*2.14
+		_add_box_visual(chapter,label+"Lintel",lintel,axis*1.14+normal*.045+Vector3.UP*.08,MAT_WOOD)
+	var header := axis + normal*.15
+	_wall(label+" header",center.x,center.z,header.x,header.z,2.1)
+
+func _build_wings() -> void:
+	_slab("Hall",Layout.HALL.grow_side(SIDE_LEFT,.15))
+	_slab("Kitchen",Layout.KITCHEN)
+	_slab("Study",Layout.STUDY.grow_side(SIDE_BOTTOM,.15))
+	_wall("Kitchen west",-3.125,-5,.25,5)
+	_wall("Kitchen back",-1.175,-7.575,4.15,.15)
+	_wall("Study west",-2.175,-9.725,.25,4.15)
+	_wall("Study back",.45,-11.775,5.5,.25)
+	_wall("Study east",3.075,-9.425,.25,4.45)
+	_doorway("Study",Vector3(Layout.DOOR,0,-7.575),Vector3.RIGHT,.9,2.95)
+	_doorway("Kitchen",Vector3(1.275,0,-4.9),Vector3.BACK,-7.5,-2.5)
+	_wall("Gallery",3.075,-4.15,.25,3.3)
+	_wall("Panel header",3.075,-6.5,.25,1.4,2.1)
+	_box("Service landing",Vector3(3.675,-.1,-6.5),Vector3(1.45,.2,1.4),MAT_STONE)
+	_box("Service ceiling",Vector3(5.325,2.9,-6.5),Vector3(4.75,.2,1.4),MAT_CEILING)
+	_wall("Service north",5.45,-7.325,4.5,.25,-1.1)
+	_wall("Service south",5.45,-5.675,4.5,.25,-1.1)
+	_wall("Service end",7.825,-6.5,.25,1.9,-1.1)
+	# Secondary perimeter behind the exterior masonry.
+	for span: Vector4 in [Vector4(-3.35,-2.6,.1,10.5),
+			Vector4(-2.7,-7.85,1.5,.1),Vector4(-2.4,-10,.1,4.4),Vector4(.5,-12,6,.1),
+			Vector4(3.35,-9.7,.1,4.7),Vector4(5.7,-7.55,4.8,.1),Vector4(8,-6.5,.1,2.2),
+			Vector4(5.7,-5.45,4.8,.1),Vector4(3.35,-1.45,.1,8.2)]:
+		var guard := StaticBody3D.new()
+		guard.name = "Perimeter"
+		guard.position = Vector3(span.x,.8,span.y)
+		var col := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(span.z,4,span.w)
+		col.shape = shape
+		guard.add_child(col)
+		chapter.add_child(guard)
+		guard.add_to_group("perimeter")
+	_build_stairs()
+	_build_kitchen_table()
+	_build_kitchen_dressing()
+	_build_study_desk()
+	for seat: Vector3 in [Layout.TABLE+Vector3(.42,0,.83), Layout.TABLE+Vector3(-.42,0,-.77), Layout.DESK+Vector3(-.45,0,1.1)]:
+		var chair := preload("res://scenes/environment/chair.tscn").instantiate() as StaticBody3D
+		chair.set("batch_static_children", false)
+		chair.position = seat
+		if seat.z < Layout.TABLE.z and seat.z > -7.5:
+			chair.rotation.y = PI
+		chapter.add_child(chair)
+	_box("Study bookcase",Vector3(-1.86,1,-9.32),Vector3(.38,2,2.25),MAT_WOOD)
+	for shelf in 4:
+		for book in 13:
+			var h := .25 + .03*((book*7+shelf)%5)
+			var pos := Vector3(-1.65,.1+shelf*.47+h*.5,-10.28+book*.155)
+			_add_box_visual(chapter,"Journal",pos,Vector3(.13,h,.12),[MAT_WOOD,MAT_PAPER,MAT_OUTDOOR_WOOD][(book+shelf)%3])
+		_add_box_visual(chapter,"Shelf",Vector3(-1.64,.08+shelf*.47,-9.32),Vector3(.19,.04,2.25),MAT_WOOD)
+	for p in [Vector3(-1.8,2.55,-4), Vector3(.1,2.55,-6.4)]:
+		_add_practical_light(p,"kitchen")
+	_add_practical_light(Vector3(2.15,2.55,-6.4),"hall")
+	for p in [Vector3(-.7,2.55,-10), Vector3(1.85,2.55,-9), Vector3(4.4,2.55,-6.5)]:
+		_add_practical_light(p,"other")
+
+func _box_mesh(size: Vector3) -> ArrayMesh:
+	var key := Vector3(snappedf(size.x, 0.0005), snappedf(size.y, 0.0005), snappedf(size.z, 0.0005))
+	if not _box_mesh_cache.has(key):
+		_box_mesh_cache[key] = UVMeshFactory.make_box(size)
+	return _box_mesh_cache[key] as ArrayMesh
+
+func _box(n: String, p: Vector3, s: Vector3, material: Material) -> void:
+	var body := StaticBody3D.new(); body.name=n; body.position=p
+	var mesh := MeshInstance3D.new(); mesh.mesh=_box_mesh(s)
+	mesh.material_override=material; body.add_child(mesh)
+	if material == MAT_WALL:
+		var occluder := OccluderInstance3D.new()
+		var box_occluder := BoxOccluder3D.new()
+		box_occluder.size=s
+		occluder.occluder=box_occluder
+		body.add_child(occluder)
+	var collision:=CollisionShape3D.new(); var shape:=BoxShape3D.new(); shape.size=s; collision.shape=shape; body.add_child(collision); chapter.add_child(body)
+
+func _add_practical_light(p: Vector3, zone: String) -> void:
+	var light:=OmniLight3D.new()
+	light.position=p
+	light.light_color=Color(1.0,.69,.42)
+	light.light_energy=0.0
+	light.omni_range=4.6
+	light.omni_attenuation=1.35
+	light.distance_fade_enabled=true
+	light.distance_fade_begin=9.0
+	light.distance_fade_length=3.0
+	light.shadow_enabled=false
+	light.add_to_group("graphics_quality_light")
+	chapter.add_child(light)
+	house.power_lights.append(light)
+	light.set_meta("zone", zone)
+	if not house.bulb_materials.has(zone):
+		var power_bulb_material: StandardMaterial3D
+		power_bulb_material=StandardMaterial3D.new()
+		power_bulb_material.albedo_color=Color(1.0,.72,.48)
+		power_bulb_material.emission_enabled=true
+		power_bulb_material.emission=Color(1.0,.48,.2)
+		power_bulb_material.emission_energy_multiplier=0.0
+		house.bulb_materials[zone] = power_bulb_material
+	var bulb:=MeshInstance3D.new()
+	bulb.name="PracticalBulb"
+	bulb.position=p
+	bulb.mesh=_sphere_mesh(.055,.11,8,6)
+	bulb.material_override=house.bulb_materials[zone]
+	bulb.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	chapter.add_child(bulb)
+
+func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: String) -> StaticBody3D:
+	var prop := StaticBody3D.new(); prop.name=n; prop.position=p; prop.set_script(InteractableScript)
+	prop.set_meta("prompt",prompt); prop.set_meta("line",message); prop.set_meta("key",key); prop.set_meta("owner",chapter)
+	var shape_size := Vector3(.55,.4,.35)
+	var collider_offset := Vector3.ZERO
+	match key:
+		"keys":
+			shape_size = Vector3(.2, .23, .36)
+			_add_box_visual(prop, "Rack", Vector3.ZERO, Vector3(.07,.08,.32), _mat(Color(.24,.13,.06),.8))
+			var brass := _mat(Color(.76,.52,.21),.4,.7)
+			for side in [-1, 1]:
+				var z := float(side) * .075
+				_add_cylinder(prop, "Head", Vector3(-.055,0,z), .028, .02, Color(.76,.52,.21), Vector3(0,0,PI/2), .7)
+				_add_box_visual(prop, "Stem", Vector3(-.055,-.055,z), Vector3(.012,.09,.012), brass)
+				_add_box_visual(prop, "Tooth", Vector3(-.055,-.09,z+.012), Vector3(.012,.018,.025), brass)
+		"dinner":
+			shape_size = Vector3(1.4, .1, .9)
+			_add_cylinder(prop, "SecondPlate", Vector3(.43,-.04,.21), .14, .018, Color(.45,.41,.34))
+		"hall_explored":
+			shape_size = Vector3(.5,.55,.42)
+			_build_clock(prop)
+		"photographs_examined", "brian_photo":
+			shape_size = Vector3(.1, .5, .64)
+			_build_photo(prop, FAMILY_PHOTO if key == "photographs_examined" else BRIAN_PHOTO)
+		"hidden_button":
+			shape_size=Vector3(.16,.18,.16); _build_hidden_button(prop)
+			prop.visible=false
+		"fuse_found":
+			shape_size=Vector3(.3,.2,.22); _build_fuse(prop)
+		"fuse_box":
+			shape_size=Vector3(.3,.62,.5); collider_offset=Vector3(-.35,0,0); _build_fuse_box(prop)
+		"research_note_read":
+			shape_size=Vector3(.5,.1,.42); _build_document(prop,"research_note")
+		"hidden_access_revealed":
+			shape_size=Vector3(.25,2.1,1.4); _build_hidden_panel(prop)
+		"chapter_completed":
+			shape_size=Vector3(.65,.55,.45)
+			prop.collision_layer=2; prop.collision_mask=0
+			var marker := MeshInstance3D.new(); marker.mesh=UVMeshFactory.make_box(Vector3(.42,.12,.34))
+			marker.material_override=MAT_STONE; prop.add_child(marker)
+	var col:=CollisionShape3D.new(); col.name="CollisionShape3D"; var shape:=BoxShape3D.new(); shape.size=shape_size
+	col.position=collider_offset; col.shape=shape; prop.add_child(col)
+	if key == "photographs_examined":
+		house.family_photographs_collision=col
+	elif key == "hidden_button":
+		house.hidden_button_collision=col
+		col.disabled=true
+	chapter.add_child(prop)
+	return prop
+
+func _build_clock(prop: Node3D) -> void:
+	_add_cylinder(prop,"ClockCase",Vector3(.28,0,0),.245,.055,Color(.12,.09,.065),Vector3(0,0,-PI/2),0.0,MAT_WOOD)
+	_add_cylinder(prop,"ClockBezel",Vector3(.245,0,0),.221,.018,Color(.48,.34,.17),Vector3(0,0,-PI/2),0.0,MAT_BRASS)
+	_add_cylinder(prop,"ClockFace",Vector3(.228,0,0),.202,.012,Color(.65,.56,.39),Vector3(0,0,-PI/2),0.0,MAT_PAPER)
+	for i in 12:
+		var angle := TAU*float(i)/12.0
+		_add_box_visual(prop,"HourMark%d"%i,Vector3(.218,cos(angle)*.166,sin(angle)*.166),Vector3(.012,.035,.009),_mat(Color(.17,.13,.09),.8),Vector3(angle,0,0))
+	_add_box_visual(prop,"ClockHourHand",Vector3(.209,.035,-.01),Vector3(.012,.095,.014),_mat(Color(.13,.1,.07),.75),Vector3(.25,0,0))
+	_add_box_visual(prop,"ClockMinuteHand",Vector3(.207,.065,.018),Vector3(.009,.135,.012),_mat(Color(.13,.1,.07),.75),Vector3(-.55,0,0))
+	_add_sphere(prop,"ClockPin",Vector3(.196,0,0),.022,Color(.58,.39,.17),Vector3(.012,.022,.022))
+
+func _build_photo(prop: Node3D, texture: Texture2D) -> void:
+	_add_box_visual(prop, "WoodFrame", Vector3(.035,0,0), Vector3(.07,.5,.64), MAT_WOOD)
+	var print_mesh := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(.56, .42)
+	print_mesh.mesh = quad
+	print_mesh.rotation.y = -PI / 2
+	print_mesh.position.x = -.002
+	var paper := StandardMaterial3D.new()
+	paper.albedo_texture = texture
+	paper.roughness = .95
+	print_mesh.material_override = paper
+	prop.add_child(print_mesh)
+
+func _build_fuse(prop: Node3D) -> void:
+	_add_cylinder(prop,"GlassFuse",Vector3.ZERO,.018,.075,Color(.72,.68,.55),Vector3(PI/2,0,0))
+	for end in [-1,1]:
+		_add_cylinder(prop,"MetalEnd%d"%end,Vector3(0,0,float(end)*.039),.019,.014,Color(.42,.38,.29),Vector3(PI/2,0,0),0.0,MAT_BRASS)
+	_add_box_visual(prop,"PaperWrap",Vector3(0,.02,.005),Vector3(.056,.008,.027),_mat(Color(.68,.58,.4),1.0),Vector3(0,.08,0))
+	_add_box_visual(prop,"InkMark",Vector3(0,.025,.005),Vector3(.014,.002,.019),_mat(Color(.24,.18,.12),.95))
+
+func _build_fuse_box(prop: Node3D) -> void:
+	_add_box_visual(prop,"Cabinet",Vector3(-.38,0,0),Vector3(.1,.55,.4),MAT_METAL)
+	_add_box_visual(prop,"DoorInset",Vector3(-.322,0,0),Vector3(.018,.47,.33),MAT_METAL)
+	_add_box_visual(prop,"Label",Vector3(-.309,.13,0),Vector3(.006,.1,.19),MAT_PAPER)
+	for i in 4:
+		_add_box_visual(prop,"FuseSlot%d"%i,Vector3(-.305,.015,-.105+float(i)*.07),Vector3(.008,.05,.042),_mat(Color(.12,.14,.13),.75,.2))
+		_add_sphere(prop,"Fastener%d"%i,Vector3(-.302,-.22 if i<2 else .22,-.14 if i%2==0 else .14),.5,Color(.62,.5,.31),Vector3(.01,.014,.014))
+	house.switch_handle = _add_box_visual(prop,"Handle",Vector3(-.29,-.1,.125),Vector3(.018,.11,.035),MAT_BRASS,Vector3(0,0,-.14))
+
+func _build_document(prop: Node3D, key: String) -> void:
+	var paper: Material = MAT_PAPER
+	var ink := _mat(Color(.19,.16,.12),.96)
+	if key=="research_note":
+		_add_box_visual(prop,"BackCover",Vector3(0,-.012,0),Vector3(.43,.014,.34),MAT_WOOD)
+		_add_box_visual(prop,"LeftPage",Vector3(-.105,.001,0),Vector3(.205,.009,.32),paper,Vector3(-.02,0,.025))
+		_add_box_visual(prop,"RightPage",Vector3(.105,.001,0),Vector3(.205,.009,.32),paper,Vector3(.015,0,-.018))
+		_add_box_visual(prop,"Spine",Vector3(0,.008,0),Vector3(.025,.014,.34),MAT_WOOD)
+		for row in 5:
+			_add_box_visual(prop,"LeftWriting%d"%row,Vector3(-.11,.008,-.105+float(row)*.047),Vector3(.14,.002,.004),ink,Vector3(0,0,.035))
+			_add_box_visual(prop,"RightWriting%d"%row,Vector3(.105,.008,-.105+float(row)*.047),Vector3(.145,.002,.004),ink,Vector3(0,0,-.025))
+		_add_box_visual(prop,"FrequencyCircle",Vector3(.11,.01,-.055),Vector3(.05,.002,.028),_mat(Color(.47,.2,.12),.9),Vector3(0,0,.1))
+	else:
+		_add_box_visual(prop,"LooseNote",Vector3(0,0,0),Vector3(.29,.01,.25),paper,Vector3(0,0,-.035))
+		for row in 4:
+			_add_box_visual(prop,"Handwriting%d"%row,Vector3(-.01,.008,-.065+float(row)*.04),Vector3(.19 if row%2==0 else .14,.002,.005),ink,Vector3(0,0,-.05))
+		_add_box_visual(prop,"RedUnderline",Vector3(.015,.01,.036),Vector3(.13,.002,.004),_mat(Color(.4,.17,.12),.9),Vector3(0,0,.04))
+
+func _build_hidden_panel(prop: Node3D) -> void:
+	var occluder := OccluderInstance3D.new()
+	var box_occluder := BoxOccluder3D.new()
+	box_occluder.size=Vector3(.25,2.1,1.4)
+	occluder.occluder=box_occluder
+	prop.add_child(occluder)
+	var visuals := Node3D.new(); visuals.scale=Vector3(.59,1,2.0/3.0); visuals.name="PanelVisuals"; prop.add_child(visuals)
+	_add_box_visual(visuals,"PanelCore",Vector3.ZERO,Vector3(.35,2.1,2.1),MAT_OUTDOOR_WOOD)
+	for plank in 5:
+		_add_box_visual(visuals,"PanelBoard%d"%plank,Vector3(-.185,-.82+float(plank)*.41,0),Vector3(.018,.39,2.0),MAT_OUTDOOR_WOOD)
+	for side in [-1,1]:
+		_add_box_visual(visuals,"PanelStile%d"%side,Vector3(-.2,0,float(side)*1.0),Vector3(.035,2.05,.07),MAT_OUTDOOR_WOOD)
+	for rail in [-1,1]:
+		_add_box_visual(visuals,"PanelRail%d"%rail,Vector3(-.2,float(rail)*.99,0),Vector3(.035,.07,2.1),MAT_OUTDOOR_WOOD)
+	for row in 5:
+		for side in [-1,1]:
+			_add_box_visual(visuals,"Nail%d_%d"%[row,side],Vector3(-.222,-.7+float(row)*.35,float(side)*.84),Vector3(.008,.018,.012),_mat(Color(.09,.09,.08),.7,.5))
+
+func _build_hidden_button(prop: Node3D) -> void:
+	_add_box_visual(prop,"ButtonPlate",Vector3.ZERO,Vector3(.025,.16,.16),_mat(Color(.12,.11,.1),.78,.25))
+	_add_box_visual(prop,"ButtonCap",Vector3(-.022,0,0),Vector3(.03,.065,.065),_mat(Color(.52,.12,.07),.52,.35))
+	_add_sphere(prop,"ButtonIndicator",Vector3(-.04,.045,0),.5,Color(.62,.18,.09),Vector3(.008,.012,.012))
+
+func _add_box_visual(parent: Node, node_name: String, pos: Vector3, size: Vector3,
+		material: Material, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var instance := MeshInstance3D.new(); instance.name=node_name; instance.position=pos; instance.rotation=rotation
+	instance.mesh=_box_mesh(size); instance.material_override=material
+	if minf(size.x, minf(size.y, size.z)) <= 0.01:
+		instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance); return instance
+
+func _add_cylinder(parent: Node, node_name: String, pos: Vector3, radius: float, height: float,
+		color: Color, rotation: Vector3 = Vector3.ZERO, metallic: float = 0.0,
+		surface_material: Material = null) -> MeshInstance3D:
+	var instance := MeshInstance3D.new(); instance.name=node_name; instance.position=pos; instance.rotation=rotation
+	instance.mesh=_cylinder_mesh(radius,height,16)
+	instance.material_override=surface_material if surface_material != null else _mat(color,.7,metallic)
+	if radius <= 0.03 or height <= 0.015:
+		instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance); return instance
+
+func _add_sphere(parent: Node, node_name: String, pos: Vector3, radius: float,
+		color: Color, scale: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var instance := MeshInstance3D.new(); instance.name=node_name; instance.position=pos; instance.scale=scale
+	instance.mesh=_sphere_mesh(radius,radius*2.0,8,6); instance.material_override=_mat(color,.91)
+	instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance); return instance
+
+func _cylinder_mesh(radius: float, height: float, segments: int) -> CylinderMesh:
+	var key := "%.4f:%.4f:%d" % [radius,height,segments]
+	if not _cylinder_cache.has(key):
+		var mesh := CylinderMesh.new()
+		mesh.top_radius=radius; mesh.bottom_radius=radius; mesh.height=height; mesh.radial_segments=segments
+		_cylinder_cache[key]=mesh
+	return _cylinder_cache[key] as CylinderMesh
+
+func _sphere_mesh(radius: float, height: float, segments: int, rings: int) -> SphereMesh:
+	var key := "%.4f:%.4f:%d:%d" % [radius,height,segments,rings]
+	if not _sphere_cache.has(key):
+		var mesh := SphereMesh.new()
+		mesh.radius=radius; mesh.height=height; mesh.radial_segments=segments; mesh.rings=rings
+		_sphere_cache[key]=mesh
+	return _sphere_cache[key] as SphereMesh
+
+func _mat(color: Color, roughness: float = .9, metallic: float = 0.0,
+		emission: Color = Color.BLACK, emission_energy: float = 0.0) -> StandardMaterial3D:
+	var cache_key := "%s|%.3f|%.3f|%s|%.2f" % [color.to_html(true),roughness,metallic,emission.to_html(true),emission_energy]
+	if generated_materials.has(cache_key):
+		return generated_materials[cache_key] as StandardMaterial3D
+	var material := StandardMaterial3D.new(); material.albedo_color=color; material.roughness=roughness; material.metallic=metallic
+	if emission_energy>0.0:
+		material.emission_enabled=true; material.emission=emission; material.emission_energy_multiplier=emission_energy
+	generated_materials[cache_key]=material
+	return material
+
+func _build_kitchen_table() -> void:
+	var table := StaticBody3D.new(); table.name="OldTable"; table.position=Layout.TABLE
+	var wood: Material = MAT_WOOD
+	_add_box_visual(table,"WornTop",Vector3(0,.77,0),Vector3(1.62,.09,1.08),wood)
+	_add_box_visual(table,"ApronFront",Vector3(0,.68,.47),Vector3(1.43,.13,.07),wood)
+	_add_box_visual(table,"ApronBack",Vector3(0,.68,-.47),Vector3(1.43,.13,.07),wood)
+	for x_side in [-1,1]:
+		for z_side in [-1,1]:
+			_add_box_visual(table,"Leg%d_%d"%[x_side,z_side],Vector3(float(x_side)*.71,.37,float(z_side)*.46),Vector3(.1,.74,.1),wood)
+		_add_box_visual(table,"SideApron%d"%x_side,Vector3(float(x_side)*.69,.68,0),Vector3(.07,.13,.84),wood)
+	var collision := CollisionShape3D.new(); var shape := BoxShape3D.new(); shape.size=Vector3(1.62,.09,1.08)
+	collision.position=Vector3(0,.77,0); collision.shape=shape; table.add_child(collision); chapter.add_child(table)
+
+func _build_kitchen_dressing() -> void:
+	# A worn counter run makes the room read as a kitchen and frames the small table as a place someone used.
+	var counter := StaticBody3D.new(); counter.name="KitchenCounter"; counter.position=Vector3(-.9,0,-2.84); chapter.add_child(counter)
+	_add_box_visual(counter,"CabinetCarcass",Vector3(0,.39,0),Vector3(4.02,.74,.52),MAT_WOOD)
+	_add_box_visual(counter,"StoneWorktop",Vector3(0,.81,.015),Vector3(4.12,.1,.64),MAT_STONE)
+	for i in 6:
+		var x := -1.67+float(i)*.67
+		_add_box_visual(counter,"CabinetDoor%d"%i,Vector3(x,.39,-.278),Vector3(.61,.55,.022),MAT_WOOD)
+		_add_box_visual(counter,"DoorInset%d"%i,Vector3(x,.39,-.292),Vector3(.51,.45,.009),MAT_WOOD)
+		_add_cylinder(counter,"CabinetKnob%d"%i,Vector3(x+.22,.4,-.3),.015,.02,Color(.48,.38,.23),Vector3(PI/2,0,0),0.0,MAT_BRASS)
+	# A shallow steel sink and a simple old gooseneck tap.
+	_add_box_visual(counter,"SinkRim",Vector3(-1.22,.865,.0),Vector3(.64,.024,.43),MAT_METAL)
+	_add_box_visual(counter,"SinkBasin",Vector3(-1.22,.873,.0),Vector3(.53,.018,.33),MAT_METAL)
+	_add_cylinder(counter,"TapBase",Vector3(-1.22,.89,-.015),.052,.025,Color(.42,.43,.39),Vector3.ZERO,0.0,MAT_BRASS)
+	_add_cylinder(counter,"TapStem",Vector3(-1.22,.98,-.015),.018,.18,Color(.49,.5,.45),Vector3.ZERO,0.0,MAT_BRASS)
+	_add_cylinder(counter,"TapSpout",Vector3(-1.13,1.06,-.015),.014,.16,Color(.49,.5,.45),Vector3(0,0,PI/2),0.0,MAT_BRASS)
+	_add_cylinder(counter,"TapOutlet",Vector3(-1.04,1.04,-.015),.012,.045,Color(.43,.44,.4),Vector3.ZERO,0.0,MAT_BRASS)
+	# The four-burner enamel hob is stained and slightly out of square.
+	_add_box_visual(counter,"Hob",Vector3(.92,.866,0),Vector3(.74,.022,.48),MAT_METAL)
+	for row in 2:
+		for col in 2:
+			var x := .72+float(col)*.38
+			var z := -.12+float(row)*.24
+			_add_cylinder(counter,"Burner%d_%d"%[row,col],Vector3(x,.883,z),.072,.012,Color(.19,.2,.18),Vector3.ZERO,0.0,MAT_METAL)
+			_add_cylinder(counter,"BurnerCap%d_%d"%[row,col],Vector3(x,.891,z),.034,.006,Color(.11,.12,.11),Vector3.ZERO,0.0,MAT_METAL)
+	# Two high wall cupboards leave room for the photograph and stains in the plaster.
+	for cabinet in 2:
+		var x := -1.6+float(cabinet)*1.15
+		_add_box_visual(counter,"WallCupboard%d"%cabinet,Vector3(x,1.96,.14),Vector3(1.02,.7,.36),MAT_WOOD)
+		_add_box_visual(counter,"WallCupboardDoor%d"%cabinet,Vector3(x,1.96,-.055),Vector3(.9,.58,.03),MAT_WOOD)
+		_add_box_visual(counter,"UpperPanel%d"%cabinet,Vector3(x,1.96,-.075),Vector3(.76,.44,.009),MAT_WOOD)
+		_add_cylinder(counter,"UpperKnob%d"%cabinet,Vector3(x+.34,1.96,-.095),.016,.022,Color(.47,.35,.19),Vector3(PI/2,0,0),0.0,MAT_BRASS)
+	# The kitchen portrait is a small, yellowed print tucked beside the cupboards.
+	var photo := Node3D.new(); photo.name="KitchenPolaroid"; photo.position=Vector3(.52,1.72,.3); counter.add_child(photo)
+	_add_box_visual(photo,"CreamBorder",Vector3.ZERO,Vector3(.42,.52,.045),MAT_PAPER)
+	_add_box_visual(photo,"FadedPrint",Vector3(0,.045,-.03),Vector3(.33,.34,.008),_mat(Color(.27,.28,.24),.98))
+	_add_sphere(photo,"FigureA",Vector3(-.055,.03,-.03),.5,Color(.15,.14,.12),Vector3(.035,.16,.012))
+	_add_sphere(photo,"FigureB",Vector3(.065,.02,-.03),.5,Color(.18,.16,.13),Vector3(.035,.14,.012))
+	_add_sphere(photo,"HeadA",Vector3(-.055,.14,-.03),.5,Color(.2,.18,.15),Vector3(.03,.04,.01))
+	_add_sphere(photo,"HeadB",Vector3(.065,.13,-.03),.5,Color(.2,.18,.15),Vector3(.03,.04,.01))
+	var counter_collision := CollisionShape3D.new(); var counter_shape := BoxShape3D.new(); counter_shape.size=Vector3(4.12,.86,.64)
+	counter_collision.position=Vector3(0,.43,.015); counter_collision.shape=counter_shape; counter.add_child(counter_collision)
+	# The second plate is part of the optional dinner interaction.
+	var notebook := Node3D.new(); notebook.name="KitchenNotebook"; notebook.position=Layout.TABLE + Vector3(.02,.834,-.03); chapter.add_child(notebook)
+	_add_box_visual(notebook,"WornCover",Vector3.ZERO,Vector3(.43,.018,.34),MAT_WOOD)
+	_add_box_visual(notebook,"PageBlock",Vector3(0,.01,0),Vector3(.405,.012,.32),MAT_PAPER)
+	_add_box_visual(notebook,"Spine",Vector3(0,.01,-.165),Vector3(.025,.018,.34),MAT_WOOD)
+	var mug := Node3D.new(); mug.name="KitchenMug"; mug.position=Layout.TABLE + Vector3(.62,.815,-.28); chapter.add_child(mug)
+	_add_cylinder(mug,"CeramicCup",Vector3(0,.052,0),.052,.104,Color(.39,.34,.27))
+	_add_cylinder(mug,"Coffee",Vector3(0,.105,0),.043,.004,Color(.12,.085,.052))
+	_add_cylinder(mug,"GlazedRim",Vector3(0,.107,0),.054,.009,Color(.57,.49,.36),Vector3.ZERO,.08)
+	var plate := MeshInstance3D.new(); plate.name="ChippedPlate"; plate.position=Layout.TABLE + Vector3(-.4,.822,.3)
+	var plate_mesh := CylinderMesh.new(); plate_mesh.top_radius=.14; plate_mesh.bottom_radius=.14; plate_mesh.height=.018; plate_mesh.radial_segments=24
+	plate.mesh=plate_mesh; plate.material_override=_mat(Color(.45,.41,.34),.83); chapter.add_child(plate)
+	for i in 5:
+		_add_sphere(chapter,"BreadCrumb%d"%i,Layout.TABLE + Vector3(-.36+float(i%3)*.035,.833,.28+float(i/3)*.035),.5,Color(.36,.22,.11),Vector3(.008,.003,.006))
+
+func _build_study_desk() -> void:
+	var desk := StaticBody3D.new(); desk.name="StudyDesk"; desk.position=Layout.DESK
+	var wood: Material = MAT_WOOD
+	_add_box_visual(desk,"DeskTop",Vector3(0,.78,0),Vector3(2.4,.1,1.5),wood)
+	_add_box_visual(desk,"FrontApron",Vector3(0,.68,.64),Vector3(2.2,.16,.09),wood)
+	for x_side in [-1,1]:
+		for z_side in [-1,1]:
+			_add_box_visual(desk,"Leg%d_%d"%[x_side,z_side],Vector3(float(x_side)*1.08,.37,float(z_side)*.63),Vector3(.11,.74,.11),wood)
+	for drawer in 2:
+		var x := -.52+float(drawer)*.55
+		_add_box_visual(desk,"Drawer%d"%drawer,Vector3(x,.67,.696),Vector3(.47,.12,.018),MAT_WOOD)
+		_add_cylinder(desk,"DrawerPull%d"%drawer,Vector3(x,.67,.715),.018,.022,Color(.48,.36,.2),Vector3(PI/2,0,0),0.0,MAT_BRASS)
+	var collision := CollisionShape3D.new(); var shape := BoxShape3D.new(); shape.size=Vector3(2.4,.1,1.5)
+	collision.position=Vector3(0,.78,0); collision.shape=shape; desk.add_child(collision); chapter.add_child(desk)
+
+func _build_stairs() -> void:
+	var tread_material: Material = MAT_FLOOR
+	var wear_material: Material = MAT_OUTDOOR_WOOD
+	var riser_material: Material = MAT_WOOD
+	for step in 6:
+		var x := 4.4+float(step)*.4
+		var top_y := -float(step)*.16
+		var z := -6.5
+		_add_box_visual(chapter,"StairTread%d"%step,Vector3(x+(.1 if step==0 else (-.1 if step==5 else 0.0)),top_y-.06,z),Vector3(.2 if step in [0,5] else .4,.12,1.4),tread_material)
+		_add_box_visual(chapter,"TreadWear%d"%step,Vector3(x,top_y+.004,z),Vector3(.36,.008,1.12),wear_material)
+		if step < 5:
+			_add_box_visual(chapter,"StairRiser%d"%step,Vector3(x+.2,top_y-.08,z),Vector3(.035,.16,1.4),riser_material)
+	# The visible treads form a normal staircase. A thin sloped collider underneath
+	# lets the CharacterBody walk it smoothly instead of catching on each riser.
+	var ramp_body := StaticBody3D.new()
+	ramp_body.name="WalkableStairSlope"
+	ramp_body.position=Vector3(5.4,-.437,-6.5)
+	var ramp_collision := CollisionShape3D.new()
+	var ramp_shape := BoxShape3D.new()
+	ramp_shape.size=Vector3(2.154,.08,1.4)
+	ramp_collision.rotation.z=-atan(.4)
+	ramp_collision.shape=ramp_shape
+	ramp_body.add_child(ramp_collision)
+	chapter.add_child(ramp_body)
+	_box("Basement landing",Vector3(7.05,-.88,-6.5),Vector3(1.3,.16,1.4),MAT_STONE)
+	var rail_material: Material = MAT_WOOD
+	for side in [-1,1]:
+		var side_z := -6.5+float(side)*.67
+		_add_box_visual(chapter,"StairHandrail%d"%side,Vector3(5.4,.4,side_z),Vector3(2.5,.06,.06),rail_material,Vector3(0,0,-.322))

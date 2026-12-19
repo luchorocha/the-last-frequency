@@ -44,7 +44,6 @@ func _initialize() -> void:
 		return
 	settings.call("reset_to_defaults")
 	DisplayServer.window_set_size(Vector2i(width, height))
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 
 	var packed: Resource = load("res://scenes/main/arrival.tscn" if arrival else MAIN_SCENE)
@@ -53,6 +52,7 @@ func _initialize() -> void:
 		quit(2)
 		return
 	main = packed.instantiate()
+	GRAPHICS_POSES.prepare_scene(main, root)
 	root.add_child(main)
 	_run_captures()
 
@@ -80,14 +80,10 @@ func _run_captures() -> void:
 	for i in 6:
 		await process_frame
 	player = main.get_node_or_null("Player") as CharacterBody3D
-	var hud := main.get_node_or_null("Player/UI") as CanvasLayer
-	if hud != null:
-		hud.visible = false
 	if player == null:
 		print("[capture] Player missing; cannot place capture cameras")
 		quit(2)
 		return
-	player.set_physics_process(false)
 	camera = player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
 	flashlight = player.get_node_or_null("CameraPivot/Camera3D/Flashlight") as SpotLight3D
 	if camera == null:
