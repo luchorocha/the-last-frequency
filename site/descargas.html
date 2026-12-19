@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Descargas y controles — La Última Frecuencia</title>
+	<meta name="description" content="Estado de los próximos lanzamientos para Windows, Linux y Android, guía de controles actuales del Prototipo 0.1 e instrucciones para compilar desde Godot 4.8.">
+	<meta name="theme-color" content="#0c0a08">
+	<meta name="color-scheme" content="dark">
+	<link rel="canonical" href="https://luuchorocha.github.io/the-last-frequency/descargas.html">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="es_AR">
+	<meta property="og:title" content="Descargas y controles — La Última Frecuencia">
+	<meta property="og:description" content="Plataformas previstas (Windows, Linux y Android), guía de controles y compilación local desde Godot 4.8.">
+	<meta property="og:url" content="https://luuchorocha.github.io/the-last-frequency/descargas.html">
+	<meta property="og:image" content="https://luuchorocha.github.io/the-last-frequency/assets/images/og-image.jpg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Una radio antigua sobre un escritorio frente a una fotografía familiar dañada.">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Descargas y controles — La Última Frecuencia">
+	<meta name="twitter:description" content="Estado de lanzamientos próximos para Windows, Linux y Android, junto a los controles del juego.">
+	<meta name="twitter:image" content="https://luuchorocha.github.io/the-last-frequency/assets/images/og-image.jpg">
+	<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+	<link rel="preload" href="assets/fonts/iknowaghost.ttf" as="font" type="font/ttf" crossorigin>
+	<link rel="stylesheet" href="styles.css">
+	<script src="app.js" defer></script>
+</head>
+<body>
+	<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+	<header class="site-header site-header--solid">
+		<a class="brand" href="index.html" aria-label="La Última Frecuencia, inicio">
+			<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+				<path d="M2 16h6l4-11 7 22 4-11h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+			</svg>
+			<span>La Última Frecuencia</span>
+		</a>
+		<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menú de navegación">
+			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+			</svg>
+			<span>Menú</span>
+		</button>
+		<nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+			<a href="index.html">Inicio</a>
+			<a href="galeria.html">Galería</a>
+			<a href="descargas.html" aria-current="page">Descargas</a>
+			<a href="desarrollo.html">Desarrollo</a>
+			<a class="nav-github" href="https://github.com/luuchorocha/the-last-frequency" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+		</nav>
+	</header>
+
+	<main id="contenido">
+		<section class="page-hero" aria-labelledby="downloads-title">
+			<div class="shell">
+				<p class="eyebrow">Compilaciones y plataforma</p>
+				<h1 id="downloads-title">Descargas y controles</h1>
+				<p class="page-hero__lede">El juego se encuentra en fase de desarrollo activo sobre el Prototipo 0.1. Todavía no hay paquetes públicos precompilados: las entregas oficiales llegarán tras completar las pruebas del Episodio 1.</p>
+			</div>
+		</section>
+
+		<section class="section" aria-labelledby="platforms-title">
+			<div class="shell">
+				<div class="release-banner" role="status">
+					<div>
+						<strong>Estado de lanzamientos: Próximamente (Prototipo 0.1 en curso)</strong>
+						<p>Las compilaciones públicas se publicarán cuando el recorrido principal y la estabilidad multiplataforma alcancen su hito de entrega.</p>
+					</div>
+					<a class="btn btn--ghost" href="https://github.com/luuchorocha/the-last-frequency/releases" target="_blank" rel="noopener noreferrer">Ver Releases en GitHub ↗</a>
+				</div>
+
+				<div class="section-header">
+					<div class="section-header__copy">
+						<p class="eyebrow">Objetivos de exportación</p>
+						<h2 id="platforms-title">Plataformas previstas</h2>
+						<p>El proyecto ya cuenta con presets de exportación configurados en el repositorio para generar binarios nativos sin dependencias externas.</p>
+					</div>
+				</div>
+
+				<div class="platform-grid">
+					<article class="platform-card">
+						<div class="platform-card__head">
+							<h3>Windows</h3>
+							<span class="status-pill">Próximamente</span>
+						</div>
+						<p>Ejecutable autónomo de escritorio con renderizado Forward+ y perfiles gráficos escalables para GPU dedicada o integrada.</p>
+						<dl class="platform-meta">
+							<div>Arquitectura: <span>x86-64</span></div>
+							<div>Paquete previsto: <span>the-last-frequency.exe</span></div>
+						</dl>
+					</article>
+
+					<article class="platform-card">
+						<div class="platform-card__head">
+							<h3>Linux</h3>
+							<span class="status-pill">Próximamente</span>
+						</div>
+						<p>Binario nativo x86-64 validado en entorno Vulkan y usado como plataforma principal de pruebas automatizadas en CI.</p>
+						<dl class="platform-meta">
+							<div>Arquitectura: <span>x86-64</span></div>
+							<div>Paquete previsto: <span>the-last-frequency.x86_64</span></div>
+						</dl>
+					</article>
+
+					<article class="platform-card">
+						<div class="platform-card__head">
+							<h3>Android</h3>
+							<span class="status-pill">En hoja de ruta (0.6)</span>
+						</div>
+						<p>APK ARM64 con soporte táctil completo, ajuste térmico y perfiles optimizados planificados para el cierre de controles del Episodio 1.</p>
+						<dl class="platform-meta">
+							<div>Arquitectura: <span>ARM64 (arm64-v8a)</span></div>
+							<div>Paquete previsto: <span>the-last-frequency.apk</span></div>
+						</dl>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<section class="section section--bordered" aria-labelledby="controls-title">
+			<div class="shell split-grid">
+				<article class="info-panel">
+					<p class="eyebrow">Prototipo 0.1</p>
+					<h2 id="controls-title">Controles actuales</h2>
+					<p>El menú de configuración permite ajustar brillo global, resolución, escala de renderizado 3D (50 %, 75 % o 100 %), calidad gráfica (Low, Medium, High), VSync y desactivar el movimiento de cámara junto con los destellos intensos.</p>
+					<table class="controls-table">
+						<thead>
+							<tr>
+								<th scope="col">Entrada</th>
+								<th scope="col">Acción</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td>
+								<td>Desplazarse por el patio y la casa</td>
+							</tr>
+							<tr>
+								<td><kbd>Mouse</kbd></td>
+								<td>Mirar alrededor y apuntar la interacción</td>
+							</tr>
+							<tr>
+								<td><kbd>Shift</kbd></td>
+								<td>Correr</td>
+							</tr>
+							<tr>
+								<td><kbd>E</kbd></td>
+								<td>Interactuar con objetos o abrir/cerrar la puerta principal</td>
+							</tr>
+							<tr>
+								<td><kbd>F</kbd></td>
+								<td>Encender o apagar la linterna</td>
+							</tr>
+							<tr>
+								<td><kbd>Espacio</kbd> / <kbd>Enter</kbd></td>
+								<td>Omitir cinemática inicial o cerrar primer plano de la radio</td>
+							</tr>
+							<tr>
+								<td><kbd>Esc</kbd></td>
+								<td>Abrir el menú de pausa o cancelar vistas activas</td>
+							</tr>
+							<tr>
+								<td><kbd>F11</kbd></td>
+								<td>Alternar pantalla completa</td>
+							</tr>
+						</tbody>
+					</table>
+				</article>
+
+				<article class="info-panel">
+					<p class="eyebrow">Colaboradores y pruebas</p>
+					<h2>Compilar desde la fuente</h2>
+					<p>Si querés probar el estado actual antes de la primera publicación pública, podés abrir el proyecto en <strong>Godot 4.8-stable</strong> o exportar un binario local mediante el script del repositorio:</p>
+					<pre class="code-block"><code>git clone https://github.com/luuchorocha/the-last-frequency.git
+cd the-last-frequency
+./build.sh --linux
+# Otras opciones: --windows, --android --debug, --all</code></pre>
+					<p>El script copia automáticamente los presets de ejemplo si faltan, importa los recursos de audio/texturas sin conexión y guarda la salida en <code>dist/</code>.</p>
+					<div class="project__links">
+						<a class="btn btn--primary" href="https://github.com/luuchorocha/the-last-frequency" target="_blank" rel="noopener noreferrer">Explorar código en GitHub ↗</a>
+						<a class="btn btn--ghost" href="desarrollo.html">Ver hitos 0.2 – 0.6</a>
+					</div>
+				</article>
+			</div>
+		</section>
+	</main>
+
+	<footer class="site-footer">
+		<div class="site-footer__inner">
+			<p>© <span id="year">2026</span> La Última Frecuencia. Proyecto independiente en desarrollo.</p>
+			<div class="site-footer__links">
+				<a href="index.html">Inicio</a>
+				<a href="galeria.html">Galería</a>
+				<a href="descargas.html">Descargas</a>
+				<a href="desarrollo.html">Desarrollo</a>
+				<a href="https://github.com/luuchorocha/the-last-frequency" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+			</div>
+		</div>
+	</footer>
+</body>
+</html>

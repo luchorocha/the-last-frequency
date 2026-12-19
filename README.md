@@ -100,7 +100,8 @@ Optional capture arguments go after `--`, for example
 `--out=user://captures --presets=medium --width=1920 --height=1080`.
 
 ## Landing page (GitHub Pages)
-The promotional landing page lives in `site/` and is deployed by
+The promotional public site lives in `site/` (`index.html`, `galeria.html`,
+`descargas.html`, `desarrollo.html` and `404.html`) and is deployed by
 `.github/workflows/pages.yml` to
 <https://luuchorocha.github.io/the-last-frequency/> on every push to `main`.
 Validate and preview it locally with:

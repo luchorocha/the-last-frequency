@@ -11,7 +11,7 @@
 	<meta property="og:type" content="website">
 	<meta property="og:locale" content="es_AR">
 	<meta property="og:title" content="La Última Frecuencia — Terror psicológico en primera persona">
-	<meta property="og:description" content="Una casa vacía. Una radio encendida. Una frecuencia que no debería existir. Conocé el juego y seguí su desarrollo.">
+	<meta property="og:description" content="Una casa vacía. Una radio encendida. Una frecuencia que no debería existir. Explorá la señal y seguí el desarrollo del Episodio 1.">
 	<meta property="og:url" content="https://luuchorocha.github.io/the-last-frequency/">
 	<meta property="og:image" content="https://luuchorocha.github.io/the-last-frequency/assets/images/og-image.jpg">
 	<meta property="og:image:width" content="1200">
@@ -31,16 +31,23 @@
 	<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 	<header class="site-header">
-		<a class="brand" href="#inicio" aria-label="La Última Frecuencia, inicio">
+		<a class="brand" href="index.html" aria-label="La Última Frecuencia, inicio">
 			<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
 				<path d="M2 16h6l4-11 7 22 4-11h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 			</svg>
 			<span>La Última Frecuencia</span>
 		</a>
-		<nav aria-label="Navegación principal">
-			<a href="#senal">La señal</a>
-			<a href="#misterio">El misterio</a>
-			<a href="#proyecto">El proyecto</a>
+		<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menú de navegación">
+			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+			</svg>
+			<span>Menú</span>
+		</button>
+		<nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+			<a href="index.html" aria-current="page">Inicio</a>
+			<a href="galeria.html">Galería</a>
+			<a href="descargas.html">Descargas</a>
+			<a href="desarrollo.html">Desarrollo</a>
 			<a class="nav-github" href="https://github.com/luuchorocha/the-last-frequency" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
 		</nav>
 	</header>
@@ -50,13 +57,14 @@
 			<img class="hero__image" src="assets/images/hero.webp" alt="" width="1920" height="1080" fetchpriority="high">
 			<div class="hero__veil" aria-hidden="true"></div>
 			<div class="hero__content">
-				<p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Prototipo · Episodio 1 en desarrollo</p>
+				<p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Prototipo 0.1 · Episodio 1 en desarrollo</p>
 				<h1 id="hero-title">La Última Frecuencia</h1>
 				<p class="hero__tagline">«No deberías haber vuelto.»</p>
 				<p class="hero__lede">Un mensaje de una desconocida te obliga a volver a la casa de tus padres. La casa está vacía. La luz se fue. Y una radio escondida sigue transmitiendo en 88.7 MHz.</p>
 				<div class="hero__actions">
 					<a class="btn btn--primary" href="#senal">Sintonizar 88.7 MHz</a>
-					<a class="btn btn--ghost" href="https://github.com/luuchorocha/the-last-frequency" target="_blank" rel="noopener noreferrer">Seguir el desarrollo <span aria-hidden="true">↗</span></a>
+					<a class="btn btn--ghost" href="galeria.html">Ver capturas del motor</a>
+					<a class="btn btn--ghost" href="desarrollo.html">Hoja de ruta</a>
 				</div>
 				<dl class="hero__meta" aria-label="Ficha del juego">
 					<div>
@@ -69,7 +77,11 @@
 					</div>
 					<div>
 						<dt>Motor</dt>
-						<dd>Godot 4</dd>
+						<dd>Godot 4.8</dd>
+					</div>
+					<div>
+						<dt>Plataformas previstas</dt>
+						<dd>Windows · Linux · Android</dd>
 					</div>
 				</dl>
 			</div>
@@ -81,7 +93,7 @@
 					<p class="eyebrow">Transmisión entrante</p>
 					<h2 id="signal-title">Hay algo entre la estática.</h2>
 					<p>En el estudio de sus padres, Brian encuentra un cuaderno a medio terminar, una radio antigua y una frecuencia que no figura en ningún dial. <strong>88.7 MHz.</strong></p>
-					<p>No es una grabación. No es un eco. Alguien del otro lado conoce su nombre.</p>
+					<p>Activá el sonido o mové el dial entre 87.5 y 90.0 MHz para escuchar las interferencias reales del prototipo.</p>
 					<blockquote class="signal__quote">
 						<p>«No deberías haber vuelto.»</p>
 						<footer>Voz recibida en 88.7 MHz</footer>
@@ -91,30 +103,43 @@
 				<div class="radio" data-radio>
 					<div class="radio__top">
 						<span class="radio__band">FM</span>
-						<span class="radio__label">Receptor de frecuencia variable</span>
+						<span class="radio__label">Receptor de onda corta</span>
+						<button type="button" class="radio__audio-btn" id="radio-audio" aria-pressed="false">
+							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+							</svg>
+							<span>Sonido: Apagado</span>
+						</button>
 						<span class="radio__lamp" aria-hidden="true"></span>
 					</div>
 					<div class="radio__display">
 						<div class="radio__frequency" id="radio-frecuencia" aria-label="Frecuencia sintonizada">88.7 <span>MHz</span></div>
+						<div class="radio__reception" id="radio-recepcion">SEÑAL · Señal principal</div>
 						<div class="radio__meter" aria-hidden="true">
 							<span></span><span></span><span></span><span></span><span></span><span></span>
 							<span></span><span></span><span></span><span></span><span></span><span></span>
 						</div>
 					</div>
-					<div class="radio__scale" aria-hidden="true">
-						<span>87</span>
-						<span>88</span>
-						<span class="is-marked">88.7</span>
-						<span>90</span>
-						<span>92</span>
+					<div class="radio__tuner">
+						<button type="button" class="radio__step" id="radio-prev" aria-label="Bajar frecuencia 0.1 MHz">−0.1</button>
+						<input class="radio__slider" id="radio-dial" type="range" min="87.5" max="90.0" step="0.1" value="88.7" aria-label="Dial de frecuencia en MHz" aria-valuetext="88.7 megahercios">
+						<button type="button" class="radio__step" id="radio-next" aria-label="Subir frecuencia 0.1 MHz">+0.1</button>
+					</div>
+					<div class="radio__presets" aria-label="Frecuencias destacadas">
+						<button type="button" class="radio__preset" data-freq="88.1" aria-pressed="false">88.1</button>
+						<button type="button" class="radio__preset is-active" data-freq="88.7" aria-pressed="true">88.7</button>
+						<button type="button" class="radio__preset" data-freq="89.3" aria-pressed="false">89.3</button>
+						<button type="button" class="radio__preset" data-freq="89.8" aria-pressed="false">89.8</button>
 					</div>
 					<p class="radio__status" id="radio-estado" aria-live="polite">Señal encontrada. La transmisión está activa.</p>
-					<button type="button" class="btn btn--radio" id="radio-sintonizar" aria-pressed="false">
-						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-							<path d="M4 12h3l2.5-7 4 14 2.5-7H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-						</svg>
-						<span>Sintonizar</span>
-					</button>
+					<div class="radio__actions">
+						<button type="button" class="btn btn--radio" id="radio-sintonizar" aria-pressed="false">
+							<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M4 12h3l2.5-7 4 14 2.5-7H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+							</svg>
+							<span>Sintonizar</span>
+						</button>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -148,8 +173,8 @@
 								<path d="M12 3 4 10v10h6v-6h4v6h6V10l-8-7Z"/>
 							</svg>
 						</span>
-						<h3>Exploración en primera persona</h3>
-						<p>Recorré habitaciones, abrí cajones y seguí las pistas que dejaron tus padres.</p>
+						<h3>Exploración continua</h3>
+						<p>Recorré el patio bajo la tormenta, abrí la puerta principal y entrá a la casa sin pantallas de carga.</p>
 					</li>
 					<li class="feature">
 						<span class="feature__icon" aria-hidden="true">
@@ -169,7 +194,7 @@
 							</svg>
 						</span>
 						<h3>Pistas y objetos</h3>
-						<p>Cuadernos, fotografías y marcos que guardan más de lo que muestran a simple vista.</p>
+						<p>Cuadernos, fotografías y documentos que guardan más de lo que muestran a simple vista.</p>
 					</li>
 					<li class="feature">
 						<span class="feature__icon" aria-hidden="true">
@@ -178,10 +203,56 @@
 								<path d="M7 14a5 5 0 0 1 10 0M12 14v6"/>
 							</svg>
 						</span>
-						<h3>Atmósfera y sonido</h3>
-						<p>Luces tenues, sombras largas y una casa que parece escuchar cada paso.</p>
+						<h3>Tormenta y sonido espacial</h3>
+						<p>Lluvia sobre las ventanas, truenos, pisadas según la superficie y una casa que atenúa el clima durante cada voz.</p>
 					</li>
 				</ul>
+			</div>
+		</section>
+
+		<section class="preview-strip section" aria-labelledby="preview-title">
+			<div class="shell">
+				<div class="section-header">
+					<div class="section-header__copy">
+						<p class="eyebrow">En tiempo real · Godot 4.8</p>
+						<h2 id="preview-title">Primer vistazo al motor</h2>
+						<p>Capturas directas del prototipo en Forward+ (perfil Alto) con materiales procedurales, niebla atmosférica e iluminación dinámica.</p>
+					</div>
+					<a class="btn btn--ghost" href="galeria.html">Abrir galería completa →</a>
+				</div>
+
+				<div class="preview-grid">
+					<article class="media-card">
+						<a class="media-card__thumb" href="galeria.html">
+							<img src="assets/images/screens/yard-porch.webp" alt="Captura del juego mostrando el patio delantero bajo la lluvia nocturna con el farol del porche encendido." width="1280" height="720" loading="lazy">
+						</a>
+						<div class="media-card__body">
+							<span class="media-card__tag">Captura Godot 4.8</span>
+							<h3 class="media-card__title">Llegada bajo la tormenta</h3>
+							<p class="media-card__caption">Sendero de piedra entre pinos y porche conectado sin cortes con el interior de la casa.</p>
+						</div>
+					</article>
+					<article class="media-card">
+						<a class="media-card__thumb" href="galeria.html">
+							<img src="assets/images/screens/entry-flashlight.webp" alt="Interior sin energía eléctrica iluminado únicamente por el haz de la linterna sobre el escritorio de entrada." width="1280" height="720" loading="lazy">
+						</a>
+						<div class="media-card__body">
+							<span class="media-card__tag">Captura Godot 4.8</span>
+							<h3 class="media-card__title">La casa a oscuras</h3>
+							<p class="media-card__caption">Exploración con linterna antes de encontrar un fusible de repuesto y reactivar la corriente.</p>
+						</div>
+					</article>
+					<article class="media-card">
+						<a class="media-card__thumb" href="galeria.html">
+							<img src="assets/images/screens/study-radio.webp" alt="Estudio con estantería de libros, escritorio de madera, cuaderno abierto y receptor de radio antiguo." width="1280" height="720" loading="lazy">
+						</a>
+						<div class="media-card__body">
+							<span class="media-card__tag">Captura Godot 4.8</span>
+							<h3 class="media-card__title">El estudio</h3>
+							<p class="media-card__caption">Al fondo del pasillo esperan las anotaciones de tus padres y el receptor sintonizado.</p>
+						</div>
+					</article>
+				</div>
 			</div>
 		</section>
 
@@ -192,7 +263,11 @@
 						<p class="eyebrow">Detrás de la señal</p>
 						<h2 id="project-title">Un prototipo hecho a pulso.</h2>
 						<p>La Última Frecuencia es un proyecto independiente desarrollado en Godot 4 con GDScript, primitivas nativas y texturas generadas. Sin addons. Sin atajos.</p>
-						<p>El Episodio 1 está en desarrollo activo. Podés seguir el avance, leer las notas de producción y explorar el código en GitHub.</p>
+						<p>El Episodio 1 está en desarrollo activo. Consultá la hoja de ruta pública, los controles actuales y las plataformas previstas para los próximos lanzamientos.</p>
+						<div class="project__links">
+							<a class="btn btn--primary" href="descargas.html">Plataformas y controles</a>
+							<a class="btn btn--ghost" href="desarrollo.html">Estado del Episodio 1</a>
+						</div>
 					</div>
 					<div class="project__facts">
 						<div>
@@ -207,7 +282,7 @@
 							<span class="fact__label">Tecnología</span>
 							<strong>Godot 4.8 · GDScript</strong>
 						</div>
-						<a class="btn btn--primary btn--wide" href="https://github.com/luuchorocha/the-last-frequency" target="_blank" rel="noopener noreferrer">Ver el proyecto en GitHub <span aria-hidden="true">↗</span></a>
+						<a class="btn btn--ghost btn--wide" href="https://github.com/luuchorocha/the-last-frequency" target="_blank" rel="noopener noreferrer">Ver el proyecto en GitHub <span aria-hidden="true">↗</span></a>
 					</div>
 				</div>
 			</div>
@@ -217,7 +292,13 @@
 	<footer class="site-footer">
 		<div class="site-footer__inner">
 			<p>© <span id="year">2026</span> La Última Frecuencia. Proyecto independiente en desarrollo.</p>
-			<p>Hecho con Godot 4 · <a href="https://github.com/luuchorocha/the-last-frequency" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></p>
+			<div class="site-footer__links">
+				<a href="index.html">Inicio</a>
+				<a href="galeria.html">Galería</a>
+				<a href="descargas.html">Descargas</a>
+				<a href="desarrollo.html">Desarrollo</a>
+				<a href="https://github.com/luuchorocha/the-last-frequency" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+			</div>
 		</div>
 	</footer>
 </body>
