@@ -43,6 +43,8 @@ func _play() -> void:
 
 	# Walk around the table and back through the same kitchen doorway.
 	await _walk(Layout.DOOR, .1)
+	await _use(current_scene.get_node("Door"))
+	await create_timer(.6).timeout
 	await _walk(Layout.DOOR, -4.9)
 	await _walk(.6, -4.9)
 	await _walk(.6, -6.9)

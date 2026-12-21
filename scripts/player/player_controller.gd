@@ -117,6 +117,9 @@ func _update_interaction_prompt() -> void:
 	var label := "Interactuar"
 	if "interaction_text" in target:
 		label = str(target.get("interaction_text"))
+	if label.is_empty():
+		_set_interaction_prompt("")
+		return
 	_set_interaction_prompt("[%s] %s" % [InputLabels.for_action("interact"), label])
 
 func _set_interaction_prompt(text: String) -> void:

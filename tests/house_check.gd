@@ -96,10 +96,18 @@ func _run() -> void:
 		await _walk("move_backward",50)
 		Input.action_release(side)
 	player.position = Layout.START
+	var hall_door := scene.get_node("Door")
+	await _walk("move_forward", 65)
+	if player.position.z < -2.1: errors.append("Closed hall door bypass")
+	hall_door.interact(player)
+	await create_timer(.6).timeout
 	await _walk("move_forward",190)
 	if player.position.z > -8: errors.append("Study unreachable")
 	await _walk("move_backward",190)
 	if player.position.z < 0: errors.append("Return blocked")
+	hall_door.interact(player)
+	await create_timer(.6).timeout
+	if not is_zero_approx(hall_door.swing): errors.append("Could not close hall door")
 	chapter.safeguards = true
 	player.position.y = -4
 	await physics_frame

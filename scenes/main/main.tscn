@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/pause_menu.tscn" id="10_pause"]
 [ext_resource type="PackedScene" path="res://scenes/fx/post_fx.tscn" id="11_post"]
 [ext_resource type="Script" path="res://scripts/world/chapter_one.gd" id="12_chapter"]
-[ext_resource type="Script" path="res://scripts/world/front_door.gd" id="13_front"]
+[ext_resource type="Script" path="res://scripts/world/hinged_door.gd" id="13_hinge"]
 [ext_resource type="PackedScene" path="res://scenes/environment/storm.tscn" id="14_storm"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_night"]
@@ -121,12 +121,13 @@ position = Vector3(-1.9, 0, -1)
 rotation = Vector3(0, 1.5708, 0)
 
 [node name="Door" parent="." instance=ExtResource("4_door")]
-position = Vector3(1.65, 0, -2.3)
-rotation = Vector3(0, -1.5708, 0)
+position = Vector3(1.65, 0, -2.375)
+script = ExtResource("13_hinge")
+door_name = "la puerta del pasillo"
 
 [node name="FrontDoor" parent="." instance=ExtResource("4_door")]
 position = Vector3(1.65, 0, 2.375)
-script = ExtResource("13_front")
+script = ExtResource("13_hinge")
 
 [node name="FrontWindow" parent="." instance=ExtResource("5_window")]
 position = Vector3(-1, 1.6, 2.375)

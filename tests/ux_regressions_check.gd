@@ -35,6 +35,8 @@ func _initialize() -> void:
 		var scene_light := main.get_node_or_null(path) as Light3D
 		if scene_light != null and scene_light.light_energy > 0.01:
 			errors.append("scene light %s was on before the fuse was replaced" % path)
+	main.get_node("Door").interact(player)
+	await create_timer(.6).timeout
 	Input.action_press("move_forward")
 	for _frame in range(108): await physics_frame
 	Input.action_release("move_forward")
