@@ -70,6 +70,8 @@ func _check_menu() -> void:
 	_check(ProjectSettings.get_setting("application/run/main_scene") == MENU, "Wrong boot scene")
 	var menu := (load(MENU) as PackedScene).instantiate()
 	root.add_child(menu)
+	_check(menu.rain.playing and menu.rain.stream.loop and menu.rain.bus == &"Ambience",
+			"Missing menu rain loop")
 	_check(menu.play_button.pressed.is_connected(menu._on_play_pressed)
 			and menu.INTRO_SCENE == "res://scenes/cinematics/intro.tscn", "Play must launch the intro")
 	_check(menu.menu_panel.visible and not menu.config_panel.visible
@@ -105,6 +107,7 @@ func _check_menu() -> void:
 	_check(root.positional_shadow_atlas_size == 4096 and root.msaa_3d == Viewport.MSAA_2X,
 			"Menu selection did not reach the viewport")
 	menu.back_button.pressed.emit()
+	_check(menu.rain.playing, "Rain interrupted by settings")
 	_check(menu.menu_panel.visible and menu.settings_button.has_focus(), "Returning to settings button")
 	settings.reset_to_defaults()
 	menu.queue_free()

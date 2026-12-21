@@ -9,8 +9,20 @@ func _run() -> void:
 	create_timer(42.0).timeout.connect(func(): quit(1))
 	var ambience := AudioServer.get_bus_effect(AudioServer.get_bus_index("Ambience"), 0) as AudioEffectAmplify
 	for skip in [true, false]:
-		change_scene_to_file("res://scenes/cinematics/intro.tscn")
-		await scene_changed
+		if skip:
+			change_scene_to_file("res://scenes/menu/main_menu.tscn")
+			await scene_changed
+			var rain := current_scene.get_node("Rain") as AudioStreamPlayer
+			await create_timer(.95).timeout
+			assert(rain.playing and rain.volume_db > -20)
+			current_scene.play_button.pressed.emit()
+			await create_timer(.18).timeout
+			assert(rain.volume_db < -25)
+			await scene_changed
+			assert(not is_instance_valid(rain))
+		else:
+			change_scene_to_file("res://scenes/cinematics/intro.tscn")
+			await scene_changed
 		var intro := current_scene
 		var voice := intro.get_node("PhoneVoice") as AudioStreamPlayer
 		var video := intro.get_node("VideoPlayer") as VideoStreamPlayer

@@ -4,7 +4,9 @@ extends Control
 ## window size, fullscreen, VSync and FPS counter settings).
 
 const INTRO_SCENE := "res://scenes/cinematics/intro.tscn"
+var rain_fade: Tween
 
+@onready var rain: AudioStreamPlayer = $Rain
 @onready var menu_panel: Control = $MenuPanel
 @onready var config_panel: Control = $ConfigPanel
 @onready var play_button: Button = $MenuPanel/MenuCenter/MenuBox/PlayButton
@@ -25,8 +27,14 @@ func _ready() -> void:
 	_sync_controls_from_settings()
 	Settings.changed.connect(_sync_controls_from_settings)
 	play_button.grab_focus()
+	rain_fade = create_tween()
+	rain_fade.tween_property(rain, "volume_db", -14.0, .85).set_trans(Tween.TRANS_SINE)
 
 func _on_play_pressed() -> void:
+	if SceneTransition.transitioning:
+		return
+	rain_fade.kill()
+	create_tween().tween_property(rain, "volume_db", -55.0, SceneTransition.FADE_SECONDS)
 	SceneTransition.change_scene(INTRO_SCENE)
 
 func _on_settings_pressed() -> void:

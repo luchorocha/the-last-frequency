@@ -6,6 +6,12 @@
 [ext_resource type="FontFile" uid="uid://dsgntc0yartso" path="res://fonts/wanted-poster.otf" id="3_title_font"]
 [ext_resource type="FontFile" uid="uid://r6ed28spukhn" path="res://fonts/free-handstyle.otf" id="4_body_font"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/storm/rain_roof.ogg" id="5_rain"]
+[ext_resource type="Shader" path="res://shaders/menu_glass.gdshader" id="6_glass"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glass"]
+shader = ExtResource("6_glass")
+
 [node name="MainMenu" type="Control" unique_id=2132578701]
 layout_mode = 3
 anchors_preset = 15
@@ -15,7 +21,14 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
+[node name="Rain" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_rain")
+bus = &"Ambience"
+volume_db = -48.0
+autoplay = true
+
 [node name="Background" type="TextureRect" parent="." unique_id=894484536]
+material = SubResource("ShaderMaterial_glass")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
