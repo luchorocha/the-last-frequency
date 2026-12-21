@@ -38,9 +38,10 @@ func _run() -> void:
 		await create_timer(10).timeout
 		chapter.get_node("Fuse box").interact(null)
 		_check(not chapter.flags.power_restored, "missing fuse")
-		hud._on_message_timeout(hud.active_message_id)
+		hud.clear_message()
 		chapter.hint_elapsed = 44.9
 		paused = true
+		chapter._process(45)
 		await create_timer(.3).timeout
 		_check(chapter.hint_level == 0, "pause suspended hints")
 		paused = false
@@ -49,6 +50,10 @@ func _run() -> void:
 		if explore:
 			voice.stop()
 			hud.clear_caption()
+			chapter.get_node("Family photographs").interact(null)
+			chapter._process(60.0)
+			_check(chapter.hint_level == 1 and chapter.hint_elapsed < 1.0, "photo advanced second hint")
+			_photo_key(KEY_ESCAPE)
 			chapter._process(45.0)
 			_check(chapter.hint_level == 2 and hud.caption_label.text.contains("armario"), "second hint")
 			voice.stop()

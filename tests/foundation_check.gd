@@ -78,7 +78,8 @@ func _run() -> void:
 	chapter.hidden_radio.interact(player)
 	player.stop_thought()
 	chapter.hidden_radio.voice_player.stop()
-	player.hud._on_message_timeout(player.hud.active_message_id)
+	player.hud.clear_message()
+	player.hud.clear_caption()
 	chapter._process(50.0)
 	_check(chapter.radio_open and chapter.hint_level == 0, "Tuner did not suspend hints")
 	var panel := chapter.tuner.get_child(0) as PanelContainer

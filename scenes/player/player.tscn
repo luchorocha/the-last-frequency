@@ -144,6 +144,9 @@ vertical_alignment = 1
 autowrap_mode = 3
 text = ""
 
+[node name="MessageDuration" type="Timer" parent="UI"]
+one_shot = true
+
 [node name="Captions" type="CanvasLayer" parent="UI"]
 layer = 17
 

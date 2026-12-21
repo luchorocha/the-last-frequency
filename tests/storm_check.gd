@@ -93,9 +93,11 @@ func _run() -> void:
 	storm.next_creak = 0.0
 	player.position = Layout.START
 	var radio := receiver.voice_player
+	storm.thunder_delay = .02
 	radio.stream = VOICE
 	radio.play()
 	await _frames(4)
+	_check(storm.thunder_delay <= 0 and not storm.thunder.playing, "Queued thunder interrupted a line")
 	_check(ambience.volume_db < 0 and ambience.volume_db > -11, "Abrupt mix change under radio")
 	await _frames(14)
 	_check(ambience.volume_db < -8 and not storm.creak.playing, "Radio did not take priority")

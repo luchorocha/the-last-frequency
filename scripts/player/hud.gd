@@ -13,11 +13,11 @@ const WORDS_PER_SECOND := 3.7
 
 @onready var prompt_label: Label = $Prompt
 @onready var message_label: Label = $Message
+@onready var message_timer: Timer = $MessageDuration
 @onready var caption_label: Label = $Captions/Line
 @onready var caption_timer: Timer = $Captions/Duration
 var caption_priority := Caption.NONE
 @onready var fps_label: Label = $FpsCounter
-var active_message_id := 0
 var active_message_text := ""
 var _fps_elapsed := 0.0
 var _fps_frames := 0
@@ -25,6 +25,7 @@ var _fps_frames := 0
 func _ready() -> void:
 	add_to_group("message_ui")
 	caption_timer.timeout.connect(clear_caption)
+	message_timer.timeout.connect(clear_message)
 	visibility_changed.connect(_sync_captions)
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message_label.visible = false
@@ -83,13 +84,10 @@ func clear_caption() -> void:
 func show_message(text: String, duration: float = -1.0) -> void:
 	if duration < 0.0:
 		duration = _estimate_duration(text)
-	active_message_id += 1
-	var message_id := active_message_id
 	active_message_text = text
 	_fit_message(text)
 	message_label.visible = true
-	var timer := get_tree().create_timer(duration, false)
-	timer.timeout.connect(_on_message_timeout.bind(message_id))
+	message_timer.start(duration)
 
 func _fit_message(text: String) -> void:
 	message_label.remove_theme_font_size_override("font_size")
@@ -138,9 +136,8 @@ func _estimate_duration(text: String) -> float:
 	return clampf(BASE_MESSAGE_DURATION + float(words) / WORDS_PER_SECOND,
 		MIN_MESSAGE_DURATION, MAX_MESSAGE_DURATION)
 
-func _on_message_timeout(message_id: int) -> void:
-	# Ignore stale timers if a newer message replaced this one meanwhile.
-	if message_id == active_message_id:
-		message_label.visible = false
-		message_label.text = ""
-		active_message_text = ""
+func clear_message() -> void:
+	message_timer.stop()
+	message_label.hide()
+	message_label.text = ""
+	active_message_text = ""

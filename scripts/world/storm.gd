@@ -76,7 +76,8 @@ func _physics_process(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	var quiet: bool = chapter.mixer.needs_quiet()
+	var quiet: bool = chapter.state.warning_pending or chapter.mixer.needs_quiet() \
+			or player.hud.caption_priority >= PlayerHud.Caption.RECAP
 	_mix_rain()
 	_update_lightning(delta, quiet)
 	if not quiet and Layout.inside(player.position) and not thunder.playing and thunder_delay <= 0.0:
@@ -98,7 +99,8 @@ func _mix_rain() -> void:
 func _update_lightning(delta: float, quiet: bool) -> void:
 	if thunder_delay > 0.0:
 		thunder_delay -= delta
-		if thunder_delay <= 0.0:
+		# The player may have opened a close-up or started a line since the flash.
+		if thunder_delay <= 0.0 and not quiet:
 			thunder.stream = THUNDER.pick_random()
 			thunder.pitch_scale = randf_range(0.9, 1.04)
 			thunder.play()

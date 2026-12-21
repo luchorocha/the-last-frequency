@@ -69,6 +69,8 @@ func show_initial_guidance() -> void:
 				InputLabels.movement(), InputLabels.for_action("interact")], 4.0)
 
 func _think(key: String, priority := PlayerHud.Caption.THOUGHT) -> bool:
+	if hidden_radio.voice_player.playing or state.warning_pending or state.chapter_completed:
+		return false
 	var thought: Array = THOUGHTS[key]
 	if thought[0] == null:
 		return hud.show_caption(thought[1], 6.0, priority)
@@ -84,7 +86,8 @@ func advance(delta: float) -> void:
 		hint_objective = objective
 		hint_elapsed = 0.0
 		hint_level = 0
-	if objective.is_empty() or hint_level >= 2 or get_tree().has_group("modal_interaction"):
+	if objective.is_empty() or hint_level >= 2 or not can_process() or SceneTransition.transitioning \
+			or get_tree().has_group("modal_interaction"):
 		return
 	if hud.caption_label.visible or hud.message_label.visible or hidden_radio.voice_player.playing or player_body.thought_voice.playing:
 		return

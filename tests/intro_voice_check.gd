@@ -26,7 +26,7 @@ func _run() -> void:
 			key.keycode = KEY_SPACE
 			key.pressed = true
 			root.push_input(key)
-			assert(not voice.playing and intro.recap_pending)
+			assert(not voice.playing and not caption.visible and not intro.is_processing() and intro.recap_pending)
 		else:
 			await create_timer(8.6).timeout
 			assert(not voice.playing and not caption.visible and intro.next_cue == 4)

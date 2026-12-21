@@ -51,6 +51,8 @@ func _process(_delta: float) -> void:
 		subtitle.hide()
 
 func _on_video_finished() -> void:
+	if leaving_intro:
+		return
 	recap_pending = false
 	_continue_to_game()
 
@@ -58,6 +60,8 @@ func _continue_to_game() -> void:
 	if leaving_intro:
 		return
 	leaving_intro = true
+	set_process(false)
+	subtitle.hide()
 	phone_voice.stop()
 	video_player.stop()
 	SceneTransition.change_scene(GAME_SCENE)

@@ -99,7 +99,8 @@ func on_first_warning() -> void:
 func _play_first_warning_after_power() -> void:
 	if interactions.active:
 		await interactions.closed
-	if not is_inside_tree() or not state.warning_pending:
+	if not is_inside_tree() or not state.warning_pending or state.chapter_completed \
+			or SceneTransition.transitioning or interactions.active:
 		return
 	if is_instance_valid(hidden_radio):
 		hidden_radio.play_first_warning()
