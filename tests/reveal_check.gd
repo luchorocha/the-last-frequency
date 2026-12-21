@@ -19,6 +19,7 @@ func _run() -> void:
 		var chapter := scene.get_node("ChapterOne")
 		var camera := scene.get_node("Player/CameraPivot/Camera3D")
 		var flash := camera.get_node("Flashlight")
+		chapter.get_node("Workshop flashlight").interact(scene.get_node("Player"))
 		flash.toggle()
 		assert(not flash.visible)
 		flash.toggle()

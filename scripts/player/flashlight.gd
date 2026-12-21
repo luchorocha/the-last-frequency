@@ -4,7 +4,6 @@ extends SpotLight3D
 ## angle, shadows) use the built-in SpotLight3D inspector properties.
 
 @export var toggle_action: StringName = &"flashlight"
-@export var starts_on: bool = true
 
 @onready var low_quality_beam: MeshInstance3D = get_node_or_null("LowQualityBeam") as MeshInstance3D
 
@@ -13,10 +12,15 @@ extends SpotLight3D
 var startup := 1.0
 
 func _ready() -> void:
-	visible = starts_on
+	hide()
+	set_process_unhandled_input(false)
 	var graphics := get_node_or_null("/root/Graphics")
 	if graphics != null:
 		apply_quality_profile(graphics.get("profile"))
+
+func equip() -> void:
+	set_process_unhandled_input(true)
+	set_enabled(true)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().has_group("modal_interaction"):
@@ -25,6 +29,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle()
 
 func toggle() -> void:
+	if not is_processing_unhandled_input():
+		return
 	set_enabled(not visible)
 	if visible:
 		startup = 0.0

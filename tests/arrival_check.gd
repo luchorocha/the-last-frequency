@@ -105,6 +105,7 @@ func _run() -> void:
 	_check(chapter.flags.first_warning_heard,"Missing radio warning")
 	chapter.handle_prop("research_note_read","","")
 	var flash := player.get_node("CameraPivot/Camera3D/Flashlight")
+	chapter.get_node("Workshop flashlight").interact(player)
 	flash.toggle()
 	await _walk("move_backward",80)
 	_check(player.position.z > 6,"Exit to yard")
@@ -114,7 +115,7 @@ func _run() -> void:
 	_check(chapter.hint_elapsed == elapsed,"Indoor hints advanced in yard")
 	await _walk("move_forward",86)
 	_check(player.position.z < 2.25,"Re-entry")
-	_check(chapter.flags.research_note_read and chapter.flags.power_restored and not flash.visible,"Lost progress")
+	_check(chapter.flags.research_note_read and chapter.flags.power_restored and chapter.flags.flashlight_found and not flash.visible,"Lost progress")
 	_check(not chapter.has_node("Spare fuse") and scene.get_node("CeilingLamp/Light").visible,"Lost room state")
 	_check(not player.get_node("UI").caption_label.text.contains("mujer"),"Repeated recap")
 	# Try closing while standing in the sweep. The leaf must return to open.

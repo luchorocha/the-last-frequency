@@ -175,6 +175,11 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 		"fuse_box":
 			board.interact(state, player_body)
 			return
+		"flashlight_found":
+			if not state.take_flashlight(): return
+			house.flashlight_body.queue_free()
+			player_body.camera_pivot.flashlight.equip()
+			line = "Linterna encendida. [%s] Encender o apagar." % InputLabels.for_action("flashlight")
 		"fuse_found":
 			if not state.take_fuse(): return
 			house.spare_fuse_body.queue_free()

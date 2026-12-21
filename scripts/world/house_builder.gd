@@ -25,6 +25,7 @@ class Handles:
 	var family_photographs_collision: CollisionShape3D
 	var hidden_button_body: StaticBody3D
 	var hidden_button_collision: CollisionShape3D
+	var flashlight_body: StaticBody3D
 	var spare_fuse_body: StaticBody3D
 	var hidden_radio: Radio
 	var fuse_box: StaticBody3D
@@ -56,6 +57,8 @@ func _build_props() -> void:
 	house.family_photographs_body = _add_prop("Family photographs", Vector3(2.88, 1.55, -5.15), "Examinar la foto familiar", "", "photographs_examined")
 	_add_prop("Brian photograph", Vector3(2.88, 1.55, -3.65), "Examinar la foto del río", "", "brian_photo")
 	house.hidden_button_body = _add_prop("Hidden button", Vector3(2.92, 1.55, -5.15), "Presionar el botón", "", "hidden_button")
+	house.flashlight_body = _add_prop("Workshop flashlight", Layout.CABINET + Vector3(.045, 1.431, 0),
+			"Tomar la linterna", "", "flashlight_found")
 	house.spare_fuse_body = _add_prop("Spare fuse", Layout.CABINET + Vector3(.042, .61, -.37), "Tomar el fusible", "", "fuse_found")
 	house.fuse_box = _add_prop("Fuse box", Vector3(-2.57, 1.5, -6.6), "Revisar la caja de fusibles", "", "fuse_box")
 	_add_prop("Research notebook", Layout.DESK + Vector3(-.2,.835,.35), "Leer el cuaderno", "", "research_note_read")
@@ -251,6 +254,9 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 		"hidden_button":
 			shape_size=Vector3(.16,.18,.16); _build_hidden_button(prop)
 			prop.visible=false
+		"flashlight_found":
+			shape_size = Vector3(.21, .18, .37)
+			_build_flashlight(prop)
 		"fuse_found":
 			shape_size = Vector3(.21, .12, .18)
 			_build_fuse(prop)
@@ -305,6 +311,28 @@ func _build_photo(prop: Node3D, texture: Texture2D) -> void:
 	paper.roughness = .95
 	print_mesh.material_override = paper
 	prop.add_child(print_mesh)
+
+func _build_flashlight(prop: Node3D) -> void:
+	# Rest on the two rubber rings, with the lit lens facing the doorway.
+	prop.rotation.y = .86
+	var axis := Vector3(PI/2, 0, 0)
+	var yellow := _mat(Color(.95,.52,.035), .53, .19)
+	var grip := _mat(Color(.045,.043,.038), .72)
+	var lens := _mat(Color(.9,.9,.78), .21, .32, Color(1,.91,.64), 2.2)
+	_add_cylinder(prop, "Barrel", Vector3.ZERO, .052, .26, Color.WHITE, axis, 0, yellow)
+	_add_cylinder(prop, "Cap", Vector3(0,0,-.135), .073, .04, Color.WHITE, axis, 0, grip)
+	for ring in 3:
+		_add_cylinder(prop, "Grip", Vector3(0,0,-.095 + ring*.026), .055, .012, Color.WHITE, axis, 0, grip)
+	_add_box_visual(prop, "Switch", Vector3(0,.054,.028), Vector3(.034,.015,.05), grip)
+	_add_cylinder(prop, "Head", Vector3(0,0,.115), .071, .09, Color.WHITE, axis, 0, yellow)
+	_add_cylinder(prop, "Rim", Vector3(0,0,.16), .073, .028, Color.WHITE, axis, 0, grip)
+	_add_cylinder(prop, "Lens", Vector3(0,0,.175), .058, .005, Color.WHITE, axis, 0, lens)
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(0,.07,.32)
+	glow.light_color = Color(1,.84,.59)
+	glow.light_energy = .6
+	glow.omni_range = 1.15
+	prop.add_child(glow)
 
 func _build_fuse(prop: Node3D) -> void:
 	_add_cylinder(prop,"GlassFuse",Vector3.ZERO,.018,.075,Color(.72,.68,.55),Vector3(PI/2,0,0))

@@ -30,7 +30,7 @@ func _initialize() -> void:
 	for light: OmniLight3D in chapter.power_lights:
 		if light.light_energy > 0.01: errors.append("chapter practical light was on before the fuse was replaced")
 	var flashlight := player.get_node_or_null("CameraPivot/Camera3D/Flashlight") as SpotLight3D
-	if flashlight == null or not flashlight.visible: errors.append("flashlight should start on")
+	if flashlight == null or flashlight.visible: errors.append("flashlight already equipped on arrival")
 	for path in ["CeilingLamp/Light", "LightingRig/WindowFill", "LightingRig/CorridorFill"]:
 		var scene_light := main.get_node_or_null(path) as Light3D
 		if scene_light != null and scene_light.light_energy > 0.01:

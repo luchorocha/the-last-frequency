@@ -4,6 +4,7 @@ extends RefCounted
 # Discoveries survive returning to rooms or inspecting the same prop again.
 var entered_house := false
 var hall_explored := false
+var flashlight_found := false
 var fuse_found := false
 var first_warning_heard := false
 var study_discovered := false
@@ -24,6 +25,12 @@ func enter_house() -> void:
 
 func examine_clock() -> void:
 	hall_explored = true
+
+func take_flashlight() -> bool:
+	if flashlight_found:
+		return false
+	flashlight_found = true
+	return true
 
 func take_fuse() -> bool:
 	if fuse_found:
@@ -110,6 +117,7 @@ func flags() -> Dictionary:
 	return {
 		"first_warning_heard": first_warning_heard,
 		"hall_explored": hall_explored,
+		"flashlight_found": flashlight_found,
 		"fuse_found": fuse_found,
 		"power_restored": powered,
 		"study_discovered": study_discovered,

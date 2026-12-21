@@ -39,6 +39,13 @@ func _play(shortcut: bool) -> void:
 	await _walk(Layout.DOOR, .1)
 	await _walk(Layout.DOOR, Layout.WORKSHOP_ENTRY_Z)
 	await _walk(-4.35, Layout.WORKSHOP_ENTRY_Z)
+	var light := player.camera_pivot.flashlight as SpotLight3D
+	_check(not light.visible and not chapter.state.flashlight_found, "Inherited flashlight")
+	await _use(chapter.get_node("Workshop flashlight"))
+	_check(light.visible and chapter.state.flashlight_found, "Flashlight pickup failed")
+	_press(KEY_F)
+	_check(not light.visible, "Could not turn picked-up light off")
+	_press(KEY_F)
 	await _use(chapter.get_node("Spare fuse"))
 	_message("repuesto")
 
