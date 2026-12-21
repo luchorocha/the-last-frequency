@@ -194,10 +194,12 @@ mesh = SubResource("SphereMesh_antenna_tip")
 surface_material_override/0 = ExtResource("5_brass")
 
 [node name="StaticPlayer" type="AudioStreamPlayer3D" parent="."]
+bus = &"Effects"
 position = Vector3(0, 0.15, 0.1)
 unit_size = 6.0
 
 [node name="VoicePlayer" type="AudioStreamPlayer3D" parent="."]
+bus = &"Dialogue"
 position = Vector3(0, 0.15, 0.1)
 stream = ExtResource("6_voice")
 volume_db = -7.0

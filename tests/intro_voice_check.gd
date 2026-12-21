@@ -14,6 +14,7 @@ func _run() -> void:
 		var voice := intro.get_node("PhoneVoice") as AudioStreamPlayer
 		var video := intro.get_node("VideoPlayer") as VideoStreamPlayer
 		var caption := intro.get_node("Subtitle") as Label
+		assert(voice.bus == &"Dialogue" and video.bus == &"Ambience")
 		await create_timer(8.0).timeout
 		assert(not voice.playing and not caption.visible)
 		await create_timer(2.5).timeout

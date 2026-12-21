@@ -88,6 +88,7 @@ mesh = SubResource("Pane")
 material_override = SubResource("Drops")
 
 [node name="GlassRain" type="AudioStreamPlayer3D" parent="."]
+bus = &"Ambience"
 stream = ExtResource("5_hits")
 unit_size = 1.4
 max_db = -5.0

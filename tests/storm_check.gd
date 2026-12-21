@@ -40,6 +40,16 @@ func _run() -> void:
 	player = scene.get_node("Player")
 	storm = scene.get_node("Storm")
 	steps = storm.get_node("Steps")
+	var receiver := scene.get_node("ChapterOne").hidden_radio as Radio
+	for name in ["Dialogue", "Ambience", "Effects"]:
+		var index := AudioServer.get_bus_index(name)
+		_check(index > 0 and AudioServer.get_bus_send(index) == &"Master", "Missing audio bus " + name)
+	for speech in [player.thought_voice, receiver.voice_player]:
+		_check(speech.bus == &"Dialogue", "Wrong voice bus for " + speech.name)
+	for effect in [steps, storm.creak, receiver.static_player]:
+		_check(effect.bus == &"Effects", "Wrong effects bus for " + effect.name)
+	for sound in [storm.yard, storm.roof, storm.thunder, storm.glass, storm.front_glass]:
+		_check(sound.bus == &"Ambience", "Wrong ambience bus for " + sound.name)
 	var settings := root.get_node("Settings")
 	var quality: String = settings.quality
 	await _frames(5)
@@ -77,7 +87,7 @@ func _run() -> void:
 
 	storm.next_creak = 0.0
 	player.position = Layout.START
-	var radio: AudioStreamPlayer3D = scene.get_node("ChapterOne").hidden_radio.voice_player
+	var radio := receiver.voice_player
 	radio.stream = VOICE
 	radio.play()
 	await _frames(18)
