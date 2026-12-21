@@ -20,6 +20,26 @@ func _walk(action: String, frames: int) -> void:
 	Input.action_release("run")
 	player.velocity = Vector3.ZERO
 
+func _check_door(door: StaticBody3D) -> void:
+	var start := door.transform
+	for side: int in [1, -1]:
+		var approach := start.basis.z * side
+		player.position = start * Vector3(.5, 0, 0) + approach * .82
+		await physics_frame
+		if not player.test_move(player.transform, -approach * .9):
+			errors.append(door.name + " did not block the opening")
+		door.interact(player)
+		await create_timer(.55).timeout
+		if not is_equal_approx(door.swing, side * PI/2) or not door.interaction_text.begins_with("Cerrar"):
+			errors.append(door.name + " did not swing away from the player")
+		var hit := KinematicCollision3D.new()
+		if player.test_move(player.transform, -approach * 1.6, hit):
+			errors.append("%s blocked by %s from %s" % [door.name, hit.get_collider().name, player.position])
+		door.interact(player)
+		await create_timer(.55).timeout
+		if not door.transform.is_equal_approx(start) or not door.interaction_text.begins_with("Abrir"):
+			errors.append(door.name + " failed to return to the jamb")
+
 func _run() -> void:
 	var scene := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
@@ -60,6 +80,8 @@ func _run() -> void:
 				var pose := Transform3D(Basis.IDENTITY,Vector3(q.x,y+.03,q.y))
 				if not player.test_move(pose,Vector3(normal.x,0,normal.y)*.8):
 					errors.append("Unsealed edge %s" % q)
+	for path in ["Door", "KitchenDoor", "StudyDoor"]:
+		await _check_door(scene.get_node(path))
 	# Verify interaction lines of sight from standing height with the actual ray.
 	var ray := player.get_node("CameraPivot/Camera3D/InteractionRay") as RayCast3D
 	var stations := {
@@ -101,7 +123,10 @@ func _run() -> void:
 	if player.position.z < -2.1: errors.append("Closed hall door bypass")
 	hall_door.interact(player)
 	await create_timer(.6).timeout
-	await _walk("move_forward",190)
+	await _walk("move_forward", 62)
+	scene.get_node("StudyDoor").interact(player)
+	await create_timer(.6).timeout
+	await _walk("move_forward", 90)
 	if player.position.z > -8: errors.append("Study unreachable")
 	await _walk("move_backward",190)
 	if player.position.z < 0: errors.append("Return blocked")

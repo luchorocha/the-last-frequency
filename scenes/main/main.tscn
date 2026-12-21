@@ -125,6 +125,17 @@ position = Vector3(1.65, 0, -2.375)
 script = ExtResource("13_hinge")
 door_name = "la puerta del pasillo"
 
+[node name="KitchenDoor" parent="." instance=ExtResource("4_door")]
+position = Vector3(1.275, 0, -4.4)
+rotation = Vector3(0, 1.5707963, 0)
+script = ExtResource("13_hinge")
+door_name = "la puerta de la cocina"
+
+[node name="StudyDoor" parent="." instance=ExtResource("4_door")]
+position = Vector3(1.65, 0, -7.575)
+script = ExtResource("13_hinge")
+door_name = "la puerta del estudio"
+
 [node name="FrontDoor" parent="." instance=ExtResource("4_door")]
 position = Vector3(1.65, 0, 2.375)
 script = ExtResource("13_hinge")

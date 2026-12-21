@@ -44,6 +44,8 @@ func _initialize() -> void:
 	Input.action_press("move_forward")
 	for _frame in range(20): await physics_frame
 	Input.action_release("move_forward")
+	main.get_node("KitchenDoor").interact(player)
+	await create_timer(.6).timeout
 	Input.action_press("move_left")
 	for _frame in range(42): await physics_frame
 	Input.action_release("move_left")

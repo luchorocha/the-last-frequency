@@ -226,7 +226,8 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 			shape_size = Vector3(1.4, .1, .9)
 			_add_cylinder(prop, "SecondPlate", Vector3(.43,-.04,.21), .14, .018, Color(.45,.41,.34))
 		"hall_explored":
-			shape_size = Vector3(.5,.55,.42)
+			shape_size = Vector3(.12,.55,.5)
+			collider_offset = Vector3(.22,0,0)
 			_build_clock(prop)
 		"photographs_examined", "brian_photo":
 			shape_size = Vector3(.1, .5, .64)

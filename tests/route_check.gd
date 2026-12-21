@@ -46,6 +46,8 @@ func _play() -> void:
 	await _use(current_scene.get_node("Door"))
 	await create_timer(.6).timeout
 	await _walk(Layout.DOOR, -4.9)
+	await _use(current_scene.get_node("KitchenDoor"))
+	await create_timer(.6).timeout
 	await _walk(.6, -4.9)
 	await _walk(.6, -6.9)
 	await _walk(-1.8, -6.9)
@@ -57,6 +59,9 @@ func _play() -> void:
 	await _walk(.6, -4.9)
 	await _walk(Layout.DOOR, -4.9)
 
+	await _walk(Layout.DOOR, -6.25)
+	await _use(current_scene.get_node("StudyDoor"))
+	await create_timer(.6).timeout
 	await _walk(Layout.DOOR, -9.2)
 	await _walk(.55, -9.2)
 	await _use(chapter.get_node("Research notebook"))
