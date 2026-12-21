@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, world_vertex_coords;
 
 uniform float elapsed;
+uniform vec4 workshop_bounds;
 uniform float flash;
 varying float strength;
 varying float impact;
@@ -20,7 +21,9 @@ void vertex() {
 	strength *= mix(0.48, 1.0, variation);
 	// Keep the rain outside the main roof and porch overhang.
 	float roof = center.z < 3.1 ? 5.2 - 0.5 * abs(center.x) : 3.1 - 0.18 * (center.z - 2.5);
-	if (abs(center.x) < 3.67 && center.z < 4.98 && height < roof) {
+	bool workshop = all(greaterThanEqual(center.xz, workshop_bounds.xy))
+			&& all(lessThanEqual(center.xz, workshop_bounds.zw));
+	if ((abs(center.x) < 3.67 && center.z < 4.98 && height < roof) || (workshop && height < 3.65)) {
 		strength = 0.0;
 	}
 	impact = step(0.90, t);

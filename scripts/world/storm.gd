@@ -38,6 +38,9 @@ var thunder_delay := 0.0
 var next_creak := randf_range(10.0, 18.0)
 
 func _ready() -> void:
+	var roof_bounds := Layout.WORKSHOP.grow(Layout.WORKSHOP_OVERHANG)
+	materials[0].set_shader_parameter("workshop_bounds", Vector4(roof_bounds.position.x,
+			roof_bounds.position.y, roof_bounds.end.x, roof_bounds.end.y))
 	var drops := MultiMesh.new()
 	drops.transform_format = MultiMesh.TRANSFORM_3D
 	drops.mesh = QuadMesh.new()

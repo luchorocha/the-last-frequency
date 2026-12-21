@@ -75,7 +75,8 @@ func _build_roof() -> void:
 	# closes the gable behind the bargeboards.
 	# A lean-to covers the workshop against the west wall.
 	var center := Layout.WORKSHOP.get_center()
-	_box(Vector3(center.x,3.3,center.y), Vector3(3.65,.14,5.45), MAT_ROOF, Vector3(0,0,.16))
+	var size := Layout.WORKSHOP.grow(Layout.WORKSHOP_OVERHANG).size
+	_box(Vector3(center.x,3.3,center.y), Vector3(size.x/cos(.16), .14, size.y), MAT_ROOF, Vector3(0,0,.16))
 	_box(Vector3(-6.28,2.98,center.y), Vector3(.14,.23,5.42), MAT_TIMBER)
 	for z in [Layout.WORKSHOP.end.y + .18, Layout.WORKSHOP.position.y - .18]:
 		_box(Vector3(center.x,2.96,z), Vector3(3.1,.61,.12), MAT_TIMBER, Vector3(0,0,.16))
