@@ -73,6 +73,12 @@ func _build_ground_and_path() -> void:
 func _build_roof() -> void:
 	# Both pitches extend past the ridge and the eaves. Tapered siding
 	# closes the gable behind the bargeboards.
+	# A lean-to covers the workshop against the west wall.
+	var center := Layout.WORKSHOP.get_center()
+	_box(Vector3(center.x,3.3,center.y), Vector3(3.65,.14,5.45), MAT_ROOF, Vector3(0,0,.16))
+	_box(Vector3(-6.28,2.98,center.y), Vector3(.14,.23,5.42), MAT_TIMBER)
+	for z in [Layout.WORKSHOP.end.y + .18, Layout.WORKSHOP.position.y - .18]:
+		_box(Vector3(center.x,2.96,z), Vector3(3.1,.61,.12), MAT_TIMBER, Vector3(0,0,.16))
 	var slope := .5
 	var pitch := atan(slope)
 	for side in [-1,1]:
@@ -178,9 +184,12 @@ func _build_forest() -> void:
 	for side in [-1,1]:
 		for i in 10:
 			trees.append(Vector3(side*rng.randf_range(7.8,10.3),0,1.2+i*2.3+rng.randf_range(-.65,.65)))
+	var workshop_clearance := Layout.WORKSHOP.grow(1.0)
 	var trunk_transforms: Array = []
 	var crown_transforms: Array = []
 	for origin in trees:
+		if workshop_clearance.has_point(Vector2(origin.x, origin.z)):
+			continue
 		var height := rng.randf_range(6.5,13)
 		var trunk_height := height * .85
 		var width := rng.randf_range(.72,1.08)

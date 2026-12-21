@@ -85,28 +85,41 @@ func _slab(n: String, area: Rect2) -> void:
 	_box(n+" floor",Vector3(center.x,-.1,center.y),size,MAT_FLOOR)
 	_box(n+" ceiling",Vector3(center.x,Layout.HEIGHT+.1,center.y),size,MAT_CEILING)
 
-func _doorway(label: String, center: Vector3, axis: Vector3, start: float, end: float) -> void:
+func _doorway(label: String, center: Vector3, axis: Vector3, start: float, end: float, thickness := .15) -> void:
 	var normal := Vector3(axis.z,0,axis.x)
 	var span := center.dot(axis)
 	for signum in [-1,1]:
 		var edge := start if signum < 0 else end
 		var length := absf(edge-span)-.5
 		var pos: Vector3 = center + axis*signum*(.5+length/2)
-		var size := axis*length+normal*.15
+		var size := axis*length+normal*thickness
 		_wall(label+str(signum),pos.x,pos.z,size.x,size.z)
 		for face in [-1,1]:
-			var jamb: Vector3 = center + axis*signum*.535 + normal*face*.09
+			var jamb: Vector3 = center + axis*signum*.535 + normal*face*(thickness/2 + .015)
 			_add_box_visual(chapter,label+"Casing",jamb+Vector3.UP*1.05,axis*.07+normal*.045+Vector3.UP*2.1,MAT_WOOD)
-		var lintel: Vector3 = center + normal*signum*.09 + Vector3.UP*2.14
+		var lintel: Vector3 = center + normal*signum*(thickness/2 + .015) + Vector3.UP*2.14
 		_add_box_visual(chapter,label+"Lintel",lintel,axis*1.14+normal*.045+Vector3.UP*.08,MAT_WOOD)
-	var header := axis + normal*.15
+	var header := axis + normal*thickness
 	_wall(label+" header",center.x,center.z,header.x,header.z,2.1)
+
+func _build_workshop() -> void:
+	var area := Layout.WORKSHOP
+	var center := area.get_center()
+	_slab("Workshop", area)
+	_wall("Workshop west", area.position.x - .125, center.y, .25, area.size.y + .5)
+	_wall("Workshop north", center.x, area.position.y - .125, area.size.x, .25)
+	_wall("Workshop south", center.x, area.end.y + .125, area.size.x, .25)
+	_doorway("Entry west", Vector3(area.end.x + .125, 0, Layout.WORKSHOP_ENTRY_Z),
+			Vector3.BACK, Layout.ENTRY.position.y, Layout.ENTRY.end.y, .25)
+	_doorway("Kitchen west", Vector3(area.end.x + .125, 0, Layout.WORKSHOP_KITCHEN_Z),
+			Vector3.BACK, Layout.KITCHEN.position.y, Layout.KITCHEN.end.y, .25)
+	_add_practical_light(Vector3(center.x, 2.55, center.y), "other")
 
 func _build_wings() -> void:
 	_slab("Hall",Layout.HALL.grow_side(SIDE_LEFT,.15))
-	_slab("Kitchen",Layout.KITCHEN)
+	_slab("Kitchen",Layout.KITCHEN.grow_side(SIDE_LEFT, .25))
 	_slab("Study",Layout.STUDY.grow_side(SIDE_BOTTOM,.15))
-	_wall("Kitchen west",-3.125,-5,.25,5)
+	_build_workshop()
 	_wall("Kitchen back",-1.175,-7.575,4.15,.15)
 	_wall("Study west",-2.175,-9.725,.25,4.15)
 	_wall("Study back",.45,-11.775,5.5,.25)
@@ -121,7 +134,8 @@ func _build_wings() -> void:
 	_wall("Service south",5.45,-5.675,4.5,.25,-1.1)
 	_wall("Service end",7.825,-6.5,.25,1.9,-1.1)
 	# Secondary perimeter behind the exterior masonry.
-	for span: Vector4 in [Vector4(-3.35,-2.6,.1,10.5),
+	for span: Vector4 in [Vector4(-3.35,1.35,.1,2.6),Vector4(-3.35,-6.6,.1,2.5),
+			Vector4(-4.8,0,3,.1),Vector4(-6.3,-2.65,.1,5.4),Vector4(-4.8,-5.3,3,.1),
 			Vector4(-2.7,-7.85,1.5,.1),Vector4(-2.4,-10,.1,4.4),Vector4(.5,-12,6,.1),
 			Vector4(3.35,-9.7,.1,4.7),Vector4(5.7,-7.55,4.8,.1),Vector4(8,-6.5,.1,2.2),
 			Vector4(5.7,-5.45,4.8,.1),Vector4(3.35,-1.45,.1,8.2)]:

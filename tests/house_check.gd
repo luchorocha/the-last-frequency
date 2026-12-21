@@ -52,7 +52,7 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	var space := player.get_world_3d().direct_space_state
-	for area: Rect2 in [Layout.ENTRY,Layout.HALL,Layout.STUDY,Layout.KITCHEN,Layout.SERVICE]:
+	for area: Rect2 in [Layout.ENTRY,Layout.HALL,Layout.STUDY,Layout.KITCHEN,Layout.WORKSHOP,Layout.SERVICE]:
 		for ix in roundi(area.size.x*5):
 			for iz in roundi(area.size.y*5):
 				var q := area.position + Vector2(ix+.5,iz+.5)*.2
@@ -70,8 +70,11 @@ func _run() -> void:
 				var offset := clampf(i*.1,.31,length-.31)-length/2
 				var q: Vector2 = area.get_center()+normal*(absf(normal.dot(area.size))/2-.4)+tangent*offset
 				var end: Vector2 = q+normal*.78
-				# Only the three public openings may connect adjacent rooms.
+				# Only the public openings may connect adjacent rooms.
 				var crossing := (q+end)*.5
+				if normal.x != 0 and absf(crossing.x+3.125)<.16 and (
+						absf(q.y-Layout.WORKSHOP_ENTRY_Z)<.5 or absf(q.y-Layout.WORKSHOP_KITCHEN_Z)<.5):
+					continue
 				if normal.x != 0 and absf(crossing.x-1.275)<.1 and absf(q.y+4.9)<.5:
 					continue
 				if normal.y != 0 and absf(q.x-2.15)<.5 and (absf(crossing.y+2.375)<.16 or absf(crossing.y+7.575)<.1):
@@ -82,6 +85,17 @@ func _run() -> void:
 					errors.append("Unsealed edge %s" % q)
 	for path in ["Door", "KitchenDoor", "StudyDoor"]:
 		await _check_door(scene.get_node(path))
+	# Walk the shortcut both ways with the hall doors shut and recovery off.
+	player.position = Vector3(-1.2, 0, Layout.WORKSHOP_ENTRY_Z)
+	await _walk("move_left", 49)
+	if player.position.x > -3.7: errors.append("Entry to workshop blocked")
+	await _walk("move_forward", 45)
+	await _walk("move_right", 38)
+	if player.position.x < -2.6: errors.append("Workshop to kitchen blocked")
+	await _walk("move_left", 38)
+	await _walk("move_backward", 45)
+	await _walk("move_right", 49)
+	if player.position.x < -1.6: errors.append("Workshop return blocked")
 	# Verify interaction lines of sight from standing height with the actual ray.
 	var ray := player.get_node("CameraPivot/Camera3D/InteractionRay") as RayCast3D
 	var stations := {

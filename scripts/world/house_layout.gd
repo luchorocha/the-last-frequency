@@ -3,6 +3,9 @@ extends RefCounted
 const ENTRY := Rect2(-3,-2.25,6,4.5)
 const HALL := Rect2(1.35,-7.5,1.6,5)
 const KITCHEN := Rect2(-3,-7.5,4.2,5)
+const WORKSHOP := Rect2(-5.95, -4.95, 2.7, 4.6)
+const WORKSHOP_ENTRY_Z := -1.3
+const WORKSHOP_KITCHEN_Z := -3.95
 const STUDY := Rect2(-2.05,-11.65,5,4)
 const SERVICE := Rect2(3.2,-7.2,4.5,1.4)
 const THRESHOLD := Rect2(1.65,2.25,1,.25)
@@ -19,7 +22,7 @@ static func inside(p: Vector3) -> bool:
 	var q := Vector2(p.x,p.z)
 	if SERVICE.grow(.13).has_point(q):
 		return p.y >= -.95 and p.y < .5
-	for area: Rect2 in [ENTRY,HALL,KITCHEN,STUDY]:
+	for area: Rect2 in [ENTRY,HALL,KITCHEN,WORKSHOP,STUDY]:
 		if area.grow(.13).has_point(q):
 			return p.y >= -.15 and p.y < .5
 	return false

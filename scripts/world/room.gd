@@ -1,7 +1,7 @@
 class_name Room
 extends Node3D
 ## Room shell built from native box primitives in _ready(): floor, ceiling,
-## four walls, the front and hall doorways, and two window openings. Meshes use metre-scaled UVs and the
+## the facade, hall doorway and two window openings. Meshes use metre-scaled UVs and the
 ## shared material library; collision stays simple box shapes.
 
 const MAT_FLOOR := preload("res://materials/floor_wood.tres")
@@ -42,7 +42,6 @@ func _build_shell() -> void:
 	var door_cx := (doorway_left + doorway_right) * 0.5
 	var north_z := -(hd + t * 0.5)
 	var south_z := hd + t * 0.5
-	var west_x := -(hw + t * 0.5)
 	var east_x := hw + t * 0.5
 	# Slabs extend under the walls so there are no gaps at the edges.
 	_add_box("Floor", Vector3(0, -0.1, 0),
@@ -70,7 +69,7 @@ func _build_shell() -> void:
 			Vector3(hw+t-doorway_right,height,t), MAT_WALL)
 	_add_box("FacadeHeader", Vector3(door_cx,(height+doorway_height)/2,south_z),
 			Vector3(doorway_w,height-doorway_height,t), MAT_WALL)
-	_add_box("WallWest", Vector3(west_x, half_h, 0), Vector3(t, height, depth), MAT_WALL)
+	# The house builder supplies the shared west wall and workshop opening.
 
 	# East wall, split around the window opening.
 	var win_near := window_center_z + window_half_width
@@ -96,8 +95,6 @@ func _add_trim() -> void:
 			Vector3(hw+doorway_left, base_h, base_t), MAT_TRIM)
 	_add_visual_box("SkirtingSouthRight", Vector3((doorway_right+hw)/2, base_h/2, hd-base_t/2),
 			Vector3(hw-doorway_right, base_h, base_t), MAT_TRIM)
-	_add_visual_box("SkirtingWest", Vector3(-hw + base_t * 0.5, base_h * 0.5, 0),
-			Vector3(base_t, base_h, depth), MAT_TRIM)
 	_add_visual_box("SkirtingEast", Vector3(hw - base_t * 0.5, base_h * 0.5, 0),
 			Vector3(base_t, base_h, depth), MAT_TRIM)
 	_add_visual_box("SkirtingNorthLeft",
@@ -135,8 +132,10 @@ func _add_trim() -> void:
 			Vector3(hw+doorway_left, rail_h, rail_d), MAT_TRIM)
 	_add_visual_box("ChairRailSouthRight", Vector3((doorway_right+hw)/2, rail_y, hd-rail_d/2),
 			Vector3(hw-doorway_right, rail_h, rail_d), MAT_TRIM)
-	_add_visual_box("ChairRailWest", Vector3(-hw + rail_d * 0.5, rail_y, 0),
-			Vector3(rail_d, rail_h, depth), MAT_TRIM)
+	for span: Vector2 in [Vector2(-hd, Layout.WORKSHOP_ENTRY_Z - .5), Vector2(Layout.WORKSHOP_ENTRY_Z + .5, hd)]:
+		var z := (span.x + span.y) / 2
+		_add_visual_box("ChairRailWest", Vector3(-hw + rail_d/2, rail_y, z),
+				Vector3(rail_d, rail_h, span.y - span.x), MAT_TRIM)
 	_add_visual_box("ChairRailEast", Vector3(hw - rail_d * 0.5, rail_y, 0),
 			Vector3(rail_d, rail_h, depth), MAT_TRIM)
 	_add_visual_box("ChairRailNorthLeft",
@@ -163,7 +162,7 @@ func _add_box(box_name: String, pos: Vector3, size: Vector3, material: Material)
 	body.add_child(mesh_instance)
 	if box_name != "Floor":
 		_shell_visuals.append(mesh_instance)
-	if box_name in ["WallNorthLeft", "WallNorthRight", "FacadeLeft", "FacadeMiddle", "FacadeRight", "WallWest"]:
+	if box_name in ["WallNorthLeft", "WallNorthRight", "FacadeLeft", "FacadeMiddle", "FacadeRight"]:
 		var occluder := OccluderInstance3D.new()
 		var box_occluder := BoxOccluder3D.new()
 		box_occluder.size = size
