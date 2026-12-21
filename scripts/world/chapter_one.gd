@@ -14,6 +14,7 @@ const FAMILY_PHOTO = HouseBuilder.FAMILY_PHOTO
 const BRIAN_PHOTO = HouseBuilder.BRIAN_PHOTO
 const PHOTO_VIEW := preload("res://scenes/interactables/photo_view.tscn")
 
+var mixer: DialogueMixer
 var interactions: Interactions
 var sequences: Sequences
 var tuner: RadioTuner
@@ -55,6 +56,8 @@ var reveal: Camera3D:
 func _ready() -> void:
 	add_to_group("chapter_progression")
 	house = HouseBuilder.new().build(self)
+	mixer = DialogueMixer.new([player_body.get_node("ThoughtVoice"), hidden_radio.voice_player])
+	add_child(mixer)
 	interactions = Interactions.new(player_body)
 	add_child(interactions)
 	sequences = Sequences.new(house, interactions)
@@ -197,6 +200,7 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 		"chapter_completed":
 			if not state.finish(): return
 			player_body.stop_thought()
+			mixer.ending = true
 			sequences.play_ending()
 			return
 		"hall_explored":

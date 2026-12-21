@@ -20,6 +20,7 @@ var leaving_intro := false
 
 func _ready() -> void:
 	recap_pending = true
+	add_child(DialogueMixer.new([phone_voice], -8.0))
 	$SkipHint.text = ("%s / %s / clic para omitir" % [
 			InputLabels.for_action("cancel"), InputLabels.for_action("skip", true)]).to_upper()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -43,13 +44,11 @@ func _process(_delta: float) -> void:
 			var delay := video_player.stream_position - float(CUES[0][0])
 			if delay < phone_voice.stream.get_length():
 				phone_voice.play(delay)
-				create_tween().tween_property(video_player, "volume_db", -8.0, 0.25)
 		subtitle.text = CUES[next_cue][1]
 		subtitle.show()
 		next_cue += 1
 	if subtitle.visible and video_player.stream_position >= 18.2:
 		subtitle.hide()
-		create_tween().tween_property(video_player, "volume_db", 0.0, 0.6)
 
 func _on_video_finished() -> void:
 	recap_pending = false

@@ -32,7 +32,6 @@ const CREAKS := [
 
 var rain_seed := 317
 var elapsed := 0.0
-var quiet_db := 0.0
 var next_flash := randf_range(6.0, 10.0)
 var flash_left := 0.0
 var thunder_delay := 0.0
@@ -51,6 +50,9 @@ func _ready() -> void:
 	rain.multimesh = drops
 	Graphics.profile_applied.connect(_apply_quality)
 	_apply_quality()
+	glass.volume_db = -6.0
+	front_glass.volume_db = -9.0
+	creak.volume_db = -7.0
 	_mix_rain()
 	yard.play()
 	roof.play()
@@ -67,13 +69,11 @@ func freeze_weather(seconds: float) -> void:
 	_update_lightning(0.0, true)
 
 func _physics_process(_delta: float) -> void:
-	$Steps.advance(player, quiet_db)
+	$Steps.advance(player)
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	var quiet: bool = player.thought_voice.playing or chapter.hidden_radio.voice_player.playing \
-			or get_tree().has_group("modal_interaction") or chapter.state.chapter_completed
-	quiet_db = move_toward(quiet_db, -11.0 if quiet else 0.0, delta * (75.0 if quiet else 13.0))
+	var quiet: bool = chapter.mixer.needs_quiet()
 	_mix_rain()
 	_update_lightning(delta, quiet)
 	if not quiet and Layout.inside(player.position) and not thunder.playing and thunder_delay <= 0.0:
@@ -88,12 +88,9 @@ func _mix_rain() -> void:
 	var distance := p.distance_to(Layout.THRESHOLD.get_center())
 	var opening := absf(sin(door.rotation.y)) * (1.0 - smoothstep(0.0, 4.5, distance))
 	var air := maxf(exposed, maxf(outside, opening) * 0.55)
-	yard.volume_db = lerpf(-35.0, -10.0, sqrt(air)) + quiet_db
-	roof.volume_db = lerpf(-18.0, -36.0, exposed) + quiet_db
-	glass.volume_db = -6.0 + quiet_db
-	front_glass.volume_db = -9.0 + quiet_db
-	thunder.volume_db = lerpf(-13.0, -7.0, air) + quiet_db
-	creak.volume_db = -7.0 + quiet_db
+	yard.volume_db = lerpf(-35.0, -10.0, sqrt(air))
+	roof.volume_db = lerpf(-18.0, -36.0, exposed)
+	thunder.volume_db = lerpf(-13.0, -7.0, air)
 
 func _update_lightning(delta: float, quiet: bool) -> void:
 	if thunder_delay > 0.0:

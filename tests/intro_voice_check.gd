@@ -7,6 +7,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	create_timer(42.0).timeout.connect(func(): quit(1))
+	var ambience := AudioServer.get_bus_effect(AudioServer.get_bus_index("Ambience"), 0) as AudioEffectAmplify
 	for skip in [true, false]:
 		change_scene_to_file("res://scenes/cinematics/intro.tscn")
 		await scene_changed
@@ -18,7 +19,8 @@ func _run() -> void:
 		await create_timer(8.0).timeout
 		assert(not voice.playing and not caption.visible)
 		await create_timer(2.5).timeout
-		assert(voice.playing and caption.visible and video.volume_db < 0)
+		assert(voice.playing and caption.visible and is_zero_approx(video.volume_db)
+				and is_equal_approx(ambience.volume_db, -8.0))
 		if skip:
 			var key := InputEventKey.new()
 			key.keycode = KEY_SPACE
@@ -30,6 +32,7 @@ func _run() -> void:
 			assert(not voice.playing and not caption.visible and intro.next_cue == 4)
 		await scene_changed
 		assert(current_scene.scene_file_path == "res://scenes/main/arrival.tscn")
+		assert(is_zero_approx(ambience.volume_db))
 		await create_timer(.7).timeout
 	if not await AudioTeardown.drain(self, current_scene):
 		quit(1)

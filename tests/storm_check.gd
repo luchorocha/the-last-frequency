@@ -65,6 +65,8 @@ func _run() -> void:
 	settings.set_quality("high")
 	_check(low > 0 and low < storm.rain.multimesh.visible_instance_count, "Rain ignored quality")
 	settings.set_quality(quality)
+	var ambience := AudioServer.get_bus_effect(AudioServer.get_bus_index("Ambience"), 0) as AudioEffectAmplify
+	var effects := AudioServer.get_bus_effect(AudioServer.get_bus_index("Effects"), 0) as AudioEffectAmplify
 	var outdoors: float = storm.yard.volume_db
 	_check(outdoors > storm.roof.volume_db, "Yard mix is muffled")
 	storm.next_creak = 0.0
@@ -76,7 +78,10 @@ func _run() -> void:
 	Input.action_release("run")
 	_check(steps.stream.resource_path.contains("step_earth"), "No earth on the lawn")
 	_check(not storm.creak.playing and storm.next_creak == 0.0, "Creak in the yard")
-	_check(player.thought_voice.playing and storm.yard.volume_db < outdoors - 8, "Thought buried under rain")
+	_check(player.thought_voice.playing and is_equal_approx(ambience.volume_db, -11.0)
+			and is_equal_approx(effects.volume_db, -7.15), "Thought buried under rain or footsteps")
+	_check(is_equal_approx(storm.yard.volume_db, outdoors) and steps.volume_db >= -10.0,
+			"Speech attenuation applied again at a source")
 	player.stop_thought()
 	player.position = Vector3(Layout.DOOR, 0, 4.16)
 	await _frames(60)
@@ -90,10 +95,15 @@ func _run() -> void:
 	var radio := receiver.voice_player
 	radio.stream = VOICE
 	radio.play()
-	await _frames(18)
-	_check(storm.quiet_db < -8 and not storm.creak.playing, "Radio did not take priority")
+	await _frames(4)
+	_check(ambience.volume_db < 0 and ambience.volume_db > -11, "Abrupt mix change under radio")
+	await _frames(14)
+	_check(ambience.volume_db < -8 and not storm.creak.playing, "Radio did not take priority")
 	radio.stop()
-	await _frames(60)
+	await _frames(12)
+	_check(ambience.volume_db < 0 and ambience.volume_db > -11, "Abrupt mix recovery")
+	await _frames(48)
+	_check(is_zero_approx(ambience.volume_db) and is_zero_approx(effects.volume_db), "Mix did not recover")
 	_check(storm.creak.playing and storm.next_creak > 20.0, "Missing indoor creak or cooldown")
 	storm.creak.stop()
 	var closed: float = storm.yard.volume_db

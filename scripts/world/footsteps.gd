@@ -30,7 +30,7 @@ func _samples_at(position: Vector3) -> Array:
 		return STONE
 	return WOOD
 
-func advance(player: PlayerController, quiet_db: float) -> void:
+func advance(player: PlayerController) -> void:
 	var distance := player.get_position_delta().slide(Vector3.UP).length()
 	if not player.is_on_floor() or not player.is_physics_processing() or not player.can_process() \
 			or get_tree().has_group("modal_interaction") or distance < 0.001:
@@ -47,6 +47,6 @@ func advance(player: PlayerController, quiet_db: float) -> void:
 	if samples[index] == stream:
 		index = (index + 1) % samples.size()
 	stream = samples[index]
-	volume_db = lerpf(-10.0, -7.0, sprint) + quiet_db * 0.65
+	volume_db = lerpf(-10.0, -7.0, sprint)
 	pitch_scale = randf_range(0.94, 1.06)
 	play()
