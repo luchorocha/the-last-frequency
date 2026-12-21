@@ -77,6 +77,25 @@ pass advances the storm. Compare the median p95 of the three fixed runs on
 the same adapter and poses. Keep the live run separate. The current connected
 level supersedes the old draw-call estimates in the original graphics plan.
 
+### Recorded baseline
+
+The four completed runs contain 201,600 measured frames. Each row summarizes all cameras in one scene and power state. Fixed-weather columns show the median of three runs. CPU and GPU are mean viewport rendering times. Frame percentiles and load times are in milliseconds. The final column gives the live-storm p95.
+
+| Preset | Scene | Power | FPS | CPU ms | GPU ms | p95 | p99 | Draw calls | VRAM MiB | Load | Live p95 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| low | arrival | dark | 312.17 | 0.89 | 2.91 | 3.74 | 4.20 | 68.50 | 118.31 | 456.18 | 5.62 |
+| low | arrival | powered | 224.48 | 0.92 | 4.15 | 5.47 | 5.63 | 68.50 | 118.31 | 236.38 | 7.16 |
+| low | main | dark | 318.06 | 0.90 | 2.84 | 4.09 | 4.54 | 58.30 | 118.31 | 170.03 | 4.34 |
+| low | main | powered | 170.64 | 0.95 | 5.56 | 6.66 | 6.85 | 58.30 | 118.31 | 171.32 | 7.74 |
+| medium | arrival | dark | 124.59 | 1.23 | 7.65 | 8.83 | 9.49 | 109.50 | 763.27 | 184.56 | 9.34 |
+| medium | arrival | powered | 93.88 | 1.29 | 9.99 | 12.39 | 12.73 | 109.50 | 763.29 | 175.26 | 12.69 |
+| medium | main | dark | 131.19 | 1.13 | 7.17 | 8.98 | 10.14 | 93.90 | 763.29 | 173.74 | 9.60 |
+| medium | main | powered | 82.56 | 1.33 | 11.24 | 13.67 | 14.84 | 93.90 | 763.29 | 171.12 | 12.93 |
+| high | arrival | dark | 76.19 | 1.55 | 11.82 | 14.51 | 15.16 | 109.25 | 874.98 | 195.54 | 12.94 |
+| high | arrival | powered | 58.57 | 1.64 | 15.50 | 20.97 | 22.10 | 109.25 | 890.43 | 187.72 | 18.75 |
+| high | main | dark | 82.13 | 1.50 | 10.92 | 14.06 | 14.96 | 93.80 | 890.43 | 206.28 | 13.33 |
+| high | main | powered | 54.23 | 1.58 | 17.32 | 21.40 | 22.27 | 93.80 | 890.43 | 195.88 | 20.54 |
+
 ### Checking an override
 
 ```sh
