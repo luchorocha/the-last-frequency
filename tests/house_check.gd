@@ -86,7 +86,7 @@ func _run() -> void:
 	var ray := player.get_node("CameraPivot/Camera3D/InteractionRay") as RayCast3D
 	var stations := {
 		"Spare fuse": Vector3(-1.45,0,.05), "Keys": Vector3(2,0,1),
-		"Clock": Vector3(2,0,-1.3), "Dinner": Vector3(.64,0,-5),
+		"Clock": Vector3(-1.1,0,.85), "Dinner": Vector3(.64,0,-5),
 		"Fuse box": Vector3(-1.8,0,-6.7), "Research notebook": Vector3(.45,0,-9.2),
 		"HiddenShortwaveRadio": Vector3(.65,0,-9.25),
 		"Family photographs": Vector3(2,0,-5.15), "Brian photograph": Vector3(2,0,-3.65),

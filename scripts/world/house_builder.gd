@@ -51,11 +51,12 @@ func build(parent: Node3D) -> Handles:
 	return house
 
 func _build_props() -> void:
-	_add_prop("Clock", Vector3(2.65, 1.4, -1.5), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
+	var clock := _add_prop("Clock", Vector3(-2.69, 2.05, .85), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
+	clock.rotation.y = PI
 	house.family_photographs_body = _add_prop("Family photographs", Vector3(2.88, 1.55, -5.15), "Examinar la foto familiar", "", "photographs_examined")
 	_add_prop("Brian photograph", Vector3(2.88, 1.55, -3.65), "Examinar la foto del río", "", "brian_photo")
 	house.hidden_button_body = _add_prop("Hidden button", Vector3(2.92, 1.55, -5.15), "Presionar el botón", "", "hidden_button")
-	house.spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.68, 0.798, -1.0), "Tomar el fusible", "", "fuse_found")
+	house.spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.68, 0.798, .85), "Tomar el fusible", "", "fuse_found")
 	house.fuse_box = _add_prop("Fuse box", Vector3(-2.57, 1.5, -6.6), "Revisar la caja de fusibles", "", "fuse_box")
 	_add_prop("Research notebook", Layout.DESK + Vector3(-.2,.835,.35), "Leer el cuaderno", "", "research_note_read")
 	house.hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
@@ -265,9 +266,15 @@ func _build_clock(prop: Node3D) -> void:
 	for i in 12:
 		var angle := TAU*float(i)/12.0
 		_add_box_visual(prop,"HourMark%d"%i,Vector3(.218,cos(angle)*.166,sin(angle)*.166),Vector3(.012,.035,.009),_mat(Color(.17,.13,.09),.8),Vector3(angle,0,0))
-	_add_box_visual(prop,"ClockHourHand",Vector3(.209,.035,-.01),Vector3(.012,.095,.014),_mat(Color(.13,.1,.07),.75),Vector3(.25,0,0))
-	_add_box_visual(prop,"ClockMinuteHand",Vector3(.207,.065,.018),Vector3(.009,.135,.012),_mat(Color(.13,.1,.07),.75),Vector3(-.55,0,0))
+	# The dial is stopped at the same 03:17 mentioned by Brian.
+	_clock_hand(prop, "Hour", TAU * (3 + 17.0/60) / 12, .10, .021, .211)
+	_clock_hand(prop, "Minute", TAU * 17 / 60, .15, .010, .203)
 	_add_sphere(prop,"ClockPin",Vector3(.196,0,0),.022,Color(.58,.39,.17),Vector3(.012,.022,.022))
+
+func _clock_hand(prop: Node3D, label: String, angle: float, length: float, width: float, x: float) -> void:
+	var center := Vector3(x, cos(angle) * length/2, sin(angle) * length/2)
+	_add_box_visual(prop, label + "Hand", center, Vector3(.006, length, width),
+			_mat(Color(.13,.1,.07),.75), Vector3(angle,0,0))
 
 func _build_photo(prop: Node3D, texture: Texture2D) -> void:
 	_add_box_visual(prop, "WoodFrame", Vector3(.035,0,0), Vector3(.07,.5,.64), MAT_WOOD)
