@@ -56,7 +56,7 @@ func _build_props() -> void:
 	house.family_photographs_body = _add_prop("Family photographs", Vector3(2.88, 1.55, -5.15), "Examinar la foto familiar", "", "photographs_examined")
 	_add_prop("Brian photograph", Vector3(2.88, 1.55, -3.65), "Examinar la foto del río", "", "brian_photo")
 	house.hidden_button_body = _add_prop("Hidden button", Vector3(2.92, 1.55, -5.15), "Presionar el botón", "", "hidden_button")
-	house.spare_fuse_body = _add_prop("Spare fuse", Vector3(-2.68, 0.798, .85), "Tomar el fusible", "", "fuse_found")
+	house.spare_fuse_body = _add_prop("Spare fuse", Layout.CABINET + Vector3(.042, .61, -.37), "Tomar el fusible", "", "fuse_found")
 	house.fuse_box = _add_prop("Fuse box", Vector3(-2.57, 1.5, -6.6), "Revisar la caja de fusibles", "", "fuse_box")
 	_add_prop("Research notebook", Layout.DESK + Vector3(-.2,.835,.35), "Leer el cuaderno", "", "research_note_read")
 	house.hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
@@ -120,6 +120,7 @@ func _build_wings() -> void:
 	_slab("Kitchen",Layout.KITCHEN.grow_side(SIDE_LEFT, .25))
 	_slab("Study",Layout.STUDY.grow_side(SIDE_BOTTOM,.15))
 	_build_workshop()
+	_build_tool_cabinet()
 	_wall("Kitchen back",-1.175,-7.575,4.15,.15)
 	_wall("Study west",-2.175,-9.725,.25,4.15)
 	_wall("Study back",.45,-11.775,5.5,.25)
@@ -251,7 +252,8 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 			shape_size=Vector3(.16,.18,.16); _build_hidden_button(prop)
 			prop.visible=false
 		"fuse_found":
-			shape_size=Vector3(.3,.2,.22); _build_fuse(prop)
+			shape_size = Vector3(.21, .12, .18)
+			_build_fuse(prop)
 		"fuse_box":
 			shape_size=Vector3(.3,.62,.5); collider_offset=Vector3(-.35,0,0); _build_fuse_box(prop)
 		"research_note_read":
@@ -412,6 +414,53 @@ func _mat(color: Color, roughness: float = .9, metallic: float = 0.0,
 		material.emission_enabled=true; material.emission=emission; material.emission_energy_multiplier=emission_energy
 	generated_materials[cache_key]=material
 	return material
+
+func _build_tool_cabinet() -> void:
+	# The open shelves face the entry. Keep a clear sight line to the lamp
+	# at eye level and recess the fuse behind the lip of the parts tray.
+	var origin := Layout.CABINET
+	var wood := MAT_OUTDOOR_WOOD
+	var red := _mat(Color(.42, .09, .045), .62, .28)
+	var steel := _mat(Color(.42, .43, .4), .38, .65)
+	var rubber := _mat(Color(.045, .04, .03), .8)
+	_box("Tool cabinet", origin + Vector3(-.215, 1, 0), Vector3(.05, 2, 1.42), wood)
+	for side: int in [-1, 1]:
+		_box("Cabinet side", origin + Vector3(0, 1, side*.71), Vector3(.48, 2, .05), MAT_WOOD)
+	for height: float in [.55, .96, 1.34, 1.99]:
+		_box("Shelf", origin + Vector3(.025, height, 0), Vector3(.45, .036, 1.37), MAT_WOOD)
+	_box("Parts drawers", origin + Vector3(.015, .265, 0), Vector3(.41, .53, 1.36), wood)
+	for column in 3:
+		for row in 2:
+			var drawer := origin + Vector3(.235, .15 + row*.25, (column - 1)*.45)
+			_add_box_visual(chapter, "Drawer", drawer, Vector3(.03,.226,.426), MAT_WOOD)
+			_add_box_visual(chapter, "Pull", drawer + Vector3(.03,0,0), Vector3(.036,.035,.135), MAT_BRASS)
+
+	var rack := origin + Vector3(-.105, 1.61, .39)
+	_add_box_visual(chapter, "Tool rack", rack, Vector3(.16,.052,.47), wood)
+	for i in 4:
+		var grip := rack + Vector3(.03, .105, i*.105 - .16)
+		_add_cylinder(chapter, "Screwdriver", grip, .029, .15, Color.WHITE, Vector3.ZERO, 0, red if i%2 else rubber)
+		_add_cylinder(chapter, "Shaft", grip - Vector3.UP*.19, .008, .24, Color.WHITE, Vector3.ZERO, 0, steel)
+	var hammer := origin + Vector3(-.127, 1.63, -.44)
+	_add_box_visual(chapter, "Hammer handle", hammer, Vector3(.05,.44,.04), MAT_WOOD, Vector3(.14,0,0))
+	_add_box_visual(chapter, "Hammer head", hammer + Vector3(0,.19,.027), Vector3(.085,.077,.22), steel)
+	var chest := origin + Vector3(.01, 1.09, -.25)
+	_add_box_visual(chapter, "Toolbox", chest, Vector3(.34,.21,.67), red)
+	_add_box_visual(chapter, "Toolbox lid", chest + Vector3.UP*.095, Vector3(.36,.055,.69), red)
+	for side: int in [-1, 1]:
+		_add_box_visual(chapter, "Latch", chest + Vector3(.19,.053,.218*side), Vector3(.018,.08,.046), steel)
+		_add_box_visual(chapter, "Grip end", chest + Vector3(0,.15,.1*side), Vector3(.028,.06,.03), rubber)
+	_add_box_visual(chapter, "Grip", chest + Vector3.UP*.18, Vector3(.028,.028,.23), rubber)
+	for i in 3:
+		var tin := origin + Vector3(.02, .703, .04 + i*.235)
+		_add_cylinder(chapter, "Tin", tin, .099, .265, Color.WHITE, Vector3.ZERO, 0, MAT_METAL)
+		_add_cylinder(chapter, "Tin lid", tin + Vector3.UP*.136, .104, .018, Color.WHITE, Vector3.ZERO, 0, steel)
+		_add_cylinder(chapter, "Paper band", tin, .1, .12, Color.WHITE, Vector3.ZERO, 0, MAT_PAPER)
+	var tray := origin + Vector3(.05, .58, -.37)
+	_add_box_visual(chapter, "Tray", tray, Vector3(.31,.022,.47), wood)
+	_add_box_visual(chapter, "Tray lip", tray + Vector3(.15,.027,0), Vector3(.018,.045,.47), wood)
+	for side: int in [-1, 1]:
+		_add_box_visual(chapter, "Tray end", tray + Vector3(0,.027,.225*side), Vector3(.28,.045,.02), wood)
 
 func _build_kitchen_table() -> void:
 	var table := StaticBody3D.new(); table.name="OldTable"; table.position=Layout.TABLE

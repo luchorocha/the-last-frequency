@@ -6,7 +6,7 @@ const Intro := preload("res://scripts/menu/intro_cinematic.gd")
 const THOUGHTS := {
 	"recap": [preload("res://assets/audio/thoughts/recap.wav"), "Esa mujer no dijo quién era, pero sabía mi nombre. Me pidió que viniera a la casa... que hay algo que tengo que encontrar."],
 	"spare": [preload("res://assets/audio/thoughts/spare.wav"), "Ni una luz en toda la casa. Si saltó un fusible, papá siempre dejaba alguno de repuesto."],
-	"spare_room": [preload("res://assets/audio/thoughts/spare_room.wav"), "En el cuarto de la entrada había un escritorio... tal vez quedó alguno ahí."],
+	"spare_room": [null, "¿Y en el armario del cuarto de herramientas? Debería revisar el estante de abajo."],
 	"kitchen": [preload("res://assets/audio/thoughts/kitchen.wav"), "Creo que la caja de fusibles estaba en la cocina."],
 	"sound": [preload("res://assets/audio/thoughts/sound.wav"), "Esa voz salió de una radio... venía del fondo."],
 	"study": [preload("res://assets/audio/thoughts/study.wav"), "Al final del pasillo está el estudio de papá. Debe haber salido de ahí."],
@@ -70,6 +70,8 @@ func show_initial_guidance() -> void:
 
 func _think(key: String, priority := PlayerHud.Caption.THOUGHT) -> bool:
 	var thought: Array = THOUGHTS[key]
+	if thought[0] == null:
+		return hud.show_caption(thought[1], 6.0, priority)
 	return player_body.narrate_thought(thought[0], thought[1], priority)
 
 func read_research() -> void:

@@ -50,7 +50,7 @@ func _run() -> void:
 			voice.stop()
 			hud.clear_caption()
 			chapter._process(45.0)
-			_check(chapter.hint_level == 2 and hud.caption_label.text.contains("escritorio"), "second hint")
+			_check(chapter.hint_level == 2 and hud.caption_label.text.contains("armario"), "second hint")
 			voice.stop()
 			hud.clear_caption()
 			chapter._process(90.0)

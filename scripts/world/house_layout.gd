@@ -6,6 +6,7 @@ const KITCHEN := Rect2(-3,-7.5,4.2,5)
 const WORKSHOP := Rect2(-5.95, -4.95, 2.7, 4.6)
 const WORKSHOP_ENTRY_Z := -1.3
 const WORKSHOP_KITCHEN_Z := -3.95
+const CABINET := Vector3(-5.69, 0, -1.34)
 const STUDY := Rect2(-2.05,-11.65,5,4)
 const SERVICE := Rect2(3.2,-7.2,4.5,1.4)
 const THRESHOLD := Rect2(1.65,2.25,1,.25)

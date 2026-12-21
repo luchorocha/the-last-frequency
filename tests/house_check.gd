@@ -99,7 +99,7 @@ func _run() -> void:
 	# Verify interaction lines of sight from standing height with the actual ray.
 	var ray := player.get_node("CameraPivot/Camera3D/InteractionRay") as RayCast3D
 	var stations := {
-		"Spare fuse": Vector3(-1.45,0,.05), "Keys": Vector3(2,0,1),
+		"Spare fuse": Vector3(-4.35,0,-1.3), "Keys": Vector3(2,0,1),
 		"Clock": Vector3(-1.1,0,.85), "Dinner": Vector3(.64,0,-5),
 		"Fuse box": Vector3(-1.8,0,-6.7), "Research notebook": Vector3(.45,0,-9.2),
 		"HiddenShortwaveRadio": Vector3(.65,0,-9.25),

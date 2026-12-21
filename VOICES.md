@@ -31,7 +31,7 @@ godot --headless --editor --path . --import --quit
 | `button_hint.wav` | «Ese botón no está puesto por nada... tendría que probar qué acciona.» |
 | `recap.wav` | «Esa mujer no dijo quién era, pero sabía mi nombre. Me pidió que viniera a la casa... que hay algo que tengo que encontrar.» |
 | `spare.wav` | «Ni una luz en toda la casa. Si saltó un fusible, papá siempre dejaba alguno de repuesto.» |
-| `spare_room.wav` | «En el cuarto de la entrada había un escritorio... tal vez quedó alguno ahí.» |
+| `spare_room.wav` | Toma anterior del escritorio, archivada. La pista actual se muestra como texto hasta grabar «¿Y en el armario del cuarto de herramientas? Debería revisar el estante de abajo.» |
 | `kitchen.wav` | «Creo que la caja de fusibles estaba en la cocina.» |
 | `sound.wav` | «Esa voz salió de una radio... venía del fondo.» |
 | `study.wav` | «Al final del pasillo está el estudio de papá. Debe haber salido de ahí.» |
@@ -149,7 +149,7 @@ que devuelve JSON con el audio en base64 y alineación por palabra.
 
 ## Integrar un pensamiento en Godot
 
-Guardá el WAV en `assets/audio/thoughts/`. Para los pensamientos del interior, registrá la clave, el recurso y su subtítulo en `THOUGHTS` de `scripts/world/chapter_one.gd`. Llamá a `_think(clave)` para una reacción puntual o usá la clave en `HINTS` para una ayuda gradual. La reacción del exterior se configura en `_arrival_guidance()` del mismo archivo.
+Guardá el WAV en `assets/audio/thoughts/`. Para los pensamientos del interior, registrá la clave, el recurso y su subtítulo en `THOUGHTS` de `scripts/world/chapter_hints.gd`. Llamá a `_think(clave)` para una reacción puntual o usá la clave en `HINTS` para una ayuda gradual. La reacción del exterior se configura en `arrival_guidance()` del mismo archivo.
 
 `PlayerController.narrate_thought()` reproduce el audio y muestra ese texto en
 los subtítulos durante la duración del clip. Mantené el subtítulo igual al texto

@@ -1,5 +1,5 @@
 extends SceneTree
-## Walk the direct route twice using player controls, once with Master muted.
+## Play via the hall and via the workshop shortcut, the latter with Master muted.
 ## Run with --headless --fixed-fps 60 -s res://tests/route_check.gd
 
 const AudioTeardown = preload("res://scripts/audio_teardown.gd")
@@ -21,7 +21,7 @@ func _run() -> void:
 		chapter = current_scene.get_node("ChapterOne")
 		await physics_frame
 		var start := Engine.get_physics_frames()
-		await _play()
+		await _play(muted)
 		print("[route] muted=%s frames=%s recoveries=%s" % [
 			muted, Engine.get_physics_frames() - start, chapter.recoveries])
 		paused = false
@@ -32,31 +32,39 @@ func _run() -> void:
 	print("[route] PASS")
 	quit()
 
-func _play() -> void:
+func _play(shortcut: bool) -> void:
 	await _walk(Layout.DOOR, 3.7)
 	await _use(current_scene.get_node("FrontDoor"))
 	await create_timer(.6).timeout
 	await _walk(Layout.DOOR, .1)
-	await _walk(-1.35, .1)
+	await _walk(Layout.DOOR, Layout.WORKSHOP_ENTRY_Z)
+	await _walk(-4.35, Layout.WORKSHOP_ENTRY_Z)
 	await _use(chapter.get_node("Spare fuse"))
 	_message("repuesto")
 
-	# Walk around the table and back through the same kitchen doorway.
-	await _walk(Layout.DOOR, .1)
-	await _use(current_scene.get_node("Door"))
-	await create_timer(.6).timeout
-	await _walk(Layout.DOOR, -4.9)
-	await _use(current_scene.get_node("KitchenDoor"))
-	await create_timer(.6).timeout
-	await _walk(.6, -4.9)
-	await _walk(.6, -6.9)
-	await _walk(-1.8, -6.9)
+	if shortcut:
+		await _walk(-4.35, Layout.WORKSHOP_KITCHEN_Z)
+		await _walk(-2.31, Layout.WORKSHOP_KITCHEN_Z)
+		await _walk(-2.31, -6.6)
+	else:
+		await _walk(Layout.DOOR, Layout.WORKSHOP_ENTRY_Z)
+		await _use(current_scene.get_node("Door"))
+		await create_timer(.6).timeout
+		await _walk(Layout.DOOR, -4.9)
+		await _use(current_scene.get_node("KitchenDoor"))
+		await create_timer(.6).timeout
+		await _walk(.6, -4.9)
+		await _walk(.6, -6.9)
+		await _walk(-1.8, -6.9)
 	await _use(chapter.get_node("Fuse box"))
 	await create_timer(1.3).timeout
 	_caption("No deberías haber vuelto")
 	await create_timer(2.9).timeout
 	await _walk(.6, -6.9)
 	await _walk(.6, -4.9)
+	if shortcut:
+		await _use(current_scene.get_node("KitchenDoor"))
+		await create_timer(.6).timeout
 	await _walk(Layout.DOOR, -4.9)
 
 	await _walk(Layout.DOOR, -6.25)
