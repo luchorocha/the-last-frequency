@@ -86,6 +86,13 @@ func _run() -> void:
 	_check(viewport.encloses(panel.get_global_rect())
 			and panel.get_global_rect().get_center().distance_to(viewport.get_center()) <= 1.0,
 			"Tuner must be fully visible and centered")
+	_press(KEY_RIGHT)
+	_check(is_equal_approx(chapter.tuned_frequency, 87.6), "Right arrow did not tune")
+	_press(KEY_A)
+	_check(is_equal_approx(chapter.tuned_frequency, 87.5), "A did not tune back")
+	_press(KEY_ENTER)
+	_check(not chapter.radio_open and not paused, "Confirm did not close the tuner")
+	chapter.hidden_radio.interact(player)
 	_press(KEY_D)
 	_press(KEY_ESCAPE)
 	_check(not chapter.radio_open and not paused and focus.has_focus(), "Esc also opened pause")

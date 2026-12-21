@@ -16,8 +16,8 @@ func display(texture: Texture2D, family: bool, compared: bool, movable: bool) ->
 	$Action.text = "[E] Mover el marco     [Esc] Volver" if movable else "[E] Volver"
 
 func handle_input(event: InputEvent) -> bool:
-	var confirm := event.is_action_pressed("interact")
-	if not confirm and not event.is_action_pressed("ui_cancel"):
+	var confirm := event.is_action_pressed("inspect")
+	if not confirm and not event.is_action_pressed("cancel"):
 		return false
 	hide()
 	queue_free()

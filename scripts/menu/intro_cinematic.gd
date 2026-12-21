@@ -28,13 +28,9 @@ func _ready() -> void:
 	video_player.play()
 
 func _unhandled_input(event: InputEvent) -> void:
-	var skip := false
-	if event is InputEventKey and event.pressed and not event.echo:
-		skip = event.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_SPACE]
-	elif event is InputEventMouseButton and event.pressed:
-		skip = true
-	elif event is InputEventJoypadButton and event.pressed:
-		skip = true
+	var skip := event.is_action_pressed("skip") or event.is_action_pressed("cancel")
+	if event is InputEventMouseButton or event is InputEventJoypadButton:
+		skip = event.pressed
 	if skip:
 		get_viewport().set_input_as_handled()
 		_continue_to_game()

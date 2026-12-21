@@ -41,18 +41,15 @@ func open(receiver: Radio, transmission: RadioTransmission) -> void:
 	refresh()
 
 func handle_input(event: InputEvent) -> bool:
-	if not event is InputEventKey or not event.pressed or event.echo:
+	if event.is_action_pressed("tune_left"):
+		frequency = maxf(87.5, frequency - 0.1)
+	elif event.is_action_pressed("tune_right"):
+		frequency = minf(90.0, frequency + 0.1)
+	elif event.is_action_pressed("cancel") or event.is_action_pressed("confirm"):
+		dismissed.emit()
+		return true
+	else:
 		return false
-	match event.keycode:
-		KEY_LEFT, KEY_A:
-			frequency = maxf(87.5, frequency - 0.1)
-		KEY_RIGHT, KEY_D:
-			frequency = minf(90.0, frequency + 0.1)
-		KEY_ESCAPE, KEY_ENTER:
-			dismissed.emit()
-			return true
-		_:
-			return false
 	refresh()
 	return true
 

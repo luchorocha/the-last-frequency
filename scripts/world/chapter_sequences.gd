@@ -95,7 +95,7 @@ func start_reveal() -> void:
 	reveal_tween.tween_callback(_finish_reveal)
 
 func _handle_reveal_input(event: InputEvent) -> bool:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ENTER]:
+	if event.is_action_pressed("skip") or event.is_action_pressed("cancel"):
 		_finish_reveal()
 		return true
 	return false

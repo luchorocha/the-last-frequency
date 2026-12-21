@@ -29,7 +29,7 @@ func _ready() -> void:
 	Settings.changed.connect(_sync_settings_controls)
 
 func _input(event: InputEvent) -> void:
-	if not is_open or not event.is_action_pressed("ui_cancel"):
+	if not is_open or not (event.is_action_pressed("cancel") or event.is_action_pressed("pause")):
 		return
 	if settings_content.visible:
 		_on_settings_back_pressed()
@@ -38,7 +38,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_open and event.is_action_pressed("ui_cancel"):
+	if not is_open and event.is_action_pressed("pause") and not get_tree().has_group("modal_interaction"):
 		open()
 		get_viewport().set_input_as_handled()
 

@@ -9,7 +9,9 @@ const MENU := "res://scenes/menu/main_menu.tscn"
 const ARRIVAL := "res://scenes/main/arrival.tscn"
 const ACTIONS := [
 	"move_forward", "move_backward", "move_left", "move_right",
-	"run", "interact", "flashlight", "ui_cancel", "fullscreen", "toggle_fps",
+	"run", "interact", "flashlight", "fullscreen", "toggle_fps",
+	"tune_left", "tune_right", "confirm", "cancel", "inspect", "skip", "pause",
+	"rotate_left", "rotate_right", "zoom_in", "zoom_out",
 ]
 
 var settings: Node
