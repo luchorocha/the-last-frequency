@@ -68,6 +68,20 @@ func _run() -> void:
 	_check_porch(false)
 	_check(not chapter.entered_house and intro.recap_pending and chapter.hint_elapsed == 0,"Premature chapter")
 	_check(get_nodes_in_group("player_voice").size() == 1,"Duplicate player")
+	var hud := player.get_node("UI")
+	_check(hud.prompt_label.text.is_empty(), "Movement tip before a hesitation")
+	paused = true
+	await _frames(180)
+	_check(hud.prompt_label.text.is_empty(), "Movement tip advanced during pause")
+	paused = false
+	await _frames(165)
+	_check(hud.prompt_label.text.contains("W A S D") and hud.prompt_label.text.contains("puerta")
+			and hud.prompt_label.text.contains("Mouse"), "Stationary start gave no way to find door")
+	player.get_node("CameraPivot").apply_look(Vector2(12, 0))
+	await _frames(2)
+	_check(not hud.prompt_label.text.contains("Mouse") and hud.prompt_label.text.contains("W A S D"),
+			"Mouse tip stuck or movement tip cleared early")
+	player.get_node("CameraPivot").apply_look(Vector2(-12, 0))
 	# Test the entire playable fence including the two returns to the facade.
 	chapter.safeguards = false
 	for guard in get_nodes_in_group("perimeter"):
@@ -85,12 +99,18 @@ func _run() -> void:
 		guard.collision_layer = 1
 		guard.collision_mask = 1
 	chapter.safeguards = true
-	await _walk("move_forward",190)
+	await _walk("move_forward",20)
+	_check(not hud.prompt_label.text.contains("W A S D") and hud.prompt_label.text.contains("linterna"),
+			"Did not replace movement tip with flashlight location")
+	await _walk("move_forward",170)
 	_check(player.position.z > 2.65 and player.position.z < 2.8,"Closed front door")
+	_check(hud.prompt_label.text == "[E] " + door.interaction_text, "Missing door prompt on path")
 	await _use_door("Abrir")
 	await _walk("move_forward",39)
 	_check(chapter.entered_house and not intro.recap_pending and player.position.z < 1,"First entry")
 	_check(player.get_node("UI").caption_label.text.contains("mujer"),"Missing intro recap")
+	_check(not hud.message_label.visible and not hud.prompt_label.text.contains("linterna"),
+			"Controls lingered over first entry")
 	await _use_door("Cerrar")
 	await _walk("move_backward",60)
 	_check(player.position.z < 2.1,"Closed from inside")

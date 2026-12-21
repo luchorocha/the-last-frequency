@@ -4,6 +4,7 @@ extends SpotLight3D
 ## angle, shadows) use the built-in SpotLight3D inspector properties.
 
 @export var toggle_action: StringName = &"flashlight"
+signal toggled
 
 @onready var low_quality_beam: MeshInstance3D = get_node_or_null("LowQualityBeam") as MeshInstance3D
 
@@ -35,6 +36,7 @@ func toggle() -> void:
 	if visible:
 		startup = 0.0
 		light_energy = 0.0
+	toggled.emit()
 
 func apply_quality_profile(profile: Dictionary) -> void:
 	if low_quality_beam == null:

@@ -19,6 +19,8 @@ const WORDS_PER_SECOND := 3.7
 var caption_priority := Caption.NONE
 @onready var fps_label: Label = $FpsCounter
 var active_message_text := ""
+var _interaction := ""
+var _guidance := ""
 var _fps_elapsed := 0.0
 var _fps_frames := 0
 
@@ -58,7 +60,15 @@ func _process(delta: float) -> void:
 		fps_label.text = "%d FPS (%.1f ms)" % [roundi(fps), frame_ms]
 
 func set_interaction_prompt(text: String) -> void:
-	prompt_label.text = text
+	_interaction = text
+	prompt_label.text = _guidance if text.is_empty() else text
+
+func set_guidance(text: String) -> void:
+	if text == _guidance:
+		return
+	_guidance = text
+	if _interaction.is_empty():
+		prompt_label.text = text
 
 func _sync_captions() -> void:
 	$Captions.visible = visible

@@ -37,6 +37,9 @@ const HINTS := {
 var hint_objective := ""
 var hint_elapsed := 0.0
 var hint_level := 0
+var _yard_elapsed := 0.0
+var _moved := false
+var _looked := false
 
 var player_body: PlayerController
 var hud: PlayerHud
@@ -49,24 +52,38 @@ func _init(player: PlayerController, run: ChapterState, radio: Radio) -> void:
 	state = run
 	hidden_radio = radio
 
-func arrival_guidance() -> void:
-	await get_tree().create_timer(.8, false).timeout
-	if not state.entered_house and not Intro.recap_pending:
+func arrival_guidance(delta: float) -> void:
+	if get_tree().has_group("modal_interaction") or SceneTransition.transitioning:
+		return
+	_moved = _moved or player_body.velocity.slide(Vector3.UP).length_squared() > .001
+	_looked = _looked or absf(player_body.rotation.y) > .003 or absf(player_body.camera_pivot.rotation.x) > .003
+	var previous := _yard_elapsed
+	_yard_elapsed += delta
+	if previous < .8 and _yard_elapsed >= .8 and not Intro.recap_pending:
 		player_body.narrate_thought(preload("res://assets/audio/thoughts/return_home.wav"),
 				"Nunca pensé que fuera a volver a esta casa.")
+	var tips := PackedStringArray()
+	if not _moved and _yard_elapsed >= 3.5:
+		tips.append("[%s] Seguí el sendero hasta la puerta" % InputLabels.movement())
+	if _moved and player_body.position.z > Layout.PORCH.end.y:
+		tips.append("Al entrar, buscá la linterna en el armario de la izquierda")
+	if not _looked and _yard_elapsed >= 3.5 and player_body.position.z > Layout.PORCH.end.y:
+		tips.append("Mouse para mirar")
+	hud.set_guidance("  ·  ".join(tips))
 
-func show_initial_guidance() -> void:
+func on_entry() -> void:
+	hud.set_guidance("")
 	if Intro.recap_pending:
 		Intro.recap_pending = false
 		_think("recap", PlayerHud.Caption.RECAP)
-		var recap_stream := THOUGHTS.recap[0] as AudioStream
-		var wait_time := maxf(2.5, recap_stream.get_length() + 0.7) if recap_stream else 9.0
-		await get_tree().create_timer(wait_time, false).timeout
-	else:
-		await get_tree().create_timer(0.8, false).timeout
-	if Layout.inside(player_body.position) and not state.fuse_found and hud.active_message_text.is_empty():
-		hud.show_message("%s para moverte · Mouse para mirar · %s para interactuar" % [
-				InputLabels.movement(), InputLabels.for_action("interact")], 4.0)
+
+func teach_flashlight(flashlight: PlayerFlashlight) -> void:
+	var tip := "Linterna encendida. [%s] Encender o apagar." % InputLabels.for_action(flashlight.toggle_action)
+	hud.show_message(tip)
+	flashlight.toggled.connect(func():
+		if hud.active_message_text == tip:
+			hud.clear_message()
+	, CONNECT_ONE_SHOT)
 
 func _think(key: String, priority := PlayerHud.Caption.THOUGHT) -> bool:
 	if hidden_radio.voice_player.playing or state.warning_pending or state.chapter_completed:

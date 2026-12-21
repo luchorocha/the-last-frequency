@@ -78,15 +78,16 @@ func _ready() -> void:
 		return
 	if Layout.inside(player_body.position):
 		_enter_house()
-	else:
-		hints.arrival_guidance()
 
 func _enter_house() -> void:
 	state.enter_house()
-	hints.show_initial_guidance.call_deferred()
+	hints.on_entry.call_deferred()
 
 func _process(delta: float) -> void:
-	if state.chapter_completed or not entered_house or not Layout.inside(player_body.position):
+	if not entered_house:
+		hints.arrival_guidance(delta)
+		return
+	if state.chapter_completed or not Layout.inside(player_body.position):
 		return
 	if Layout.STUDY.has_point(Vector2(player_body.position.x, player_body.position.z)):
 		state.visit_study()
@@ -179,8 +180,10 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 		"flashlight_found":
 			if not state.take_flashlight(): return
 			house.flashlight_body.queue_free()
+			player_body.stop_thought()
 			player_body.camera_pivot.flashlight.equip()
-			line = "Linterna encendida. [%s] Encender o apagar." % InputLabels.for_action("flashlight")
+			hints.teach_flashlight(player_body.camera_pivot.flashlight)
+			return
 		"fuse_found":
 			if not state.take_fuse(): return
 			house.spare_fuse_body.queue_free()
