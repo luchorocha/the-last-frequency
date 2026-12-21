@@ -123,10 +123,10 @@ func _build_porch() -> void:
 			_box(Vector3(x,1+i*.12,2.6),Vector3(.47,.085,.06),MAT_TIMBER,Vector3(.28,0,0))
 	_box(Vector3(-1,.45,2.92),Vector3(1.95,.1,.47),MAT_TIMBER,Vector3.ZERO,"Bench")
 	_box(Vector3(-1,.69,2.71),Vector3(1.95,.4,.08),MAT_TIMBER,Vector3.ZERO,"Backrest")
-	for x in [-1.69,-.31]:
-		_box(Vector3(x,1.6,2.53),Vector3(.1,1.5,.09),MAT_TIMBER)
-	for y in [.9,2.3]:
-		_box(Vector3(-1,y,2.54),Vector3(1.48,.1,.14),MAT_TIMBER)
+	for x in [-1.64,-.36]:
+		_box(Vector3(x,1.6,2.54),Vector3(.12,1.16,.1),MAT_TIMBER)
+	for y in [.96,2.24]:
+		_box(Vector3(-1,y,2.54),Vector3(1.4,.12,.1),MAT_TIMBER)
 	_build_lantern_frame()
 
 func _build_lantern_frame() -> void:

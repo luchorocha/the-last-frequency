@@ -288,6 +288,17 @@ func _check_scene_structure() -> void:
 	var window := (load("res://scenes/environment/window.tscn") as PackedScene).instantiate()
 	for part in ["Glass", "FrameTop", "CasingTop", "Sill"]:
 		_expect(window.has_node(part), "Missing window component " + part)
+	# Both window instances sit in a 1.2 m square opening in a 25 cm wall.
+	# The wooden lining must cover the reveals and meet the casing at the corners.
+	var top := window.get_node("FrameTop") as MeshInstance3D
+	var edge := window.get_node("FrameSideA") as MeshInstance3D
+	_expect(top.mesh.size.x > .25 and edge.mesh.size.x > .25
+			and top.position.y - top.mesh.size.y/2 < .6 and edge.position.z + edge.mesh.size.z/2 > -.6,
+			"Window frame shares the plaster surface")
+	var trim := window.get_node("CasingTop") as MeshInstance3D
+	var jamb := window.get_node("CasingLeft") as MeshInstance3D
+	_expect(is_equal_approx(trim.position.y - trim.mesh.size.y/2, jamb.mesh.size.y/2),
+			"Overlapping window trim or gap at the corner")
 	window.free()
 	var glass_found := false
 	for batch in main.get_node("Window").find_children("BatchedGeometry*", "MeshInstance3D", false, false):
