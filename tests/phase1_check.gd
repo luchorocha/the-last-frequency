@@ -154,6 +154,17 @@ func _check_controls(scene: Node) -> void:
 	await physics_frame
 	_check(ray.get_collider() == radio and player.hud.prompt_label.text == "[E] " + radio.interaction_text,
 			"Missing in-range prompt for the study radio")
+	# A changed binding must update an already visible interaction prompt.
+	var original := InputMap.action_get_events("interact")
+	var alternate := InputEventKey.new()
+	alternate.keycode = KEY_G
+	InputMap.action_erase_events("interact")
+	InputMap.action_add_event("interact", alternate)
+	await physics_frame
+	_check(player.hud.prompt_label.text == "[G] " + radio.interaction_text, "Stale interaction key")
+	InputMap.action_erase_events("interact")
+	for event in original:
+		InputMap.action_add_event("interact", event)
 	_key(KEY_E, true)
 	_key(KEY_E, true, true)
 	for frame in 65:

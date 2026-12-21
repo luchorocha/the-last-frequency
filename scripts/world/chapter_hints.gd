@@ -65,7 +65,8 @@ func show_initial_guidance() -> void:
 	else:
 		await get_tree().create_timer(0.8, false).timeout
 	if Layout.inside(player_body.position) and not state.fuse_found and hud.active_message_text.is_empty():
-		hud.show_message("WASD: moverte · mouse: mirar · F: linterna · E: interactuar.", 4.0)
+		hud.show_message("%s para moverte · Mouse para mirar · %s para la linterna · %s para interactuar" % [
+				InputLabels.movement(), InputLabels.for_action("flashlight"), InputLabels.for_action("interact")], 4.0)
 
 func _think(key: String) -> void:
 	var thought: Array = THOUGHTS[key]

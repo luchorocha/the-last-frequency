@@ -17,9 +17,6 @@ extends CharacterBody3D
 ## Height of the camera pivot above the player origin (feet level).
 @export var camera_height: float = 1.58
 
-@export_group("Interaction")
-@export var interaction_prompt_prefix: String = "[E] "
-
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
@@ -116,7 +113,7 @@ func _update_interaction_prompt() -> void:
 	var label := "Interactuar"
 	if "interaction_text" in target:
 		label = str(target.get("interaction_text"))
-	_set_interaction_prompt(interaction_prompt_prefix + label)
+	_set_interaction_prompt("[%s] %s" % [InputLabels.for_action("interact"), label])
 
 func _set_interaction_prompt(text: String) -> void:
 	if text == _last_prompt_text:

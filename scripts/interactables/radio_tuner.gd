@@ -9,6 +9,7 @@ var radio: Radio
 var station: RadioTransmission
 var readout := Label.new()
 var meter := ProgressBar.new()
+var instructions := Label.new()
 
 func _ready() -> void:
 	layer = 20
@@ -29,14 +30,15 @@ func _ready() -> void:
 	box.add_child(readout)
 	meter.show_percentage = false
 	box.add_child(meter)
-	var instructions := Label.new()
-	instructions.text = "← / → o A / D: sintonizar\nEnter / Esc: cerrar"
 	instructions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(instructions)
 
 func open(receiver: Radio, transmission: RadioTransmission) -> void:
 	radio = receiver
 	station = transmission
+	instructions.text = "%s  ·  %s   Sintonizar\n%s / %s   Cerrar" % [
+			InputLabels.for_action("tune_left", true), InputLabels.for_action("tune_right", true),
+			InputLabels.for_action("confirm"), InputLabels.for_action("cancel")]
 	show()
 	refresh()
 

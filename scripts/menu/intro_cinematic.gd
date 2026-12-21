@@ -20,6 +20,8 @@ var leaving_intro := false
 
 func _ready() -> void:
 	recap_pending = true
+	$SkipHint.text = ("%s / %s / clic para omitir" % [
+			InputLabels.for_action("cancel"), InputLabels.for_action("skip", true)]).to_upper()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	video_player.finished.connect(_on_video_finished)
 	if video_player.stream == null:
