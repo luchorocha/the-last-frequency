@@ -112,7 +112,7 @@ the same signing key.
 The promotional public site lives in `site/` (`index.html`, `galeria.html`,
 `descargas.html`, `desarrollo.html` and `404.html`) and is deployed by
 `.github/workflows/pages.yml` to
-<https://luuchorocha.github.io/the-last-frequency/> on every push to `main`.
+<https://luchorocha.github.io/the-last-frequency/> on every push to `main`.
 Validate and preview it locally with:
 
 ```sh

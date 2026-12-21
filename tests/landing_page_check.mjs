@@ -9,9 +9,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const siteDir = path.join(repoRoot, "site");
 const indexFile = path.join(siteDir, "index.html");
 const workflowFile = path.join(repoRoot, ".github", "workflows", "pages.yml");
-const repositoryUrl = "https://github.com/luuchorocha/the-last-frequency";
+const repositoryUrl = "https://github.com/luchorocha/the-last-frequency";
 const allowedExternalUrls = new Set([repositoryUrl, `${repositoryUrl}/releases`]);
-const pagesUrl = "https://luuchorocha.github.io/the-last-frequency/";
+const pagesUrl = "https://luchorocha.github.io/the-last-frequency/";
 const htmlPages = [
 	{ file: "index.html", expectedUrl: pagesUrl, public: true },
 	{ file: "galeria.html", expectedUrl: `${pagesUrl}galeria.html`, public: true },

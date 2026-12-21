@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://luuchorocha.github.io/the-last-frequency/sitemap.xml
+Sitemap: https://luchorocha.github.io/the-last-frequency/sitemap.xml
