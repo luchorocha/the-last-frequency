@@ -6,6 +6,8 @@ extends Control
 const INTRO_SCENE := "res://scenes/cinematics/intro.tscn"
 var rain_fade: Tween
 
+var sounds := MenuSounds.new()
+
 @onready var rain: AudioStreamPlayer = $Rain
 @onready var menu_panel: Control = $MenuPanel
 @onready var config_panel: Control = $ConfigPanel
@@ -27,6 +29,7 @@ func _ready() -> void:
 	_sync_controls_from_settings()
 	Settings.changed.connect(_sync_controls_from_settings)
 	play_button.grab_focus()
+	add_child(sounds)
 	rain_fade = create_tween()
 	rain_fade.tween_property(rain, "volume_db", -14.0, .85).set_trans(Tween.TRANS_SINE)
 
@@ -87,7 +90,7 @@ func _populate_options() -> void:
 		window_size_option.add_item("%dx%d" % [size.x, size.y])
 
 func _sync_controls_from_settings() -> void:
-	brightness_slider.value = Settings.brightness
+	brightness_slider.set_value_no_signal(Settings.brightness)
 	brightness_value.text = "%.2f" % Settings.brightness
 	quality_option.selected = maxi(Settings.QUALITY_IDS.find(Settings.quality), 0)
 	render_scale_option.selected = _render_scale_index(Settings.render_scale)

@@ -36,7 +36,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check_migration()
-	_check_menu()
+	await _check_menu()
 	await process_frame
 	var scene := (load(ARRIVAL) as PackedScene).instantiate()
 	root.add_child(scene)
@@ -76,7 +76,28 @@ func _check_menu() -> void:
 			and menu.INTRO_SCENE == "res://scenes/cinematics/intro.tscn", "Play must launch the intro")
 	_check(menu.menu_panel.visible and not menu.config_panel.visible
 			and menu.play_button.has_focus(), "Initial menu visibility and focus")
-	menu.settings_button.pressed.emit()
+	var sounds := menu.sounds as AudioStreamPlayer
+	_check(not sounds.playing and sounds.bus == &"Effects", "Menu made noise while loading settings")
+	await process_frame
+	_tap(KEY_DOWN)
+	await process_frame
+	_check(menu.settings_button.has_focus() and sounds.playing and sounds.stream == sounds.MOVE,
+			"Missing keyboard navigation sound")
+	sounds.stop()
+	var pointer := InputEventMouseMotion.new()
+	pointer.position = menu.settings_button.get_global_rect().get_center()
+	root.push_input(pointer, true)
+	_check(sounds.playing and sounds.stream == sounds.MOVE, "Missing pointer navigation sound")
+	var click := InputEventMouseButton.new()
+	click.position = pointer.position
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	root.push_input(click, true)
+	click.pressed = false
+	root.push_input(click, true)
+	await process_frame
+	_check(sounds.playing and sounds.stream == sounds.SELECT and sounds.stream != sounds.MOVE,
+			"Focus transfer masked selection sound")
 	_check(menu.config_panel.visible and menu.quality_option.has_focus(),
 			"Opening configuration did not transfer focus")
 	_check(menu.quality_option.item_count == settings.QUALITY_IDS.size()
@@ -86,8 +107,11 @@ func _check_menu() -> void:
 			and menu.window_size_option.item_count == settings.WINDOW_SIZES.size()
 			and menu.window_size_option.selected == settings.WINDOW_SIZES.find(settings.window_size),
 			"Configuration did not reflect the available settings and defaults")
+	sounds.stop()
 	menu.brightness_slider.value = 1.3
+	_check(sounds.playing and sounds.stream == sounds.MOVE, "Slider did not tick")
 	menu.quality_option.item_selected.emit(2)
+	_check(sounds.stream == sounds.SELECT, "Missing option selection sound")
 	menu.render_scale_option.item_selected.emit(1)
 	menu.window_size_option.item_selected.emit(0)
 	menu.fullscreen_toggle.button_pressed = true
@@ -143,6 +167,11 @@ func _check_controls(scene: Node) -> void:
 	_tap(KEY_ESCAPE)
 	var pause := scene.get_node("PauseMenu")
 	_check(paused and pause.continue_button.has_focus(), "Esc did not pause")
+	await process_frame
+	_tap(KEY_DOWN)
+	await process_frame
+	_check(pause.settings_button.has_focus() and pause.sounds.playing
+			and pause.sounds.stream == pause.sounds.MOVE, "Silent pause menu navigation")
 	_tap(KEY_F11)
 	_tap(KEY_F3)
 	_check(settings.fullscreen and settings.show_fps and player.hud.fps_label.visible,
@@ -150,6 +179,7 @@ func _check_controls(scene: Node) -> void:
 	_tap(KEY_F11)
 	_tap(KEY_F3)
 	pause.continue_button.pressed.emit()
+	_check(pause.sounds.stream == pause.sounds.SELECT, "Missing resume sound")
 	_check(not paused and not settings.fullscreen and not settings.show_fps,
 			"Resume or display hotkey restoration failed")
 
@@ -157,6 +187,7 @@ func _check_controls(scene: Node) -> void:
 	player.position = Vector3(.65, 0, -9.25)
 	player.velocity = Vector3.ZERO
 	ray.look_at(radio.get_node("CollisionShape3D").global_position)
+	await physics_frame
 	await physics_frame
 	await physics_frame
 	_check(ray.get_collider() == radio and player.hud.prompt_label.text == "[E] " + radio.interaction_text,

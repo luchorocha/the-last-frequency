@@ -6,6 +6,8 @@ extends CanvasLayer
 
 const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 
+var sounds := MenuSounds.new()
+
 @onready var continue_button: Button = $Panel/Center/ContentCenter/Box/ContinueButton
 @onready var settings_button: Button = $Panel/Center/ContentCenter/Box/SettingsButton
 @onready var pause_content: Control = $Panel/Center
@@ -27,10 +29,12 @@ func _ready() -> void:
 	_populate_settings_options()
 	_sync_settings_controls()
 	Settings.changed.connect(_sync_settings_controls)
+	add_child(sounds)
 
 func _input(event: InputEvent) -> void:
 	if not is_open or not (event.is_action_pressed("cancel") or event.is_action_pressed("pause")):
 		return
+	sounds.confirm()
 	if settings_content.visible:
 		_on_settings_back_pressed()
 	else:
@@ -97,7 +101,7 @@ func _populate_settings_options() -> void:
 		window_size_option.add_item("%dx%d" % [size.x, size.y])
 
 func _sync_settings_controls() -> void:
-	brightness_slider.value = Settings.brightness
+	brightness_slider.set_value_no_signal(Settings.brightness)
 	brightness_value.text = "%.2f" % Settings.brightness
 	quality_option.select(maxi(Settings.QUALITY_IDS.find(Settings.quality), 0))
 	render_scale_option.select(_render_scale_index(Settings.render_scale))
