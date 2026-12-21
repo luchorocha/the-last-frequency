@@ -90,7 +90,7 @@ func _run() -> void:
 	await _use_door("Abrir")
 	await _walk("move_forward",39)
 	_check(chapter.entered_house and not intro.recap_pending and player.position.z < 1,"First entry")
-	_check(player.get_node("UI").active_message_text.contains("mujer"),"Missing intro recap")
+	_check(player.get_node("UI").caption_label.text.contains("mujer"),"Missing intro recap")
 	await _use_door("Cerrar")
 	await _walk("move_backward",60)
 	_check(player.position.z < 2.1,"Closed from inside")
@@ -116,7 +116,7 @@ func _run() -> void:
 	_check(player.position.z < 2.25,"Re-entry")
 	_check(chapter.flags.research_note_read and chapter.flags.power_restored and not flash.visible,"Lost progress")
 	_check(not chapter.has_node("Spare fuse") and scene.get_node("CeilingLamp/Light").visible,"Lost room state")
-	_check(not player.get_node("UI").active_message_text.contains("mujer"),"Repeated recap")
+	_check(not player.get_node("UI").caption_label.text.contains("mujer"),"Repeated recap")
 	# Try closing while standing in the sweep. The leaf must return to open.
 	player.position = Vector3(Layout.DOOR,0,2.375)
 	await _frames(3)
@@ -139,7 +139,7 @@ func _run() -> void:
 	door = scene.get_node("FrontDoor")
 	chapter = scene.get_node("ChapterOne")
 	await _frames(60)
-	_check(player.get_node("UI").active_message_text.contains("volver a esta casa"),"Missing arrival thought")
+	_check(player.get_node("UI").caption_label.text.contains("volver a esta casa"),"Missing arrival thought")
 	_check_porch(false)
 	await _walk("move_forward",185)
 	Input.action_press("move_forward")
@@ -152,7 +152,7 @@ func _run() -> void:
 	await _frames(67)
 	Input.action_release("move_forward")
 	_check(player.position.z < 1 and chapter.entered_house and chapter.recoveries == 0,"Continuous entry")
-	_check(not player.get_node("UI").active_message_text.contains("mujer"),"Unrequested recap")
+	_check(not player.get_node("UI").caption_label.text.contains("mujer"),"Unrequested recap")
 	if not await AudioTeardown.drain(self, scene):
 		quit(1)
 		return

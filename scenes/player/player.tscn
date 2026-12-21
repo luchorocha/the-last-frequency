@@ -143,3 +143,23 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 text = ""
+
+[node name="Captions" type="CanvasLayer" parent="UI"]
+layer = 17
+
+[node name="Line" type="Label" parent="UI/Captions"]
+visible = false
+anchor_left = 0.08
+anchor_right = 0.92
+offset_top = 54.0
+offset_bottom = 146.0
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Duration" type="Timer" parent="UI/Captions"]
+one_shot = true

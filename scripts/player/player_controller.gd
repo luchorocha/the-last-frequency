@@ -31,16 +31,20 @@ func _ready() -> void:
 	if can_process():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func narrate_thought(stream: AudioStream, subtitles: String) -> void:
-	if stream == null:
-		return
+func narrate_thought(stream: AudioStream, subtitles: String, priority := PlayerHud.Caption.THOUGHT) -> bool:
+	if stream == null or not hud.show_caption(subtitles, maxf(2.5, stream.get_length() + 0.5), priority):
+		return false
 	thought_voice.stop()
 	thought_voice.stream = stream
 	thought_voice.play()
-	hud.show_message(subtitles, maxf(2.5, stream.get_length() + 0.5))
+	return true
 
-func stop_thought() -> void:
+func stop_thought(interrupt_recap := false) -> void:
+	if hud.caption_priority == PlayerHud.Caption.RECAP and not interrupt_recap:
+		return
 	thought_voice.stop()
+	if hud.caption_priority != PlayerHud.Caption.STORY:
+		hud.clear_caption()
 
 func _apply_body_dimensions() -> void:
 	var capsule := collision_shape.shape as CapsuleShape3D

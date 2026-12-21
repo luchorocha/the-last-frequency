@@ -34,11 +34,11 @@ func play_first_warning() -> void:
 
 func play_transmission(subtitles: String, voice: AudioStream = preload("res://assets/audio/radio_call.wav")) -> void:
 	_set_powered(true)
-	get_tree().call_group("player_voice", "stop_thought")
+	get_tree().call_group("player_voice", "stop_thought", true)
 	static_player.play()
 	voice_player.stream = voice
 	voice_player.play()
-	get_tree().call_group("message_ui", "show_message", subtitles, maxf(3.0, voice.get_length() + 1.0))
+	get_tree().call_group("message_ui", "show_caption", subtitles, maxf(3.0, voice.get_length() + 1.0))
 
 func _set_powered(powered: bool) -> void:
 	indicator_material.emission_enabled = powered

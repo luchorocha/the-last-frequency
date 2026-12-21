@@ -39,7 +39,7 @@ func _play() -> void:
 	await _walk(Layout.DOOR, .1)
 	await _walk(-1.35, .1)
 	await _use(chapter.get_node("Spare fuse"))
-	_caption("repuesto")
+	_message("repuesto")
 
 	# Walk around the table and back through the same kitchen doorway.
 	await _walk(Layout.DOOR, .1)
@@ -58,9 +58,9 @@ func _play() -> void:
 	await _walk(Layout.DOOR, -9.2)
 	await _walk(.55, -9.2)
 	await _use(chapter.get_node("Research notebook"))
-	_caption("papá")
-	_caption("mamá")
-	_caption("88,7")
+	_message("papá")
+	_message("mamá")
+	_message("88,7")
 	await _use(chapter.get_node("HiddenShortwaveRadio"))
 	for step in 12:
 		_check(chapter.radio_open, "Tuner closed before 88.7 MHz")
@@ -76,7 +76,7 @@ func _play() -> void:
 	_press(KEY_E)
 	await create_timer(.8).timeout
 	await _use(chapter.get_node("Hidden button"))
-	_caption("apagarla")
+	_message("apagarla")
 	await _walk(Layout.DOOR, -6.5)
 	await _walk(6.35, -6.5)
 	await _use(chapter.get_node("Basement stair"))
@@ -131,8 +131,12 @@ func _press(code: Key) -> void:
 	event.pressed = false
 	root.push_input(event)
 
-func _caption(fragment: String) -> void:
+func _message(fragment: String) -> void:
 	var label := player.hud.message_label as Label
+	_check(label.visible and label.text.contains(fragment), "Missing message %s" % fragment)
+
+func _caption(fragment: String) -> void:
+	var label := player.hud.caption_label as Label
 	_check(label.visible and label.text.contains(fragment), "Missing caption %s" % fragment)
 
 func _check(condition: bool, message: String) -> void:

@@ -37,10 +37,14 @@ func _run() -> void:
 		assert(chapter.flags.first_warning_heard and chapter.reveal.current)
 		assert(has_group("modal_interaction") and not camera.current)
 		assert(is_equal_approx(environment.ambient_light_energy, .18))
+		var hud := scene.get_node("Player/UI")
+		assert(hud.caption_label.text.contains("No deberías"))
+		var remaining: float = hud.caption_timer.time_left
 		paused = true
 		var pose: Transform3D = chapter.reveal.transform
 		await create_timer(.2).timeout
 		assert(chapter.reveal.transform == pose)
+		assert(is_equal_approx(hud.caption_timer.time_left, remaining))
 		paused = false
 		if skip:
 			var key := InputEventKey.new()

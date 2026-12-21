@@ -17,10 +17,11 @@ func _run() -> void:
 		var chapter := scene.get_node("ChapterOne")
 		var hud := scene.get_node("Player/UI")
 		var voice := scene.get_node("Player/ThoughtVoice") as AudioStreamPlayer
-		_check(hud.active_message_text.contains("mujer") == explore and not intro.recap_pending, "intro recap")
+		_check(hud.caption_label.text.contains("mujer") == explore and not intro.recap_pending, "intro recap")
 		if explore:
 			chapter.get_node("Keys").interact(null)
 			_check(hud.active_message_text.contains("llaves"), "keys")
+			_check(hud.caption_label.text.contains("mujer") and voice.playing, "keys interrupted the recap")
 			chapter.get_node("Dinner").interact(null)
 			_check(hud.active_message_text.contains("platos"), "dinner")
 			chapter.get_node("Family photographs").interact(null)
@@ -44,22 +45,22 @@ func _run() -> void:
 		_check(chapter.hint_level == 0, "pause suspended hints")
 		paused = false
 		await create_timer(.3).timeout
-		_check(chapter.hint_level == 1 and hud.active_message_text.contains("repuesto"), "first hint")
+		_check(chapter.hint_level == 1 and hud.caption_label.text.contains("repuesto"), "first hint")
 		if explore:
 			voice.stop()
-			hud._on_message_timeout(hud.active_message_id)
+			hud.clear_caption()
 			chapter._process(45.0)
-			_check(chapter.hint_level == 2 and hud.active_message_text.contains("escritorio"), "second hint")
+			_check(chapter.hint_level == 2 and hud.caption_label.text.contains("escritorio"), "second hint")
 			voice.stop()
-			hud._on_message_timeout(hud.active_message_id)
+			hud.clear_caption()
 			chapter._process(90.0)
-			_check(hud.active_message_text.is_empty(), "exhausted hints repeated")
+			_check(not hud.caption_label.visible, "exhausted hints repeated")
 		chapter.get_node("Spare fuse").interact(null)
 		await create_timer(.05).timeout
 		_check(chapter.hint_objective == "power" and chapter.hint_level == 0, "obsolete hints")
 		chapter.get_node("Fuse box").interact(null)
 		await create_timer(1.3).timeout
-		_check(hud.active_message_text == "No deberías haber vuelto.", "first warning")
+		_check(hud.caption_label.text == "No deberías haber vuelto.", "first warning")
 		await create_timer(2.9).timeout
 		chapter.get_node("Research notebook").interact(null)
 		_check(hud.active_message_text.contains("mamá") and hud.active_message_text.contains("88,7"), "parents and frequency")
@@ -67,11 +68,15 @@ func _run() -> void:
 		_check(chapter.radio_open, "tuner unlocked")
 		chapter.tuned_frequency = 88.7
 		chapter._update_radio_feedback()
-		_check(not voice.playing and hud.active_message_text.contains("marco"), "transmission interrupts thoughts")
+		_check(not voice.playing and hud.caption_label.text.contains("marco"), "transmission interrupts thoughts")
 		_check(chapter.hidden_radio.voice_player.stream.resource_path.ends_with("radio_call.wav"), "second audio")
 		chapter.get_node("Hidden panel").interact(null)
 		_check(not chapter.flags.hidden_access_revealed, "panel bypass")
+		_check(hud.message_label.visible and hud.caption_label.text.contains("marco"), "prop replaced radio line")
+		_check(not chapter.hints._think("spare") and not voice.playing, "thought spoke over radio")
 		chapter.get_node("Family photographs").interact(null)
+		_check(hud.caption_label.is_visible_in_tree() and hud.caption_label.text.contains("marco")
+				and hud.get_node("Captions").layer > chapter.photo_view.layer, "photo obscured the radio caption")
 		_photo_key(KEY_ESCAPE)
 		_check(not chapter.flags.hidden_button_found and not paused, "cancel frame")
 		chapter.get_node("Family photographs").interact(null)

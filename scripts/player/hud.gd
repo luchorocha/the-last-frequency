@@ -4,6 +4,8 @@ extends CanvasLayer
 ## Registered in the "message_ui" group so interactables can display text
 ## without knowing anything about the player or HUD internals.
 
+enum Caption { NONE, HINT, THOUGHT, RECAP, STORY }
+
 const MIN_MESSAGE_DURATION := 2.5
 const MAX_MESSAGE_DURATION := 8.5
 const BASE_MESSAGE_DURATION := 1.2
@@ -11,6 +13,9 @@ const WORDS_PER_SECOND := 3.7
 
 @onready var prompt_label: Label = $Prompt
 @onready var message_label: Label = $Message
+@onready var caption_label: Label = $Captions/Line
+@onready var caption_timer: Timer = $Captions/Duration
+var caption_priority := Caption.NONE
 @onready var fps_label: Label = $FpsCounter
 var active_message_id := 0
 var active_message_text := ""
@@ -19,6 +24,8 @@ var _fps_frames := 0
 
 func _ready() -> void:
 	add_to_group("message_ui")
+	caption_timer.timeout.connect(clear_caption)
+	visibility_changed.connect(_sync_captions)
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message_label.visible = false
 	message_label.text = ""
@@ -51,6 +58,25 @@ func _process(delta: float) -> void:
 
 func set_interaction_prompt(text: String) -> void:
 	prompt_label.text = text
+
+func _sync_captions() -> void:
+	$Captions.visible = visible
+
+## A single scene-owned timer follows the current line, even through pause.
+func show_caption(text: String, duration: float, priority := Caption.STORY) -> bool:
+	if priority < caption_priority:
+		return false
+	caption_priority = priority
+	caption_label.text = text
+	caption_label.show()
+	caption_timer.start(duration)
+	return true
+
+func clear_caption() -> void:
+	caption_timer.stop()
+	caption_priority = Caption.NONE
+	caption_label.hide()
+	caption_label.text = ""
 
 ## Shows a message for `duration` seconds (negative = estimate by reading time).
 ## Callable from any node via get_tree().call_group("message_ui", ...).

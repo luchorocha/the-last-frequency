@@ -58,7 +58,7 @@ func arrival_guidance() -> void:
 func show_initial_guidance() -> void:
 	if Intro.recap_pending:
 		Intro.recap_pending = false
-		_think("recap")
+		_think("recap", PlayerHud.Caption.RECAP)
 		var recap_stream := THOUGHTS.recap[0] as AudioStream
 		var wait_time := maxf(2.5, recap_stream.get_length() + 0.7) if recap_stream else 9.0
 		await get_tree().create_timer(wait_time, false).timeout
@@ -68,14 +68,13 @@ func show_initial_guidance() -> void:
 		hud.show_message("%s para moverte · Mouse para mirar · %s para la linterna · %s para interactuar" % [
 				InputLabels.movement(), InputLabels.for_action("flashlight"), InputLabels.for_action("interact")], 4.0)
 
-func _think(key: String) -> void:
+func _think(key: String, priority := PlayerHud.Caption.THOUGHT) -> bool:
 	var thought: Array = THOUGHTS[key]
-	player_body.narrate_thought(thought[0], thought[1])
+	return player_body.narrate_thought(thought[0], thought[1], priority)
 
 func read_research() -> void:
 	_think("parents")
-	hud.show_message(THOUGHTS.parents[1] + "\n«03:17 — 88,7 MHz» · «Otra vez a las 03:17 — 88,7 MHz»",
-			maxf(9.0, player_body.thought_voice.stream.get_length() + 0.5))
+	hud.show_message("Apuntes de papá y mamá\n«03:17 — 88,7 MHz» · «Otra vez a las 03:17 — 88,7 MHz»", 9.0)
 
 func advance(delta: float) -> void:
 	var objective := state.objective()
@@ -85,11 +84,13 @@ func advance(delta: float) -> void:
 		hint_level = 0
 	if objective.is_empty() or hint_level >= 2 or get_tree().has_group("modal_interaction"):
 		return
-	if not hud.active_message_text.is_empty() or hidden_radio.voice_player.playing or player_body.thought_voice.playing:
+	if hud.caption_label.visible or hud.message_label.visible or hidden_radio.voice_player.playing or player_body.thought_voice.playing:
 		return
 	hint_elapsed += delta
 	if hint_elapsed >= 45.0:
 		var key: String = HINTS[objective][hint_level]
-		_think("seen" if key == "photo" and state.saw_family_photo else key)
-		hint_elapsed = 0.0
-		hint_level += 1
+		if key == "photo" and state.saw_family_photo:
+			key = "seen"
+		if _think(key, PlayerHud.Caption.HINT):
+			hint_elapsed = 0.0
+			hint_level += 1
