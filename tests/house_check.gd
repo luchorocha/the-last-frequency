@@ -55,6 +55,27 @@ func _check_door(door: StaticBody3D) -> void:
 		if not door.transform.is_equal_approx(start) or not door.interaction_text.begins_with("Abrir"):
 			errors.append(door.name + " failed to return to the jamb")
 
+func _check_window(window: StaticBody3D, space: PhysicsDirectSpaceState3D) -> void:
+	var outward := window.global_basis.x
+	var along := window.global_basis.z
+	var half := (window.get_node("CollisionShape3D").shape as BoxShape3D).size / 2
+	for side: int in [-1, 1]:
+		for row: int in [-1, 1]:
+			var pane := window.global_position + (along * half.z * side + Vector3.UP * half.y * row) / 2
+			var query := PhysicsRayQueryParameters3D.create(pane - outward * .35, pane + outward * .35,
+					1, [player.get_rid()])
+			if space.intersect_ray(query).get("collider") != window:
+				errors.append("No solid glass at %s on %s" % [pane, window.name])
+			query.exclude = [player.get_rid(), window.get_rid()]
+			if not space.intersect_ray(query).is_empty():
+				errors.append("Wall behind %s at %s" % [window.name, pane])
+		for edge: Vector3 in [along * (half.z + .04), Vector3.UP * (half.y + .04)]:
+			var wall := window.global_position + edge * side
+			var query := PhysicsRayQueryParameters3D.create(wall - outward * .2, wall + outward * .2,
+					1, [player.get_rid(), window.get_rid()])
+			if space.intersect_ray(query).is_empty():
+				errors.append("Gap around %s at %s" % [window.name, wall])
+
 func _run() -> void:
 	var scene := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
@@ -67,6 +88,8 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	var space := player.get_world_3d().direct_space_state
+	for room in ["Workshop", "Kitchen", "Hall", "Study"]:
+		_check_window(chapter.get_node(room + "Window"), space)
 	for area: Rect2 in [Layout.ENTRY,Layout.HALL,Layout.STUDY,Layout.KITCHEN,Layout.WORKSHOP,Layout.SERVICE]:
 		for ix in roundi(area.size.x*5):
 			for iz in roundi(area.size.y*5):

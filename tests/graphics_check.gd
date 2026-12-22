@@ -288,7 +288,7 @@ func _check_scene_structure() -> void:
 	var window := (load("res://scenes/environment/window.tscn") as PackedScene).instantiate()
 	for part in ["Glass", "FrameTop", "CasingTop", "Sill"]:
 		_expect(window.has_node(part), "Missing window component " + part)
-	# Both window instances sit in a 1.2 m square opening in a 25 cm wall.
+	# The standard window sits in a 1.2 m square opening in a 25 cm wall.
 	# The wooden lining must cover the reveals and meet the casing at the corners.
 	var top := window.get_node("FrameTop") as MeshInstance3D
 	var edge := window.get_node("FrameSideA") as MeshInstance3D
@@ -300,13 +300,14 @@ func _check_scene_structure() -> void:
 	_expect(is_equal_approx(trim.position.y - trim.mesh.size.y/2, jamb.mesh.size.y/2),
 			"Overlapping window trim or gap at the corner")
 	window.free()
-	var glass_found := false
-	for batch in main.get_node("Window").find_children("BatchedGeometry*", "MeshInstance3D", false, false):
-		for surface in batch.mesh.get_surface_count():
-			if batch.mesh.surface_get_material(surface) == load("res://materials/glass.tres"):
-				glass_found = true
-				_expect(batch.cast_shadow == 0, "window glass casts shadows")
-	_expect(glass_found, "missing batched glass")
+	for section in ["Window", "FrontWindow", "ChapterOne"]:
+		var glass_found := false
+		for batch in main.get_node(section).find_children("Batched*", "MeshInstance3D", false, false):
+			for surface in batch.mesh.get_surface_count():
+				if batch.mesh.surface_get_material(surface) == load("res://materials/glass.tres"):
+					glass_found = true
+					_expect(batch.cast_shadow == 0, "window glass casts shadows in " + section)
+		_expect(glass_found, "missing batched glass in " + section)
 
 	_expect(main.has_node("Exterior/PineTrunks") and main.has_node("Exterior/Yard"),
 			"missing real forest and yard outside the windows")

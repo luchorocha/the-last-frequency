@@ -13,11 +13,13 @@ const MAT_METAL := preload("res://materials/painted_metal.tres")
 const MAT_BRASS := preload("res://materials/brass.tres")
 const MAT_PAPER := preload("res://materials/paper.tres")
 const MAT_STONE := preload("res://materials/stone.tres")
+const WINDOW := preload("res://scenes/environment/window.tscn")
 const HIDDEN_RADIO_SCENE = preload("res://scenes/interactables/radio.tscn")
 const FAMILY_PHOTO := preload("res://assets/photos/family_photo_1.png")
 const BRIAN_PHOTO := preload("res://assets/photos/brian_photo_1.png")
 
 class Handles:
+	var windows: Array[StaticBody3D] = []
 	var power_lights: Array[OmniLight3D] = []
 	var bulb_materials := {}
 	var hidden_panel_body: StaticBody3D
@@ -63,7 +65,7 @@ func _build_props() -> void:
 	house.flashlight_body = _add_prop("Workshop flashlight", Layout.CABINET + Vector3(.10, 1.431, 0),
 			"Tomar la linterna", "", "flashlight_found")
 	house.spare_fuse_body = _add_prop("Spare fuse", Layout.CABINET + Vector3(.042, .61, -.37), "Tomar el fusible", "", "fuse_found")
-	house.fuse_box = _add_prop("Fuse box", Vector3(-2.57, 1.5, -6.6), "Revisar la caja de fusibles", "", "fuse_box")
+	house.fuse_box = _add_prop("Fuse box", Vector3(-2.57, 1.5, -7.1), "Revisar la caja de fusibles", "", "fuse_box")
 	_add_prop("Research notebook", Layout.DESK + Vector3(-.2,.835,.35), "Leer el cuaderno", "", "research_note_read")
 	house.hidden_radio = HIDDEN_RADIO_SCENE.instantiate() as Radio
 	house.hidden_radio.name="HiddenShortwaveRadio"
@@ -83,10 +85,69 @@ func _build_props() -> void:
 
 func _wall(n: String, x: float, z: float, w: float, d: float, bottom := 0.0) -> void:
 	_box(n, Vector3(x,(Layout.HEIGHT+bottom)/2,z), Vector3(w,Layout.HEIGHT-bottom,d),MAT_WALL)
-	if bottom != 0:
-		return
+	if bottom == 0:
+		_wall_trim(n, Vector3(x, 0, z), Vector3(w, 0, d))
+
+func _wall_trim(n: String, position: Vector3, footprint: Vector3) -> void:
 	for trim in [Vector2(.06,.12),Vector2(2.69,.07)]:
-		_add_box_visual(chapter,n+"Trim",Vector3(x,trim.x,z),Vector3(w+.04,trim.y,d+.04),MAT_WOOD)
+		_add_box_visual(chapter, n + "Trim", position + Vector3.UP * trim.x,
+				footprint + Vector3(.04, trim.y, .04), MAT_WOOD)
+
+## The window scene faces out along local +X. Split masonry, collision and
+## occluders together so the view stays open even with occlusion culling.
+func _window_wall(label: String, center: Vector3, outward: Vector3, start: float, end: float,
+		transom_height := 0.0) -> void:
+	var window := WINDOW.instantiate() as StaticBody3D
+	window.name = label + "Window"
+	window.position = center
+	window.rotation.y = atan2(-outward.z, outward.x)
+	window.set("batch_static_children", false)
+	if transom_height > 0:
+		_fit_transom(window, transom_height)
+	var opening := (window.get_node("CollisionShape3D").shape as BoxShape3D).size
+	var axis := Vector3(absf(outward.z), 0, absf(outward.x))
+	var depth := outward.abs() * .25
+	var origin := outward * center.dot(outward)
+	var along := center.dot(axis)
+	var left := along - opening.z / 2
+	var right := along + opening.z / 2
+	var bottom := center.y - opening.y / 2
+	var top := center.y + opening.y / 2
+	var mid := Vector3.UP * Layout.HEIGHT / 2
+	_box(label + " left", origin + axis * (start + left) / 2 + mid,
+			axis * (left - start) + depth + Vector3.UP * Layout.HEIGHT, MAT_WALL)
+	_box(label + " right", origin + axis * (right + end) / 2 + mid,
+			axis * (end - right) + depth + Vector3.UP * Layout.HEIGHT, MAT_WALL)
+	_box(label + " below", origin + axis * along + Vector3.UP * bottom / 2,
+			axis * opening.z + depth + Vector3.UP * bottom, MAT_WALL)
+	_box(label + " above", origin + axis * along + Vector3.UP * (top + Layout.HEIGHT) / 2,
+			axis * opening.z + depth + Vector3.UP * (Layout.HEIGHT - top), MAT_WALL)
+	_wall_trim(label, origin + axis * (start + end) / 2, axis * (end - start) + depth)
+	chapter.add_child(window)
+	house.windows.append(window)
+
+## Shorten only the vertical pieces. Scaling a physics body would distort
+## both the frame profiles and the collision used by the interaction ray.
+func _fit_transom(window: StaticBody3D, height: float) -> void:
+	var collision := window.get_node("CollisionShape3D") as CollisionShape3D
+	var shape := collision.shape.duplicate() as BoxShape3D
+	var cut := shape.size.y - height
+	shape.size.y = height
+	collision.shape = shape
+	for part in ["FrameSideA", "FrameSideB", "CasingLeft", "CasingRight", "Glass", "MullionV"]:
+		var piece := window.get_node(part) as MeshInstance3D
+		var box := piece.mesh.duplicate() as BoxMesh
+		box.size.y -= cut
+		piece.mesh = box
+	for part in ["FrameTop", "CasingTop", "FrameBottom", "CasingBottom", "Sill"]:
+		var piece := window.get_node(part) as MeshInstance3D
+		piece.position.y -= signf(piece.position.y) * cut / 2
+	window.get_node("MullionLeft").free()
+	window.get_node("MullionRight").free()
+	var drops := window.get_node("Raindrops") as MeshInstance3D
+	var pane := drops.mesh.duplicate() as QuadMesh
+	pane.size.y -= cut
+	drops.mesh = pane
 
 func _slab(n: String, area: Rect2) -> void:
 	var center := area.get_center()
@@ -102,7 +163,8 @@ func _doorway(label: String, center: Vector3, axis: Vector3, start: float, end: 
 		var length := absf(edge-span)-.5
 		var pos: Vector3 = center + axis*signum*(.5+length/2)
 		var size := axis*length+normal*thickness
-		_wall(label+str(signum),pos.x,pos.z,size.x,size.z)
+		if length > .001:
+			_wall(label+str(signum),pos.x,pos.z,size.x,size.z)
 		for face in [-1,1]:
 			var jamb: Vector3 = center + axis*signum*.535 + normal*face*(thickness/2 + .015)
 			_add_box_visual(chapter,label+"Casing",jamb+Vector3.UP*1.05,axis*.07+normal*.045+Vector3.UP*2.1,MAT_WOOD)
@@ -115,13 +177,18 @@ func _build_workshop() -> void:
 	var area := Layout.WORKSHOP
 	var center := area.get_center()
 	_slab("Workshop", area)
-	_wall("Workshop west", area.position.x - .125, center.y, .25, area.size.y + .5)
+	_window_wall("Workshop", Vector3(area.position.x - .125, 1.6, -3.55), Vector3.LEFT,
+			area.position.y - .25, area.end.y + .25)
 	_wall("Workshop north", center.x, area.position.y - .125, area.size.x, .25)
 	_wall("Workshop south", center.x, area.end.y + .125, area.size.x, .25)
 	_doorway("Entry west", Vector3(area.end.x + .125, 0, Layout.WORKSHOP_ENTRY_Z),
 			Vector3.BACK, Layout.ENTRY.position.y, Layout.ENTRY.end.y, .25)
+	# Only the stretch past the workshop opens onto the west side of the yard.
+	var kitchen_jamb := Layout.WORKSHOP_KITCHEN_Z - .5
+	_window_wall("Kitchen", Vector3(area.end.x + .125, 1.6, -6.05), Vector3.LEFT,
+			Layout.KITCHEN.position.y, kitchen_jamb)
 	_doorway("Kitchen west", Vector3(area.end.x + .125, 0, Layout.WORKSHOP_KITCHEN_Z),
-			Vector3.BACK, Layout.KITCHEN.position.y, Layout.KITCHEN.end.y, .25)
+			Vector3.BACK, kitchen_jamb, Layout.KITCHEN.end.y, .25)
 	_add_practical_light(Vector3(center.x, 2.55, center.y), "other")
 
 func _build_wings() -> void:
@@ -132,11 +199,13 @@ func _build_wings() -> void:
 	_build_tool_cabinet()
 	_wall("Kitchen back",-1.175,-7.575,4.15,.15)
 	_wall("Study west",-2.175,-9.725,.25,4.15)
-	_wall("Study back",.45,-11.775,5.5,.25)
+	_window_wall("Study", Vector3(Layout.DESK.x, 1.6, Layout.STUDY.position.y - .125), Vector3.FORWARD,
+			Layout.STUDY.position.x - .25, Layout.STUDY.end.x + .25)
 	_wall("Study east",3.075,-9.425,.25,4.45)
 	_doorway("Study",Vector3(Layout.DOOR,0,-7.575),Vector3.RIGHT,.9,2.95)
 	_doorway("Kitchen",Vector3(1.275,0,-4.9),Vector3.BACK,-7.5,-2.5)
-	_wall("Gallery",3.075,-4.15,.25,3.3)
+	_window_wall("Hall", Vector3(Layout.HALL.end.x + .125, 2.27, -4.15), Vector3.RIGHT,
+			Layout.SERVICE.end.y, Layout.HALL.end.y, .54)
 	_wall("Panel header",3.075,-6.5,.25,1.4,2.1)
 	_box("Service landing",Vector3(3.675,-.1,-6.5),Vector3(1.45,.2,1.4),MAT_STONE)
 	_box("Service ceiling",Vector3(5.325,2.9,-6.5),Vector3(4.75,.2,1.4),MAT_CEILING)

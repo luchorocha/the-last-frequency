@@ -60,6 +60,9 @@ func _build_ground_and_path() -> void:
 	_box(Vector3(-26.625,-.11,-22.5),Vector3(46.75,.2,50),MAT_GROUND)
 	_box(Vector3(29,-.11,-22.5),Vector3(42,.2,50),MAT_GROUND)
 	_box(Vector3(5.625,-.11,-1.25),Vector3(4.75,.2,7.5),MAT_GROUND)
+	# Close the view north of the stair enclosure, between the two side strips.
+	var rear_edge := Layout.SERVICE.position.y - .25
+	_box(Vector3(2.375,-.11,(rear_edge-47.5)/2),Vector3(11.25,.2,rear_edge+47.5),MAT_GROUND)
 	# Irregular stone pavers, starting flush with the porch.
 	var wet_stone := MAT_STONE.duplicate() as StandardMaterial3D
 	wet_stone.roughness = .32
@@ -191,6 +194,9 @@ func _build_forest() -> void:
 	for side in [-1,1]:
 		for i in 10:
 			trees.append(Vector3(side*rng.randf_range(7.8,10.3),0,1.2+i*2.3+rng.randf_range(-.65,.65)))
+	# Near silhouettes beyond the workshop, kitchen and study windows.
+	trees.append_array([Vector3(-8.6, 0, -8.2), Vector3(-5.4, 0, -12.7),
+			Vector3(-2.1, 0, -17.3), Vector3(3.4, 0, -15.9)])
 	var workshop_clearance := Layout.WORKSHOP.grow(1.0)
 	var trunk_transforms: Array = []
 	var crown_transforms: Array = []
@@ -281,6 +287,15 @@ func _build_understory() -> void:
 		if path_distance > 1.5 and absf(p.x) < 5.4:
 			size *= .55
 		grass.append(Transform3D(Basis(Vector3.UP,i).scaled(Vector3.ONE*size),p))
+	# Reuse the yard's ground cover outside the west and rear walls.
+	for patch: Rect2 in [Rect2(-10,-6,2.6,6), Rect2(-10,-12.5,5.5,6), Rect2(-6,-19,12,6)]:
+		for i in 70:
+			var point := patch.position + patch.size * Vector2(rng.randf(), rng.randf())
+			var p := Vector3(point.x, 0, point.y)
+			var radius := rng.randf_range(.15, .55)
+			grass.append(Transform3D(Basis(Vector3.UP,i).scaled(Vector3.ONE*radius), p))
+			if i % 5 == 0:
+				leaves.append(Transform3D(Basis(Vector3.UP,i).scaled(Vector3(radius*2,radius,radius*2)), p))
 	_add_multimesh("Grass",_grass_mesh(),MAT_FOLIAGE,grass,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var mesh := SphereMesh.new()
 	mesh.radius = 1
