@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal transition_finished
+
 const FADE_SECONDS := 0.35
 const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 var transitioning := false
@@ -30,7 +32,7 @@ func quit_game() -> void:
 	await AudioTeardown.drain(get_tree(), get_tree().current_scene)
 	get_tree().quit()
 
-func change_scene(path: String) -> void:
+func change_scene(path: String, fallback: String = "") -> void:
 	if transitioning or quitting:
 		return
 	transitioning = true
@@ -40,8 +42,10 @@ func change_scene(path: String) -> void:
 	if quitting:
 		return
 	var error := get_tree().change_scene_to_file(path)
+	if error != OK and not fallback.is_empty():
+		push_error("Could not load %s. Returning to %s." % [path, fallback])
+		error = get_tree().change_scene_to_file(fallback)
 	if error != OK:
-		transitioning = false
 		_fade_in()
 		return
 	await get_tree().scene_changed
@@ -52,3 +56,4 @@ func _fade_in() -> void:
 	tween.tween_property(rect, "modulate:a", 0.0, FADE_SECONDS)
 	await tween.finished
 	transitioning = false
+	transition_finished.emit()

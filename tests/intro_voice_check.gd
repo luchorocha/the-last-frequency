@@ -7,6 +7,18 @@ func _initialize() -> void:
 
 func _run() -> void:
 	create_timer(42.0).timeout.connect(func(): quit(1))
+	# Skip on the first frame, while the menu transition still owns the fade.
+	change_scene_to_file("res://scenes/menu/main_menu.tscn")
+	await scene_changed
+	current_scene.play_button.pressed.emit()
+	await scene_changed
+	assert(current_scene.scene_file_path == "res://scenes/cinematics/intro.tscn")
+	assert(root.get_node("SceneTransition").transitioning)
+	_press_space()
+	_press_space()
+	await scene_changed
+	assert(current_scene.scene_file_path == "res://scenes/main/arrival.tscn")
+	await root.get_node("SceneTransition").transition_finished
 	var ambience := AudioServer.get_bus_effect(AudioServer.get_bus_index("Ambience"), 0) as AudioEffectAmplify
 	for skip in [true, false]:
 		if skip:
@@ -34,10 +46,7 @@ func _run() -> void:
 		assert(voice.playing and caption.visible and is_zero_approx(video.volume_db)
 				and is_equal_approx(ambience.volume_db, -8.0))
 		if skip:
-			var key := InputEventKey.new()
-			key.keycode = KEY_SPACE
-			key.pressed = true
-			root.push_input(key)
+			_press_space()
 			assert(not voice.playing and not caption.visible and not intro.is_processing() and intro.recap_pending)
 		else:
 			await create_timer(8.6).timeout
@@ -51,3 +60,9 @@ func _run() -> void:
 		return
 	print("[intro-voice] PASS")
 	quit()
+
+func _press_space() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	root.push_input(key)

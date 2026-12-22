@@ -64,4 +64,7 @@ func _continue_to_game() -> void:
 	subtitle.hide()
 	phone_voice.stop()
 	video_player.stop()
-	SceneTransition.change_scene(GAME_SCENE)
+	# The video can receive skip input during the fade from the main menu.
+	if SceneTransition.transitioning:
+		await SceneTransition.transition_finished
+	SceneTransition.change_scene(GAME_SCENE, "res://scenes/menu/main_menu.tscn")
