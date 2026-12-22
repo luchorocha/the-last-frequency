@@ -316,12 +316,12 @@ func _build_photo(prop: Node3D, texture: Texture2D) -> void:
 	prop.add_child(print_mesh)
 
 func _build_flashlight(prop: Node3D) -> void:
-	# Rest on the two rubber rings, with the lit lens facing the doorway.
+	# Rest on the two rubber rings, with the unlit lens facing the doorway.
 	prop.rotation.y = .86
 	var axis := Vector3(PI/2, 0, 0)
 	var yellow := _mat(Color(.95,.52,.035), .53, .19)
 	var grip := _mat(Color(.045,.043,.038), .72)
-	var lens := _mat(Color(.9,.9,.78), .21, .32, Color(1,.91,.64), 2.2)
+	var lens := _mat(Color(.28,.3,.31), .12, .7)
 	_add_cylinder(prop, "Barrel", Vector3.ZERO, .052, .26, Color.WHITE, axis, 0, yellow)
 	_add_cylinder(prop, "Cap", Vector3(0,0,-.135), .073, .04, Color.WHITE, axis, 0, grip)
 	for ring in 3:
@@ -330,12 +330,6 @@ func _build_flashlight(prop: Node3D) -> void:
 	_add_cylinder(prop, "Head", Vector3(0,0,.115), .071, .09, Color.WHITE, axis, 0, yellow)
 	_add_cylinder(prop, "Rim", Vector3(0,0,.16), .073, .028, Color.WHITE, axis, 0, grip)
 	_add_cylinder(prop, "Lens", Vector3(0,0,.175), .058, .005, Color.WHITE, axis, 0, lens)
-	var glow := OmniLight3D.new()
-	glow.position = Vector3(0,.07,.32)
-	glow.light_color = Color(1,.84,.59)
-	glow.light_energy = .6
-	glow.omni_range = 1.15
-	prop.add_child(glow)
 
 func _build_fuse(prop: Node3D) -> void:
 	_add_cylinder(prop,"GlassFuse",Vector3.ZERO,.018,.075,Color(.72,.68,.55),Vector3(PI/2,0,0))

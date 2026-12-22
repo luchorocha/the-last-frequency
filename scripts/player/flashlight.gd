@@ -23,8 +23,9 @@ func _ready() -> void:
 		apply_quality_profile(graphics.get("profile"))
 
 func equip() -> void:
+	## Hand over the light switched off: only the player's toggle turns it on.
 	set_process_unhandled_input(true)
-	set_enabled(true)
+	set_enabled(false)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().has_group("modal_interaction"):

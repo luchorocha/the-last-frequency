@@ -164,15 +164,23 @@ func _check_controls(scene: Node) -> void:
 	var walk := await _distance(player, false)
 	var sprint := await _distance(player, true)
 	_check(walk > 1.0 and sprint > walk * 1.3, "Unexpected walk/sprint distances")
+	var prop := scene.get_node("ChapterOne/Workshop flashlight")
+	var lens := prop.get_node("Lens") as MeshInstance3D
+	var lens_material := lens.material_override as StandardMaterial3D
+	_check(prop.find_children("*", "Light3D", true, false).is_empty()
+			and lens_material != null and not lens_material.emission_enabled,
+			"Workshop flashlight is lit before the player turns it on")
 	var flash := player.get_node("CameraPivot/Camera3D/Flashlight")
 	_tap(KEY_F)
 	_check(not flash.visible, "Flashlight available before pickup")
-	scene.get_node("ChapterOne/Workshop flashlight").interact(player)
-	_check(flash.visible and player.hud.active_message_text.contains("[F]"), "Missing light or pickup tip")
+	prop.interact(player)
+	_check(not flash.visible and player.hud.active_message_text.contains("[F]"),
+			"Pickup did not leave the flashlight off and show its tip")
 	_tap(KEY_F)
-	_check(not flash.visible and not player.hud.message_label.visible, "F did not turn off light and clear tip")
+	_check(flash.visible and not player.hud.message_label.visible,
+			"F did not turn on the light and clear the tip")
 	_tap(KEY_F)
-	_check(flash.visible, "F did not restore flashlight")
+	_check(not flash.visible, "F did not turn off the flashlight")
 	_tap(KEY_ESCAPE)
 	var pause := scene.get_node("PauseMenu")
 	_check(paused and pause.continue_button.has_focus(), "Esc did not pause")

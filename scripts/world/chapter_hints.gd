@@ -78,7 +78,7 @@ func on_entry() -> void:
 		_think("recap", PlayerHud.Caption.RECAP)
 
 func teach_flashlight(flashlight: PlayerFlashlight) -> void:
-	var tip := "Linterna encendida. [%s] Encender o apagar." % InputLabels.for_action(flashlight.toggle_action)
+	var tip := "Linterna. [%s] Encender o apagar." % InputLabels.for_action(flashlight.toggle_action)
 	hud.show_message(tip)
 	flashlight.toggled.connect(func():
 		if hud.active_message_text == tip:
