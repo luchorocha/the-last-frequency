@@ -20,6 +20,21 @@ func _walk(action: String, frames: int) -> void:
 	Input.action_release("run")
 	player.velocity = Vector3.ZERO
 
+func _use_door(door: StaticBody3D) -> void:
+	var ray := player.interaction_ray as RayCast3D
+	ray.look_at(door.get_node("CollisionShape3D").global_position)
+	ray.force_raycast_update()
+	if ray.get_collider() != door:
+		errors.append("Could not aim at %s from %s" % [door.name, player.position])
+		return
+	var action := InputEventAction.new()
+	action.action = "interact"
+	action.pressed = true
+	root.push_input(action)
+	action.pressed = false
+	root.push_input(action)
+	ray.rotation = Vector3.ZERO
+
 func _check_door(door: StaticBody3D) -> void:
 	var start := door.transform
 	for side: int in [1, -1]:
@@ -28,14 +43,14 @@ func _check_door(door: StaticBody3D) -> void:
 		await physics_frame
 		if not player.test_move(player.transform, -approach * .9):
 			errors.append(door.name + " did not block the opening")
-		door.interact(player)
+		_use_door(door)
 		await create_timer(.55).timeout
 		if not is_equal_approx(door.swing, side * PI/2) or not door.interaction_text.begins_with("Cerrar"):
 			errors.append(door.name + " did not swing away from the player")
 		var hit := KinematicCollision3D.new()
 		if player.test_move(player.transform, -approach * 1.6, hit):
 			errors.append("%s blocked by %s from %s" % [door.name, hit.get_collider().name, player.position])
-		door.interact(player)
+		_use_door(door)
 		await create_timer(.55).timeout
 		if not door.transform.is_equal_approx(start) or not door.interaction_text.begins_with("Abrir"):
 			errors.append(door.name + " failed to return to the jamb")
