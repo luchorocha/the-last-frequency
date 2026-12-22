@@ -2,7 +2,7 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
-uid="uid://dtu601jm115u4"
+uid="uid://dddtp0f23mlpx"
 path="res://.godot/imported/rain_yard.ogg-4b65a0bb0df24ae114187ac6148b18f2.oggvorbisstr"
 
 [deps]
@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/rain_yard.ogg-4b65a0bb0df24ae114187ac6148b18f
 
 [params]
 
-loop=true
+loop=false
 loop_offset=0
 bpm=0
 beat_count=0

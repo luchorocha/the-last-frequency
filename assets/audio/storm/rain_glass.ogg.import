@@ -2,7 +2,7 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
-uid="uid://b3eo5lti3oenq"
+uid="uid://bfecmadk5u132"
 path="res://.godot/imported/rain_glass.ogg-4f0f8ea989f5a990d5dc3b6a4a541592.oggvorbisstr"
 
 [deps]
@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/rain_glass.ogg-4f0f8ea989f5a990d5dc3b6a4a5415
 
 [params]
 
-loop=true
+loop=false
 loop_offset=0
 bpm=0
 beat_count=0
