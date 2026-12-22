@@ -31,6 +31,7 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 - [x] Escribir el mensaje interrumpido de la llegada y su continuación en el sótano.
 - [x] Integrar la intro de 20 segundos con audio ambiente y subtítulos sincronizados con el celular. Verificar la transición a la casa y el resumen de Brian al omitirla.
 - [x] Incorporar la locución del mensaje inicial y comprobar la sincronización con los subtítulos.
+- [x] Centrar los subtítulos al pie de la pantalla en la intro y durante la partida. Mantenerlos legibles al abrir una nota o una foto.
 - [x] Distribuir indicios de la desaparición de los padres entre la entrada, la cocina y el estudio.
 - [x] Definir qué descubre Brian en cada acto y qué pistas son opcionales.
 - [x] Reemplazar las instrucciones inmediatas por pensamientos que den pistas graduales si el jugador se traba.
@@ -99,6 +100,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-22 | Subtítulos | Pasaron las 13 suites tras los cambios de interfaz. Se revisaron la intro, el resumen, la lectura y la llamada. Se comprobó la foto con el subtítulo de la radio en seis resoluciones, de 960 × 540 a 1920 × 1080, incluidas 4:3 y 21:9. | `1cdde84` · `85d68df` · [Notas](../tests/notes_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Intro](../tests/intro_voice_check.gd) |
 | 2026-12-22 | R2a · Llamada de 88,7 MHz | Pasaron las 13 suites tras `71500b4`. Se conservaron el texto completo, la grabación, los requisitos y la reproducción única. Ambos recorridos terminaron en 2821 y 2618 cuadros, sin recuperaciones. | [Datos](../tests/foundation_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Recorridos](../tests/route_check.gd) |
 | 2026-12-22 | Base para R2 | Pasaron las 13 suites de Godot desde una importación limpia de `23f1749`. La intro se probó completa, al omitir durante la locución y al omitir en el primer cuadro. | [Pruebas](../tools/test.sh) · [Intro](../tests/intro_voice_check.gd) |
 | 2026-12-22 | Cinemática y texturas | Con Vulkan, omitir en el primer cuadro permitió caminar 2,60 m en el patio. Al retirar una textura de la caché en una copia de prueba, el menú identificó el archivo y evitó cargar la casa incompleta. | [Cinemática](../tests/intro_voice_check.gd) · [Materiales](../tests/graphics_check.gd) |

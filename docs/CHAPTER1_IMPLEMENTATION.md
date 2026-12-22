@@ -24,6 +24,8 @@ La planta de `scripts/world/house_layout.gd` define los ambientes y los límites
 - `scripts/player/interaction_controller.gd` suspende el movimiento durante los primeros planos y devuelve el control, la cámara y el foco al cerrarlos. La radio, las fotografías y los documentos tienen vistas propias.
 - `scripts/dialogue_mixer.gd` atenúa `Ambience` y `Effects` mientras se oye una voz de `Dialogue` o se inspecciona un objeto. Los subtítulos tienen prioridad sobre las pistas y se muestran aparte de las descripciones y las acciones disponibles.
 
+En la cinemática y durante la partida, los subtítulos se centran a 32 píxeles del borde inferior en el lienzo de referencia de 1280 × 720. Las líneas adicionales crecen hacia arriba. El aviso para omitir la intro queda arriba a la derecha. Durante el juego, las acciones y las descripciones suben mientras hay diálogo. Las notas y las fotos reservan espacio debajo de sus controles para que se pueda seguir leyendo la voz de la radio.
+
 La introducción de 20 segundos usa `assets/videos/intro.ogv`, convertido desde el MP4 de la misma carpeta. Los subtítulos siguen el reloj del video desde el segundo 9. Si se omite, Brian recuerda el mensaje al entrar a la casa. La voz del celular se reproduce por separado y el volumen del video baja durante el mensaje. Las llaves y la mesa son interacciones opcionales.
 
 La lista de compras, el cuaderno del estudio y la nota del pasaje se abren en grande cada vez que se leen. E, Enter o Esc cierran la hoja. Desactivar el movimiento de cámara reemplaza la animación por un fundido.
