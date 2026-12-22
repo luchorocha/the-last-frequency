@@ -43,7 +43,7 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 
 ## 3. Objetos, documentos y puzzles
 
-- [x] Abrir y cerrar desde ambos lados las puertas de entrada, pasillo, cocina y estudio. Conectar la entrada y la cocina por el cuarto de herramientas.
+- [x] Abrir y cerrar desde ambos lados las seis puertas de la casa, incluidas las dos del cuarto de herramientas. Mantener despejado el paso junto al escritorio.
 - [x] Recoger la linterna apagada y encontrar el repuesto en la bandeja inferior del armario.
 - [x] Animar cada lectura y ampliar la lista de compras, el cuaderno y la nota del pasaje. Mantener las cifras ocultas hasta la advertencia.
 - [x] Ampliar por separado la foto familiar y la de Brian junto al río. Al comparar ambas, Brian reconoce la tinta azul.
@@ -85,6 +85,8 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-22 | Cinemática y texturas | Con Vulkan, omitir en el primer cuadro permitió caminar 2,60 m en el patio. Al retirar una textura de la caché en una copia de prueba, el menú identificó el archivo y evitó cargar la casa incompleta. | [Cinemática](../tests/intro_voice_check.gd) · [Materiales](../tests/graphics_check.gd) |
+| 2026-12-22 | Puertas de servicio | Los dos recorridos a 60 Hz terminaron sin recuperaciones. Pasillo con audio en 2821 cuadros (47,02 s) y taller en silencio en 2618 (43,63 s). | [Casa](../tests/house_check.gd) · [Recorridos](../tests/route_check.gd) |
 | 2026-12-22 | Ventanas y tormenta | Se verificaron los cuatro huecos, las colisiones y el acceso a los objetos. Las seis ventanas mantienen sus gotas y su sonido al reanudar la partida. Se revisaron las vistas con y sin electricidad en las tres calidades gráficas. | [Casa](../tests/house_check.gd) · [Gráficos](../tests/graphics_check.gd) · [Tormenta](../tests/storm_check.gd) |
 | 2026-12-22 | R1 · Patio, puertas, armario y radio | Los dos recorridos automáticos llegaron al final sin recuperaciones. Por el pasillo con audio fueron 2761 cuadros de física (46,02 s) y por el cuarto de herramientas en silencio, 2518 (41,97 s). Ambos a 60 Hz, sin intro. | [Recorridos](../tests/route_check.gd) · [Puertas](../tests/house_check.gd) · [Llegada](../tests/arrival_check.gd) |
 | 2026-12-22 | R1 · Audio y lectura | Pasaron las 13 suites desde una importación limpia. Se verificaron la prioridad de las voces, las tres lecturas, la pausa y la cancelación. Queda grabar la pista nueva del armario y observar una partida sin guía. | [Lectura](../tests/notes_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Voces](../VOICES.md) |

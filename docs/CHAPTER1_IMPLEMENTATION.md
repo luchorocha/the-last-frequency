@@ -4,13 +4,13 @@
 
 En el menú se oye la lluvia sobre el techo y se ven gotas en las ventanas. Tanto el menú principal como el de pausa usan sonidos distintos para recorrer y confirmar opciones.
 
-La partida empieza en el patio. Si Brian se queda quieto, a los 3,5 segundos aparecen las ayudas de movimiento y cámara. Cada una se retira al usar el control correspondiente. Mirá la puerta principal y presioná E para abrirla o cerrarla desde cualquiera de los dos lados. Las puertas del pasillo, la cocina y el estudio funcionan igual. Si Brian bloquea el cierre, la puerta vuelve a abrirse. Se puede salir y volver a entrar sin perder el progreso de la partida.
+Se puede omitir la cinemática desde el primer cuadro, incluso durante el fundido del menú. La partida empieza en el patio. Si Brian se queda quieto, a los 3,5 segundos aparecen las ayudas de movimiento y cámara. Cada una se retira al usar el control correspondiente. Mirá la puerta principal y presioná E para abrirla o cerrarla desde cualquiera de los dos lados. Las puertas del pasillo, la cocina, el estudio y los dos accesos al cuarto de herramientas funcionan igual. Si Brian bloquea el cierre, la puerta vuelve a abrirse. Se puede salir y volver a entrar sin perder el progreso de la partida.
 
 `arrival.tscn` hereda de `main.tscn` y solo cambia la posición inicial del jugador. Las dos escenas comparten la fachada, el patio y el interior. El primer ingreso activa el resumen si se omitió la intro. El tiempo de las pistas se detiene en el patio.
 
 El farol del porche arranca apagado. Tanto la luz como el brillo del vidrio se activan al restablecer la corriente en el tablero de la cocina. Los interiores combinan paredes de revoque mate y cielorrasos de machimbre pintado.
 
-El reloj marca las 03:17 sobre el escritorio de la entrada. La casa tiene seis ventanas con marcos de madera que cubren el espesor del revoque. Hay dos en la entrada, una en la cocina, otra junto al armario de herramientas y otra sobre el escritorio de la radio. La del pasillo queda en lo alto, sobre las fotografías. Al acercarse a cada vidrio se oyen las gotas de lluvia.
+El reloj marca las 03:17 sobre el escritorio de la entrada. El escritorio y la silla quedan al sur, a 1,60 m del borde de la abertura al cuarto de herramientas. La casa tiene seis ventanas con marcos de madera que cubren el espesor del revoque. Hay dos en la entrada, una en la cocina, otra junto al armario de herramientas y otra sobre el escritorio de la radio. La del pasillo queda en lo alto, sobre las fotografías. Al acercarse a cada vidrio se oyen las gotas de lluvia.
 
 A la izquierda, el cuarto de herramientas comunica la entrada con la cocina. Cuando termina el resumen, una pista invita a buscar una linterna si la casa sigue a oscuras. La linterna amarilla está a la vista en el armario. Se recoge apagada con E y se enciende con F. El fusible está en una bandeja del estante inferior. La caja de fusibles queda a la derecha de la ventana de la cocina.
 

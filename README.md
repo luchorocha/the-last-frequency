@@ -5,7 +5,17 @@ A first-person horror prototype built with Godot 4 and GDScript. The graphics us
 ## Run
 1. Install Godot 4.x (validated with Godot 4.8-stable).
 2. Import `project.godot` from the Godot Project Manager.
-3. Press F6/F5 or the Play button.
+3. Wait for asset import to finish, then press F5 or the Play button.
+
+For a terminal launch, run this from the repository root after cloning or
+updating assets. It also repairs missing files in the local Godot cache.
+
+```sh
+godot --headless --import && godot
+```
+
+The [PBR library](assets/textures_pbr/README.md) includes source maps and
+import settings. Godot generates the platform textures in `.godot/imported/`.
 
 ## Build
 Install the Godot 4.8 editor and matching export templates. Run the Bash
@@ -170,7 +180,8 @@ scripts/
   world/         house construction, chapter state, hints, power and sequences
   settings.gd    persisted video and graphics settings
 materials/       shared PBR material library
-assets/textures/ generated albedo, roughness and normal maps
+assets/textures_pbr/ surface maps, flashlight projection and night sky
+assets/textures/ original generated maps
 shaders/         restrained screen-space finish
 tools/           asset generation, tests, visual captures and GPU benchmarks
 tests/           gameplay/settings, graphics and landing page checks
@@ -187,13 +198,15 @@ site/            promotional landing page deployed to GitHub Pages
 - Low, Medium and High graphics profiles. They scale shadow-map budget,
   antialiasing, anisotropic filtering, SSAO, glow, reflection probes,
   volumetric fog and film grain independently of the window resolution.
+  Medium and High enable material occlusion. High adds parallax.
 - Pause menu on Esc: Continuar, Menú principal (back to the boot menu) and
   Salir; the world freezes while it is open
 - Walk between the yard and house without loading or resetting the chapter
 - Rain on all six windows, distant thunder after lightning, occasional indoor
   creaks and footsteps on wood, wet stone and earth
 - Explorable 6 × 4.5 m entry room, gallery, kitchen, study and hidden stairwell.
-  A workshop connects the entry and kitchen. Its cabinet holds the flashlight
+  A workshop connects the entry and kitchen. Press E on either side of its
+  two doors to open or close them. Its cabinet holds the flashlight
   and a spare fuse on different shelves.
 - Modular FPS controller: WASD, sprint, mouse look, gravity, collision,
   normalized diagonals, independent yaw/pitch
