@@ -42,20 +42,28 @@ size = Vector3(0.012, 0.012, 0.008)
 top_radius = 0.031
 bottom_radius = 0.031
 height = 0.008
+radial_segments = 16
+rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_knob"]
 top_radius = 0.022
 bottom_radius = 0.022
 height = 0.032
+radial_segments = 12
+rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_antenna"]
 top_radius = 0.004
 bottom_radius = 0.006
 height = 0.38
+radial_segments = 8
+rings = 1
 
 [sub_resource type="SphereMesh" id="SphereMesh_antenna_tip"]
 radius = 0.01
 height = 0.02
+radial_segments = 10
+rings = 4
 
 [sub_resource type="StandardMaterial3D" id="mat_indicator"]
 albedo_color = Color(0.24, 0.075, 0.03, 1)

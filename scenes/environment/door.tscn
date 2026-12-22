@@ -39,21 +39,29 @@ size = Vector3(1, 2.1, 0.075)
 top_radius = 0.024
 bottom_radius = 0.024
 height = 0.16
+radial_segments = 10
+rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_knob_rose"]
 top_radius = 0.067
 bottom_radius = 0.067
 height = 0.016
+radial_segments = 16
+rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_knob"]
 top_radius = 0.034
 bottom_radius = 0.034
 height = 0.075
+radial_segments = 14
+rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_screw"]
 top_radius = 0.008
 bottom_radius = 0.008
 height = 0.006
+radial_segments = 6
+rings = 1
 
 [node name="Door" type="StaticBody3D"]
 script = ExtResource("1_uv")

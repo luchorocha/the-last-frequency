@@ -13,31 +13,41 @@ emission_energy_multiplier = 5.2
 top_radius = 0.09
 bottom_radius = 0.1
 height = 0.035
+radial_segments = 16
+rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_rod"]
 top_radius = 0.018
 bottom_radius = 0.018
 height = 0.3
+radial_segments = 8
+rings = 1
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_shade"]
 top_radius = 0.07
 bottom_radius = 0.27
 height = 0.2
 cap_bottom = false
+radial_segments = 20
+rings = 1
 
 [sub_resource type="TorusMesh" id="TorusMesh_rim"]
 inner_radius = 0.24
 outer_radius = 0.275
-rings = 24
-ring_segments = 10
+rings = 18
+ring_segments = 6
 
 [sub_resource type="SphereMesh" id="SphereMesh_bulb"]
 radius = 0.05
 height = 0.1
+radial_segments = 12
+rings = 6
 
 [sub_resource type="SphereMesh" id="SphereMesh_filament"]
 radius = 0.022
 height = 0.07
+radial_segments = 10
+rings = 4
 
 [node name="CeilingLamp" type="Node3D"]
 
@@ -48,6 +58,7 @@ surface_material_override/0 = ExtResource("1_metal")
 
 [node name="Rod" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.15, 0)
+cast_shadow = 0
 mesh = SubResource("CylinderMesh_rod")
 surface_material_override/0 = ExtResource("1_metal")
 
@@ -86,8 +97,9 @@ shadow_enabled = true
 shadow_bias = 0.08
 shadow_normal_bias = 1.2
 shadow_blur = 1.5
-omni_range = 8.5
+omni_range = 6.5
 omni_attenuation = 1.1
 distance_fade_enabled = true
-distance_fade_begin = 11.0
-distance_fade_length = 3.0
+distance_fade_begin = 8.0
+distance_fade_shadow = 7.5
+distance_fade_length = 2.5

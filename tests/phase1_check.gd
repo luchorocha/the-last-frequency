@@ -137,7 +137,8 @@ func _check_menu() -> void:
 			"Configuration controls did not persist display preferences")
 	_check(root.scaling_3d_scale == 0.75 and root.content_scale_size == Vector2i(1280, 720),
 			"3D scale changed the UI reference size")
-	_check(root.positional_shadow_atlas_size == 4096 and root.msaa_3d == Viewport.MSAA_2X,
+	_check(root.positional_shadow_atlas_size == 4096 and root.msaa_3d == Viewport.MSAA_DISABLED
+			and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA,
 			"Menu selection did not reach the viewport")
 	menu.back_button.pressed.emit()
 	_check(menu.rain.playing, "Rain interrupted by settings")

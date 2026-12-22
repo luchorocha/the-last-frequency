@@ -213,7 +213,7 @@ func _check_settings_defaults() -> void:
 	_expect(labels.get("low") == "Baja" and labels.get("medium") == "Media" and labels.get("high") == "Alta",
 			"quality labels are not the Spanish Baja/Media/Alta")
 	var profile: Dictionary = graphics.get("profile")
-	_expect(not profile.is_empty() and int(profile.get("positional_shadow_atlas_size", 0)) == 2048,
+	_expect(not profile.is_empty() and int(profile.get("positional_shadow_atlas_size", 0)) == 1024,
 			"Graphics did not apply the medium profile at boot")
 
 func _check_settings_video_toggles() -> void:
@@ -374,8 +374,11 @@ func _check_scene_structure() -> void:
 	var light_group := get_nodes_in_group("graphics_quality_light")
 	_expect(light_group.size() >= 3, "quality-light group is missing lights")
 	if post_material != null:
-		_expect(absf(float(post_material.get_shader_parameter("grain_strength"))) > 0.0,
-				"medium grain was not applied to PostFX")
+		_expect(post_material.shader.code.contains("vignette_alpha")
+				and not post_material.shader.code.contains("hint_screen_texture"),
+				"medium profile did not select the zero-copy vignette shader")
+		_expect(float(post_material.get_shader_parameter("vignette_strength")) > 0.0,
+				"medium profile removed the vignette")
 	var shader := load("res://shaders/post_process.gdshader") as Shader
 	if shader == null:
 		failures.append("post_process.gdshader failed to load")
@@ -464,15 +467,15 @@ func _check_quality_profiles() -> void:
 	var medium: Dictionary = QUALITY_PROFILES.get_profile("medium")
 	var high: Dictionary = QUALITY_PROFILES.get_profile("high")
 	_expect(int(low["positional_shadow_atlas_size"]) == 1024
-			and int(medium["positional_shadow_atlas_size"]) == 2048
+			and int(medium["positional_shadow_atlas_size"]) == 1024
 			and int(high["positional_shadow_atlas_size"]) == 4096,
-			"shadow atlas sizes are not 1024/2048/4096")
-	_expect(int(low["msaa_3d"]) == 0 and int(medium["msaa_3d"]) == 0 and int(high["msaa_3d"]) == 1,
-			"MSAA is not off/off/2x for low/medium/high")
+			"shadow atlas sizes are not 1024/1024/4096")
+	_expect(int(low["msaa_3d"]) == 0 and int(medium["msaa_3d"]) == 0 and int(high["msaa_3d"]) == 0,
+			"MSAA is not disabled across low/medium/high")
 	_expect(int(low["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_DISABLED
-			and int(medium["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_SMAA
-			and int(high["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_DISABLED,
-			"screen-space AA is not off/SMAA/off for low/medium/high")
+			and int(medium["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_FXAA
+			and int(high["screen_space_aa"]) == Viewport.SCREEN_SPACE_AA_SMAA,
+			"screen-space AA is not off/FXAA/SMAA for low/medium/high")
 	_expect(not bool(low["ssao"]) and not bool(low["glow"]) and not bool(low["volumetric_fog"]),
 			"low quality still enables expensive effects")
 	_expect(bool(medium["ssao"]) and bool(medium["glow"]) and not bool(medium["volumetric_fog"]),
@@ -480,7 +483,10 @@ func _check_quality_profiles() -> void:
 	_expect(bool(high["volumetric_fog"]), "high quality has no volumetric fog")
 	_expect(bool(high["reflection_probe"]) and bool(medium["reflection_probe"]),
 			"reflection probe is disabled above low")
-	_expect(float(low["grain_strength"]) == 0.0, "low quality still applies film grain")
+	_expect(not bool(high["reflection_probe_shadows"]),
+			"high profile still enables reflection probe shadows")
+	_expect(float(low["grain_strength"]) == 0.0 and float(medium["grain_strength"]) == 0.0,
+			"low/medium quality still applies film grain")
 	var unknown: Dictionary = QUALITY_PROFILES.get_profile("bogus")
 	_expect(int(unknown["positional_shadow_atlas_size"]) == int(medium["positional_shadow_atlas_size"]),
 			"unknown quality id does not fall back to medium")
@@ -510,25 +516,26 @@ func _check_quality_application() -> void:
 
 	settings.call("set_quality", "high")
 	post_material = overlay.material as ShaderMaterial
-	_expect(root.msaa_3d == Viewport.MSAA_2X, "high profile did not enable 2x MSAA")
-	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED,
-			"high profile still blurs the MSAA image with screen-space AA")
+	_expect(root.msaa_3d == Viewport.MSAA_DISABLED, "high profile did not disable MSAA")
+	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA,
+			"high profile did not enable SMAA")
 	_expect(root.positional_shadow_atlas_size == 4096, "high profile shadow atlas is not 4096")
 	_expect(root.anisotropic_filtering_level == Viewport.ANISOTROPY_8X,
 			"high profile anisotropy is not 8x")
 	_check_environment_switches(true, "high")
 	if probe != null:
-		_expect(probe.visible, "high profile does not show the reflection probe")
+		_expect(probe.visible and not probe.enable_shadows,
+				"high profile reflection probe state wrong")
 	if post_material != null:
 		_expect(float(post_material.get_shader_parameter("grain_strength")) > 0.0,
 				"high profile did not configure grain")
 
 	settings.call("set_quality", "medium")
 	post_material = overlay.material as ShaderMaterial
-	_expect(root.msaa_3d == Viewport.MSAA_DISABLED and root.positional_shadow_atlas_size == 2048,
+	_expect(root.msaa_3d == Viewport.MSAA_DISABLED and root.positional_shadow_atlas_size == 1024,
 			"medium profile did not restore the default viewport settings")
-	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA,
-			"medium profile did not restore SMAA")
+	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA,
+			"medium profile did not restore FXAA")
 	_check_environment_switches(true, "medium")
 
 func _check_environment_switches(enabled: bool, label: String) -> void:
@@ -558,15 +565,15 @@ func _check_render_scale_independence() -> void:
 func _check_brightness_isolation() -> void:
 	if env == null:
 		return
-	var grain_before := 0.0
+	var vignette_before := 0.0
 	if post_material != null:
-		grain_before = float(post_material.get_shader_parameter("grain_strength"))
+		vignette_before = float(post_material.get_shader_parameter("vignette_strength"))
 	settings.call("set_brightness", 1.2)
 	_expect(absf(env.adjustment_brightness - 1.2) < 0.001, "brightness did not reach the environment")
 	_expect(absf(env.adjustment_contrast - 1.0) < 0.001,
 			"brightness changed the authored contrast grade")
 	if post_material != null:
-		_expect(absf(float(post_material.get_shader_parameter("grain_strength")) - grain_before) < 0.0001,
+		_expect(absf(float(post_material.get_shader_parameter("vignette_strength")) - vignette_before) < 0.0001,
 				"brightness altered the post-process profile")
 	settings.call("set_brightness", 1.0)
 

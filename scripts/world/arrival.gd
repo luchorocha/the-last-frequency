@@ -217,8 +217,9 @@ func _build_forest() -> void:
 	trunk.bottom_radius = .23
 	trunk.height = 1
 	trunk.radial_segments = 7
-	_add_multimesh("PineTrunks", trunk, MAT_BARK, trunk_transforms)
-	_add_multimesh("PineCrowns",_pine_mesh(rng),MAT_FOLIAGE,crown_transforms,
+	trunk.rings = 1
+	_add_chunked_multimesh("PineTrunks", trunk, MAT_BARK, trunk_transforms)
+	_add_chunked_multimesh("PineCrowns",_pine_mesh(rng),MAT_FOLIAGE,crown_transforms,
 			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 # A shared crown of irregular, overlapping boughs. Model at unit height,
@@ -226,24 +227,56 @@ func _build_forest() -> void:
 func _pine_mesh(rng: RandomNumberGenerator) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for tier in 10:
-		var level := .18+tier*.077
-		var radius := .235*(1.0-tier*.086)
+	for tier in 8:
+		var level := .18+tier*.096
+		var radius := .235*(1.0-tier*.107)
 		var peak := Vector3.UP*minf(1,level+.235)
-		for branch in 12:
-			var angle := (branch+tier*.37)*TAU/12
+		for branch in 9:
+			var angle := (branch+tier*.37)*TAU/9
 			var radial := Vector3(cos(angle),0,sin(angle))
 			var tangent := radial.cross(Vector3.UP)
 			var reach := radius*rng.randf_range(.76,1.14)
 			var tip := radial*reach + Vector3.UP*(level+rng.randf_range(-.045,.045))
 			var base := radial*radius*.45 + Vector3.UP*(level+.065)
-			var half_width := tangent*radius*.32
+			var half_width := tangent*radius*.38
 			for point: Vector3 in [peak,base-half_width,tip, peak,tip,base+half_width]:
 				surface.set_uv(Vector2(point.dot(tangent)*4,point.y*3))
 				surface.add_vertex(point)
 	surface.generate_normals()
 	surface.generate_tangents()
 	return surface.commit()
+
+func _add_chunked_multimesh(mesh_name: String, mesh: Mesh, material: Material,
+		transforms: Array, cast_shadow: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
+		visibility_end: float = 0.0) -> void:
+	# Partition into four spatial quadrants around the house entrance so frustum
+	# and occlusion culling can skip exterior geometry unseen from a room.
+	var sectors: Array[Array] = [[], [], [], []]
+	for item in transforms:
+		var xform := item as Transform3D
+		var index := (1 if xform.origin.x >= 0.0 else 0) + (2 if xform.origin.z < 2.5 else 0)
+		sectors[index].append(xform)
+	var emitted := 0
+	for sector in sectors:
+		if sector.is_empty():
+			continue
+		var centroid := Vector3.ZERO
+		for item in sector:
+			centroid += (item as Transform3D).origin
+		centroid /= float(sector.size())
+		var local_transforms: Array = []
+		local_transforms.resize(sector.size())
+		for i in sector.size():
+			var xform := sector[i] as Transform3D
+			xform.origin -= centroid
+			local_transforms[i] = xform
+		var label := mesh_name if emitted == 0 else "%s_%d" % [mesh_name, emitted]
+		var instance := _add_multimesh(label, mesh, material, local_transforms, cast_shadow)
+		instance.position = centroid
+		if visibility_end > 0.0:
+			instance.visibility_range_end = visibility_end
+			instance.visibility_range_end_margin = 4.0
+		emitted += 1
 
 func _add_multimesh(mesh_name: String, mesh: Mesh, material: Material,
 		transforms: Array, cast_shadow: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MultiMeshInstance3D:
@@ -298,14 +331,14 @@ func _build_understory() -> void:
 			grass.append(Transform3D(Basis(Vector3.UP,i).scaled(Vector3.ONE*radius), p))
 			if i % 5 == 0:
 				leaves.append(Transform3D(Basis(Vector3.UP,i).scaled(Vector3(radius*2,radius,radius*2)), p))
-	_add_multimesh("Grass",_grass_mesh(),MAT_FOLIAGE,grass,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_chunked_multimesh("Grass",_grass_mesh(),MAT_FOLIAGE,grass,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,28.0)
 	var mesh := SphereMesh.new()
 	mesh.radius = 1
 	mesh.height = 2
-	mesh.radial_segments = 8
-	mesh.rings = 4
-	_add_multimesh("Undergrowth",mesh,MAT_FOLIAGE,leaves,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	_add_multimesh("Gravel",mesh,MAT_STONE,rocks,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	_add_chunked_multimesh("Undergrowth",mesh,MAT_FOLIAGE,leaves,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_add_chunked_multimesh("Gravel",mesh,MAT_STONE,rocks,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,22.0)
 
 func _grass_mesh() -> ArrayMesh:
 	var surface := SurfaceTool.new()

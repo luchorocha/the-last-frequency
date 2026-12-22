@@ -48,13 +48,31 @@ func build(parent: Node3D) -> Handles:
 		# Batching frees the original meshes, which would strip the saved props
 		# from the scene file when the editor saves. Keep every mesh selectable.
 		# Finish static geometry before adding any removable or moving props.
-		var surfaces: Array[MeshInstance3D] = []
+		# Partition static geometry by room zone so occlusion and frustum culling
+		# can skip unseen rooms in both the main and shadow passes.
+		var zone_meshes: Dictionary = {}
 		for mesh in chapter.find_children("*", "MeshInstance3D", true, false):
 			if not mesh.is_queued_for_deletion() and not mesh.is_in_group("no_batch"):
-				surfaces.append(mesh)
-		StaticMeshBatcher.batch_meshes(chapter, surfaces, "BatchedChapterOne")
+				var zone := _mesh_zone((mesh as MeshInstance3D).global_position)
+				if not zone_meshes.has(zone):
+					var bucket: Array[MeshInstance3D] = []
+					zone_meshes[zone] = bucket
+				(zone_meshes[zone] as Array[MeshInstance3D]).append(mesh as MeshInstance3D)
+		for zone: String in zone_meshes:
+			StaticMeshBatcher.batch_meshes(chapter, zone_meshes[zone] as Array[MeshInstance3D], "Batched" + zone)
 	_build_props()
 	return house
+
+func _mesh_zone(p: Vector3) -> String:
+	if p.x < -3.15:
+		return "Workshop"
+	if p.x > 3.15:
+		return "Service"
+	if p.z < -7.5:
+		return "Study"
+	if p.x < 1.25:
+		return "Kitchen"
+	return "Hall"
 
 func _build_props() -> void:
 	var clock := _add_prop("Clock", Vector3(-2.69, 2.05, .85), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
@@ -189,7 +207,7 @@ func _build_workshop() -> void:
 			Layout.KITCHEN.position.y, kitchen_jamb)
 	_doorway("Kitchen west", Vector3(area.end.x + .125, 0, Layout.WORKSHOP_KITCHEN_Z),
 			Vector3.BACK, kitchen_jamb, Layout.KITCHEN.end.y, .25)
-	_add_practical_light(Vector3(center.x, 2.55, center.y), "other")
+	_add_practical_light(Vector3(center.x, 2.55, center.y), "other", 3.9)
 
 func _build_wings() -> void:
 	_slab("Hall",Layout.HALL.grow_side(SIDE_LEFT,.15))
@@ -247,10 +265,11 @@ func _build_wings() -> void:
 			_add_box_visual(chapter,"Journal",pos,Vector3(.13,h,.12),[MAT_WOOD,MAT_PAPER,MAT_OUTDOOR_WOOD][(book+shelf)%3])
 		_add_box_visual(chapter,"Shelf",Vector3(-1.64,.08+shelf*.47,-9.32),Vector3(.19,.04,2.25),MAT_WOOD)
 	for p in [Vector3(-1.8,2.55,-4), Vector3(.1,2.55,-6.4)]:
-		_add_practical_light(p,"kitchen")
-	_add_practical_light(Vector3(2.15,2.55,-6.4),"hall")
-	for p in [Vector3(-.7,2.55,-10), Vector3(1.85,2.55,-9), Vector3(4.4,2.55,-6.5)]:
-		_add_practical_light(p,"other")
+		_add_practical_light(p,"kitchen",3.8)
+	_add_practical_light(Vector3(2.15,2.55,-6.4),"hall",3.8)
+	for p in [Vector3(-.7,2.55,-10), Vector3(1.85,2.55,-9)]:
+		_add_practical_light(p,"other",3.8)
+	_add_practical_light(Vector3(4.4,2.55,-6.5),"other",4.8)
 
 func _box_mesh(size: Vector3) -> ArrayMesh:
 	var key := Vector3(snappedf(size.x, 0.0005), snappedf(size.y, 0.0005), snappedf(size.z, 0.0005))
@@ -270,16 +289,16 @@ func _box(n: String, p: Vector3, s: Vector3, material: Material) -> void:
 		body.add_child(occluder)
 	var collision:=CollisionShape3D.new(); var shape:=BoxShape3D.new(); shape.size=s; collision.shape=shape; body.add_child(collision); chapter.add_child(body)
 
-func _add_practical_light(p: Vector3, zone: String) -> void:
+func _add_practical_light(p: Vector3, zone: String, reach: float = 3.8) -> void:
 	var light:=OmniLight3D.new()
 	light.position=p
 	light.light_color=Color(1.0,.69,.42)
 	light.light_energy=0.0
-	light.omni_range=4.6
+	light.omni_range=reach
 	light.omni_attenuation=1.35
 	light.distance_fade_enabled=true
-	light.distance_fade_begin=9.0
-	light.distance_fade_length=3.0
+	light.distance_fade_begin=6.5
+	light.distance_fade_length=2.5
 	light.shadow_enabled=false
 	light.add_to_group("graphics_quality_light")
 	chapter.add_child(light)
@@ -492,7 +511,8 @@ func _add_cylinder(parent: Node, node_name: String, pos: Vector3, radius: float,
 		color: Color, rotation: Vector3 = Vector3.ZERO, metallic: float = 0.0,
 		surface_material: Material = null) -> MeshInstance3D:
 	var instance := MeshInstance3D.new(); instance.name=node_name; instance.position=pos; instance.rotation=rotation
-	instance.mesh=_cylinder_mesh(radius,height,16)
+	var segments := 8 if radius <= 0.025 else (12 if radius <= 0.06 else 16)
+	instance.mesh=_cylinder_mesh(radius,height,segments)
 	instance.material_override=surface_material if surface_material != null else _mat(color,.7,metallic)
 	if radius <= 0.03 or height <= 0.015:
 		instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -509,7 +529,7 @@ func _cylinder_mesh(radius: float, height: float, segments: int) -> CylinderMesh
 	var key := "%.4f:%.4f:%d" % [radius,height,segments]
 	if not _cylinder_cache.has(key):
 		var mesh := CylinderMesh.new()
-		mesh.top_radius=radius; mesh.bottom_radius=radius; mesh.height=height; mesh.radial_segments=segments
+		mesh.top_radius=radius; mesh.bottom_radius=radius; mesh.height=height; mesh.radial_segments=segments; mesh.rings=1
 		_cylinder_cache[key]=mesh
 	return _cylinder_cache[key] as CylinderMesh
 
@@ -639,7 +659,7 @@ func _build_kitchen_dressing() -> void:
 	_add_cylinder(mug,"Coffee",Vector3(0,.105,0),.043,.004,Color(.12,.085,.052))
 	_add_cylinder(mug,"GlazedRim",Vector3(0,.107,0),.054,.009,Color(.57,.49,.36),Vector3.ZERO,.08)
 	var plate := MeshInstance3D.new(); plate.name="ChippedPlate"; plate.position=Layout.TABLE + Vector3(-.4,.822,.3)
-	var plate_mesh := CylinderMesh.new(); plate_mesh.top_radius=.14; plate_mesh.bottom_radius=.14; plate_mesh.height=.018; plate_mesh.radial_segments=24
+	var plate_mesh := CylinderMesh.new(); plate_mesh.top_radius=.14; plate_mesh.bottom_radius=.14; plate_mesh.height=.018; plate_mesh.radial_segments=16; plate_mesh.rings=1
 	plate.mesh=plate_mesh; plate.material_override=_mat(Color(.45,.41,.34),.83); chapter.add_child(plate)
 	for i in 5:
 		_add_sphere(chapter,"BreadCrumb%d"%i,Layout.TABLE + Vector3(-.36+float(i%3)*.035,.833,.28+float(i/3)*.035),.5,Color(.36,.22,.11),Vector3(.008,.003,.006))

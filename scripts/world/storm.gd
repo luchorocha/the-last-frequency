@@ -33,6 +33,7 @@ var next_flash := randf_range(6.0, 10.0)
 var flash_left := 0.0
 var thunder_delay := 0.0
 var next_creak := randf_range(10.0, 18.0)
+var _last_flash := -1.0
 
 func _set_roof(parameter: StringName, bounds: Rect2) -> void:
 	materials[0].set_shader_parameter(parameter, Vector4(bounds.position.x, bounds.position.y,
@@ -134,9 +135,12 @@ func _update_lightning(delta: float, quiet: bool) -> void:
 		lightning.visible = lightning.light_energy > 0.0
 		environment.background_energy_multiplier = sky_energy * (1.0 + 5.0 * flash)
 		environment.fog_light_energy = fog_energy * (1.0 + 2.8 * flash)
+	var update_flash := not is_equal_approx(flash, _last_flash)
+	_last_flash = flash
 	for i in materials.size():
 		materials[i].set_shader_parameter("elapsed", elapsed + i * 6.7)
-		materials[i].set_shader_parameter("flash", flash)
+		if update_flash:
+			materials[i].set_shader_parameter("flash", flash)
 
 func _lightning_exposure() -> float:
 	# On Low, walls cannot cast shadows. Only admit light from openings

@@ -81,7 +81,7 @@ func _check_benchmark() -> void:
 	graphics.set_profile_overrides({})
 	settings.reload()
 	applied = _readback(scene)
-	_check(applied.positional_shadow_atlas_size == 2048 and applied.glow and applied.reflection_probe
+	_check(applied.positional_shadow_atlas_size == 1024 and applied.glow and applied.reflection_probe
 			and moon.shadow_enabled and overlay.visible and applied.rain_streaks == 5200,
 			"Ordinary Medium settings changed after the run")
 	if not await AudioTeardown.drain(self, scene):

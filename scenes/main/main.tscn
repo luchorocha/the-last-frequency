@@ -81,7 +81,7 @@ volumetric_fog_albedo = Color(0.62, 0.68, 0.8, 1)
 volumetric_fog_emission = Color(0, 0, 0, 1)
 volumetric_fog_emission_energy = 0.0
 volumetric_fog_anisotropy = 0.42
-volumetric_fog_length = 22.0
+volumetric_fog_length = 16.0
 volumetric_fog_detail_spread = 1.5
 volumetric_fog_ambient_inject = 0.08
 volumetric_fog_gi_inject = 0.0
@@ -102,6 +102,8 @@ emission_energy_multiplier = 4.0
 [sub_resource type="SphereMesh" id="SphereMesh_corridor_bulb"]
 radius = 0.035
 height = 0.07
+radial_segments = 10
+rings = 4
 
 [node name="Main" type="Node3D"]
 
@@ -167,7 +169,7 @@ shadow_bias = 0.05
 shadow_normal_bias = 1.2
 shadow_blur = 1.2
 directional_shadow_mode = 0
-directional_shadow_max_distance = 28.0
+directional_shadow_max_distance = 20.0
 directional_shadow_fade_start = 0.7
 directional_shadow_pancake_size = 20.0
 
@@ -192,11 +194,11 @@ light_color = Color(1, 0.7, 0.42, 1)
 light_energy = 1.25
 light_specular = 0.2
 light_volumetric_fog_energy = 0.8
-omni_range = 5.7
+omni_range = 4.2
 omni_attenuation = 1.45
 distance_fade_enabled = true
-distance_fade_begin = 9.0
-distance_fade_length = 3.0
+distance_fade_begin = 8.0
+distance_fade_length = 2.5
 
 [node name="CorridorBulb" type="MeshInstance3D" parent="LightingRig"]
 position = Vector3(2.15, 2.65, -3.4)

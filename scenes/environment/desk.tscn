@@ -20,6 +20,8 @@ size = Vector3(0.02, 0.14, 0.58)
 top_radius = 0.022
 bottom_radius = 0.022
 height = 0.03
+radial_segments = 12
+rings = 1
 
 [sub_resource type="BoxShape3D" id="BoxShape_desk"]
 size = Vector3(0.64, 0.78, 1.4)
