@@ -75,7 +75,8 @@ func _mesh_zone(p: Vector3) -> String:
 	return "Hall"
 
 func _build_props() -> void:
-	var clock := _add_prop("Clock", Vector3(-2.69, 2.05, .85), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
+	var entry_desk := chapter.get_node("../Desk") as StaticBody3D
+	var clock := _add_prop("Clock", Vector3(-2.69, 2.05, entry_desk.position.z), "Examinar el reloj", "El reloj está detenido. La casa parece llevar mucho tiempo sin electricidad.", "hall_explored")
 	clock.rotation.y = PI
 	house.family_photographs_body = _add_prop("Family photographs", Vector3(2.88, 1.55, -5.15), "Examinar la foto familiar", "", "photographs_examined")
 	_add_prop("Brian photograph", Vector3(2.88, 1.55, -3.65), "Examinar la foto del río", "", "brian_photo")

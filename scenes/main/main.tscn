@@ -116,10 +116,10 @@ environment = SubResource("Environment_main")
 [node name="Room" parent="." instance=ExtResource("1_room")]
 
 [node name="Desk" parent="." instance=ExtResource("2_desk")]
-position = Vector3(-2.68, 0, 0.85)
+position = Vector3(-2.65, 0, 1.5)
 
 [node name="Chair" parent="." instance=ExtResource("3_chair")]
-position = Vector3(-1.9, 0, 0.85)
+position = Vector3(-1.95, 0, 1.5)
 rotation = Vector3(0, 1.5708, 0)
 
 [node name="Door" parent="." instance=ExtResource("4_door")]

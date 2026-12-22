@@ -55,6 +55,22 @@ func _check_door(door: StaticBody3D) -> void:
 		if not door.transform.is_equal_approx(start) or not door.interaction_text.begins_with("Abrir"):
 			errors.append(door.name + " failed to return to the jamb")
 
+func _check_entry_desk(scene: Node) -> void:
+	var desk := scene.get_node("Desk") as StaticBody3D
+	var shape := desk.get_node("CollisionShape3D") as CollisionShape3D
+	var half := (shape.shape as BoxShape3D).size / 2
+	var gap := shape.global_position.z - half.z - (Layout.WORKSHOP_ENTRY_Z + .5)
+	if gap < 1.2:
+		errors.append("Entry desk crowds the workshop door (%.2f m clear)" % gap)
+	var wall_gap := shape.global_position.x - half.x - Layout.ENTRY.position.x
+	var front_gap := Layout.ENTRY.end.y - (shape.global_position.z + half.z)
+	if wall_gap < 0 or wall_gap > .08 or front_gap < 0 or front_gap > .08:
+		errors.append("Entry desk is not tucked into the southwest corner")
+	for path in ["Chair", "ChapterOne/Clock"]:
+		var prop := scene.get_node(path) as Node3D
+		if not is_equal_approx(prop.global_position.z, desk.global_position.z):
+			errors.append(path + " is not aligned with the entry desk")
+
 func _check_window(window: StaticBody3D, space: PhysicsDirectSpaceState3D) -> void:
 	var outward := window.global_basis.x
 	var along := window.global_basis.z
@@ -88,6 +104,7 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	var space := player.get_world_3d().direct_space_state
+	_check_entry_desk(scene)
 	for room in ["Workshop", "Kitchen", "Hall", "Study"]:
 		_check_window(chapter.get_node(room + "Window"), space)
 	for area: Rect2 in [Layout.ENTRY,Layout.HALL,Layout.STUDY,Layout.KITCHEN,Layout.WORKSHOP,Layout.SERVICE]:
@@ -139,7 +156,7 @@ func _run() -> void:
 	var stations := {
 		"Workshop flashlight": Vector3(-4.35,0,-1.3),
 		"Spare fuse": Vector3(-4.35,0,-1.3), "Keys": Vector3(2,0,1),
-		"Clock": Vector3(-1.1,0,.85), "Dinner": Vector3(.64,0,-5),
+		"Clock": Vector3(-1.1,0,1.5), "Dinner": Vector3(.64,0,-5),
 		"KitchenNotebook": Vector3(.64,0,-5),
 		"Fuse box": Vector3(-1.8,0,-6.7), "Research notebook": Vector3(.45,0,-9.2),
 		"HiddenShortwaveRadio": Vector3(.65,0,-9.25),
