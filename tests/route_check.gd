@@ -82,15 +82,14 @@ func _play(shortcut: bool) -> void:
 	await _walk(Layout.DOOR, -9.2)
 	await _walk(.55, -9.2)
 	await _use(chapter.get_node("Research notebook"))
-	_message("papá")
-	_message("mamá")
-	_message("88,7")
+	await _read_note(["papá", "mamá", "03:17", "88,7 MHz"])
 	await _use(chapter.get_node("HiddenShortwaveRadio"))
 	for step in 12:
 		_check(chapter.radio_open, "Tuner closed before 88.7 MHz")
 		_press(KEY_D)
 		await physics_frame
 	_check(not chapter.radio_open, "Tuner stayed open at 88.7 MHz")
+	_check(not chapter.hidden_radio.dial_player.playing, "Tuning sound overlapped transmission")
 	_caption("marco")
 
 	await _walk(Layout.DOOR, -9.2)
@@ -158,6 +157,18 @@ func _press(code: Key) -> void:
 func _message(fragment: String) -> void:
 	var label := player.hud.message_label as Label
 	_check(label.visible and label.text.contains(fragment), "Missing message %s" % fragment)
+
+func _read_note(fragments: Array) -> void:
+	await create_timer(.6).timeout
+	var view := chapter.note_view as CanvasLayer
+	_check(view != null and view.readable and view.visible, "Note did not open")
+	var labels := view.find_children("*", "Label", true, false)
+	for fragment in fragments:
+		_check(labels.any(func(label): return label.is_visible_in_tree() and label.text.contains(fragment)),
+				"Missing note text %s" % fragment)
+	_press(KEY_E)
+	await physics_frame
+	_check(chapter.note_view == null and not paused, "Note did not close")
 
 func _caption(fragment: String) -> void:
 	var label := player.hud.caption_label as Label

@@ -14,12 +14,14 @@ const CHAPTER_TRANSMISSION = preload("res://resources/transmissions/chapter_one_
 const FAMILY_PHOTO = HouseBuilder.FAMILY_PHOTO
 const BRIAN_PHOTO = HouseBuilder.BRIAN_PHOTO
 const PHOTO_VIEW := preload("res://scenes/interactables/photo_view.tscn")
+const NOTE_VIEW := preload("res://scenes/interactables/note_view.tscn")
 
 var mixer: DialogueMixer
 var interactions: Interactions
 var sequences: Sequences
 var tuner: RadioTuner
 var photo_view: CanvasLayer
+var note_view: NoteView
 var house: HouseBuilder.Handles
 var hints: ChapterHints
 var board: FuseBoard
@@ -191,6 +193,25 @@ func _close_photo(move_frame: bool) -> void:
 func _reveal_hidden_access() -> void:
 	sequences.reveal_hidden_access()
 
+func _open_note(kind: NoteView.Kind) -> void:
+	player_body.stop_thought()
+	hud.clear_message()
+	note_view = NOTE_VIEW.instantiate()
+	add_child(note_view)
+	interactions.open(note_view.handle_input)
+	note_view.dismissed.connect(_close_note)
+	if kind == NoteView.Kind.RESEARCH:
+		note_view.revealed.connect(_read_notebook)
+	note_view.display(kind)
+
+func _read_notebook() -> void:
+	if state.read_notebook():
+		hints.read_research()
+
+func _close_note() -> void:
+	note_view = null
+	interactions.close()
+
 func handle_prop(key: String, _prompt: String, line: String) -> void:
 	if state.chapter_completed or interactions.active:
 		return
@@ -211,13 +232,8 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 			line = "Un fusible de repuesto. El filamento está intacto."
 		"research_note_read":
 			state.visit_study()
-			if not state.first_warning_heard:
-				line = "Reconozco la letra de los dos. Con esta luz apenas distingo las cifras."
-			elif state.read_notebook():
-				hints.read_research()
-				return
-			else:
-				line = "Dos fechas distintas. La misma hora y la misma señal. 03:17 — 88,7 MHz."
+			_open_note(NoteView.Kind.RESEARCH if state.first_warning_heard else NoteView.Kind.DARK)
+			return
 		"photographs_examined", "brian_photo":
 			_inspect_photo(key == "photographs_examined")
 			return

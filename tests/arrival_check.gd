@@ -129,6 +129,13 @@ func _run() -> void:
 	player.hud.set_interaction_prompt("")
 	_check(not hud.prompt_label.text.contains("linterna"), "Flashlight hint lingered after power returned")
 	chapter.handle_prop("research_note_read","","")
+	await _frames(34)
+	var close := InputEventAction.new()
+	close.action = "cancel"
+	close.pressed = true
+	root.push_input(close)
+	close.pressed = false
+	root.push_input(close)
 	var flash := player.get_node("CameraPivot/Camera3D/Flashlight")
 	chapter.get_node("Workshop flashlight").interact(player)
 	_check(not flash.visible, "Pickup turned the flashlight on")

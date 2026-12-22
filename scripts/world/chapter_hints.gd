@@ -104,7 +104,6 @@ func _think(key: String, priority := PlayerHud.Caption.THOUGHT) -> bool:
 
 func read_research() -> void:
 	_think("parents")
-	hud.show_message("Apuntes de papá y mamá\n«03:17 — 88,7 MHz» · «Otra vez a las 03:17 — 88,7 MHz»", 9.0)
 
 func _update_house_guidance() -> void:
 	if state.flashlight_found or state.powered:

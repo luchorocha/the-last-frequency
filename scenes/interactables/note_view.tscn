@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/note_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://scripts/interactables/note_paper.gd" id="2_paper"]
+
+[node name="NoteView" type="CanvasLayer"]
+layer = 15
+script = ExtResource("1_view")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.016, 0.014, 0.012, 0.86)
+
+[node name="Page" type="Control" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -460.0
+offset_top = -204.0
+offset_right = 460.0
+offset_bottom = 236.0
+pivot_offset = Vector2(460, 220)
+script = ExtResource("2_paper")
+
+[node name="Ink" type="Control" parent="Page"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Footer" type="Control" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -592.0
+offset_top = 258.0
+offset_right = 592.0
+offset_bottom = 344.0
+
+[node name="Context" type="Label" parent="Footer"]
+anchor_right = 1.0
+offset_bottom = 36.0
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="Label" parent="Footer"]
+anchor_right = 1.0
+offset_top = 44.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(0.8, 0.77, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1

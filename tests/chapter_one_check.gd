@@ -32,9 +32,13 @@ func _run() -> void:
 			_check(chapter.photo_view.get_node("Caption").text.contains("tinta"), "matching drawings")
 			_photo_key(KEY_ESCAPE)
 			chapter.get_node("Research notebook").interact(null)
+			await create_timer(.6).timeout
 			_check(not chapter.flags.photographs_examined and not chapter.flags.research_note_read, "early exploration")
+			_check(chapter.note_view.readable and chapter.note_view.context.text.contains("luz")
+					and not _has_text(chapter.note_view, "88,7"), "early notebook exposed frequency")
 			chapter._process(90)
 			_check(chapter.hint_level == 0, "reading suppressed hints")
+			_photo_key(KEY_ESCAPE)
 		await create_timer(10).timeout
 		chapter.get_node("Fuse box").interact(null)
 		_check(not chapter.flags.power_restored, "missing fuse")
@@ -68,7 +72,10 @@ func _run() -> void:
 		_check(hud.caption_label.text == "No deberías haber vuelto.", "first warning")
 		await create_timer(2.9).timeout
 		chapter.get_node("Research notebook").interact(null)
-		_check(hud.active_message_text.contains("mamá") and hud.active_message_text.contains("88,7"), "parents and frequency")
+		await create_timer(.6).timeout
+		_check(chapter.note_view.readable and _has_text(chapter.note_view, "mamá")
+				and _has_text(chapter.note_view, "88,7"), "parents and frequency")
+		_photo_key(KEY_ENTER)
 		chapter.on_hidden_radio_interacted()
 		_check(chapter.radio_open, "tuner unlocked")
 		chapter.tuned_frequency = 88.7
@@ -102,6 +109,9 @@ func _run() -> void:
 
 func _check(condition: bool, detail: String) -> void:
 	if not condition: errors.append(detail)
+
+func _has_text(view: CanvasLayer, fragment: String) -> bool:
+	return view.find_children("*", "Label", true, false).any(func(label): return label.text.contains(fragment))
 
 func _photo_key(code: Key) -> void:
 	var event := InputEventKey.new()

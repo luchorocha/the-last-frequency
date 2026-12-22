@@ -75,6 +75,8 @@ func _run() -> void:
 	_check(Input.mouse_mode == cursor and crosshair.visible and player.hud.prompt_label.visible,
 			"Cursor or prompts changed")
 	chapter.get_node("Research notebook").interact(player)
+	await create_timer(.6).timeout
+	_press(KEY_E)
 	chapter.hidden_radio.interact(player)
 	player.stop_thought()
 	chapter.hidden_radio.voice_player.stop()
