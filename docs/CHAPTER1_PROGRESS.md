@@ -8,7 +8,8 @@ El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) de
 
 - [x] **Foundation (F1–F3).** Pruebas aisladas, mediciones y separación de responsabilidades del capítulo. [Informe de validación](FOUNDATION_VALIDATION.md).
 - [x] **0.2 · R1.** Controles, audio, subtítulos y ayudas contextuales.
-- [ ] **Siguiente commit · [R2a](EPISODE_1_ROADMAP.md#r2).** Ampliar los datos de la llamada de 88,7 MHz y probar que conserva sus requisitos. El cuaderno sigue siendo obligatorio hasta R3.
+- [x] **0.2 · R2a.** La transmisión de 88,7 MHz incluye el audio y los tiempos de sus tres frases.
+- [ ] **Siguiente commit · [R2b](EPISODE_1_ROADMAP.md#r2).** Representar el dial en décimas enteras de 875 a 900 antes de agregar la selección de estaciones. El cuaderno sigue siendo obligatorio hasta R3.
 
 Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren el cuaderno. Queda probar con una persona sin guía, escuchar las voces en contexto y [grabar la pista del armario](../VOICES.md).
 
@@ -42,7 +43,7 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 
 - [x] Completar [R1](EPISODE_1_ROADMAP.md#radio) con controles contextuales, mezcla de voces y ambiente, subtítulos independientes y ayudas que respetan la pausa y las inspecciones.
 - [x] Reproducir un clic y una ráfaga de interferencia por cada paso del dial. Variar el sonido y el indicador con la cercanía a la señal.
-- [ ] **R2a.** Asociar a cada transmisión su audio, subtítulos con tiempos, ancho de recepción, tiempo de espera y notas internas.
+- [x] **R2a.** Asociar a cada transmisión su audio, subtítulos con tiempos, ancho de recepción, tiempo de espera y notas internas.
 - [ ] **R2b.** Seleccionar estaciones por cercanía y prioridad. Permitir pasar por 88,7 MHz sin activar la llamada de inmediato.
 - [ ] **R2c.** Acercar la cámara al receptor y sincronizar perilla, aguja, escala e indicador con el dial. Conservar la frecuencia al salir.
 - [ ] **R2d.** Mezclar estática continua, fragmentos de voz y señal limpia según la recepción.
@@ -97,6 +98,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-22 | R2a · Llamada de 88,7 MHz | Pasaron las 13 suites tras `71500b4`. Se conservaron el texto completo, la grabación, los requisitos y la reproducción única. Ambos recorridos terminaron en 2821 y 2618 cuadros, sin recuperaciones. | [Datos](../tests/foundation_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Recorridos](../tests/route_check.gd) |
 | 2026-12-22 | Base para R2 | Pasaron las 13 suites de Godot desde una importación limpia de `23f1749`. La intro se probó completa, al omitir durante la locución y al omitir en el primer cuadro. | [Pruebas](../tools/test.sh) · [Intro](../tests/intro_voice_check.gd) |
 | 2026-12-22 | Cinemática y texturas | Con Vulkan, omitir en el primer cuadro permitió caminar 2,60 m en el patio. Al retirar una textura de la caché en una copia de prueba, el menú identificó el archivo y evitó cargar la casa incompleta. | [Cinemática](../tests/intro_voice_check.gd) · [Materiales](../tests/graphics_check.gd) |
 | 2026-12-22 | Puertas de servicio | Los dos recorridos a 60 Hz terminaron sin recuperaciones. Pasillo con audio en 2821 cuadros (47,02 s) y taller en silencio en 2618 (43,63 s). | [Casa](../tests/house_check.gd) · [Recorridos](../tests/route_check.gd) |
