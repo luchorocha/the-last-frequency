@@ -107,6 +107,13 @@ func _run() -> void:
 	_check_entry_desk(scene)
 	for room in ["Workshop", "Kitchen", "Hall", "Study"]:
 		_check_window(chapter.get_node(room + "Window"), space)
+	# Query the capsule's travel fraction directly. At the exact joint of a
+	# wall and a door, test_move can miss the contact when resolving a slide.
+	var body := player.get_node("CollisionShape3D") as CollisionShape3D
+	var sweep := PhysicsShapeQueryParameters3D.new()
+	sweep.shape = body.shape
+	sweep.exclude = [player.get_rid()]
+	sweep.collision_mask = player.collision_mask
 	for area: Rect2 in [Layout.ENTRY,Layout.HALL,Layout.STUDY,Layout.KITCHEN,Layout.WORKSHOP,Layout.SERVICE]:
 		for ix in roundi(area.size.x*5):
 			for iz in roundi(area.size.y*5):
@@ -119,32 +126,29 @@ func _run() -> void:
 						errors.append("Missing slab at %s" % segment[0])
 		# Probe each edge and both corners with the real player capsule.
 		for normal: Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+			sweep.motion = Vector3(normal.x, 0, normal.y) * .8
 			var tangent := normal.orthogonal()
 			var length := absf(tangent.dot(area.size))
 			for i in ceili(length*10)+1:
 				var offset := clampf(i*.1,.31,length-.31)-length/2
 				var q: Vector2 = area.get_center()+normal*(absf(normal.dot(area.size))/2-.4)+tangent*offset
-				var end: Vector2 = q+normal*.78
-				# Only the public openings may connect adjacent rooms.
-				var crossing := (q+end)*.5
-				if normal.x != 0 and absf(crossing.x+3.125)<.16 and (
-						absf(q.y-Layout.WORKSHOP_ENTRY_Z)<.5 or absf(q.y-Layout.WORKSHOP_KITCHEN_Z)<.5):
-					continue
-				if normal.x != 0 and absf(crossing.x-1.275)<.1 and absf(q.y+4.9)<.5:
-					continue
-				if normal.y != 0 and absf(q.x-2.15)<.5 and (absf(crossing.y+2.375)<.16 or absf(crossing.y+7.575)<.1):
-					continue
+				# Every doorway starts closed, including both ends of the workshop.
 				var y := clampf((4.4-q.x)*.4,-.8,0) if area == Layout.SERVICE else 0.0
-				var pose := Transform3D(Basis.IDENTITY,Vector3(q.x,y+.03,q.y))
-				if not player.test_move(pose,Vector3(normal.x,0,normal.y)*.8):
+				sweep.transform = body.transform.translated(Vector3(q.x, y+.03, q.y))
+				if space.cast_motion(sweep)[0] >= 1.0:
 					errors.append("Unsealed edge %s" % q)
-	for path in ["Door", "KitchenDoor", "StudyDoor"]:
+	for path in ["Door", "KitchenDoor", "StudyDoor", "WorkshopEntryDoor", "WorkshopKitchenDoor"]:
 		await _check_door(scene.get_node(path))
 	# Walk the shortcut both ways with the hall doors shut and recovery off.
 	player.position = Vector3(-1.2, 0, Layout.WORKSHOP_ENTRY_Z)
+	await physics_frame
+	_use_door(scene.get_node("WorkshopEntryDoor"))
+	await create_timer(.55).timeout
 	await _walk("move_left", 49)
 	if player.position.x > -3.7: errors.append("Entry to workshop blocked")
 	await _walk("move_forward", 45)
+	_use_door(scene.get_node("WorkshopKitchenDoor"))
+	await create_timer(.55).timeout
 	await _walk("move_right", 38)
 	if player.position.x < -2.6: errors.append("Workshop to kitchen blocked")
 	await _walk("move_left", 38)

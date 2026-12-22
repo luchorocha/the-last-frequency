@@ -38,6 +38,9 @@ func _play(shortcut: bool) -> void:
 	await create_timer(.6).timeout
 	await _walk(Layout.DOOR, .1)
 	await _walk(Layout.DOOR, Layout.WORKSHOP_ENTRY_Z)
+	await _walk(-1.8, Layout.WORKSHOP_ENTRY_Z)
+	await _use(current_scene.get_node("WorkshopEntryDoor"))
+	await create_timer(.6).timeout
 	await _walk(-4.35, Layout.WORKSHOP_ENTRY_Z)
 	var light := player.camera_pivot.flashlight as SpotLight3D
 	_check(not light.visible and not chapter.state.flashlight_found, "Inherited flashlight")
@@ -53,6 +56,8 @@ func _play(shortcut: bool) -> void:
 
 	if shortcut:
 		await _walk(-4.35, Layout.WORKSHOP_KITCHEN_Z)
+		await _use(current_scene.get_node("WorkshopKitchenDoor"))
+		await create_timer(.6).timeout
 		await _walk(-2.31, Layout.WORKSHOP_KITCHEN_Z)
 		await _walk(-2.31, -6.6)
 	else:
