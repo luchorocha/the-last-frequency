@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactables/radio.gd" id="1_radio"]
 [ext_resource type="Script" path="res://scripts/world/uv_box_auto.gd" id="2_uv"]
@@ -6,6 +6,7 @@
 [ext_resource type="Material" path="res://materials/fabric.tres" id="4_fabric"]
 [ext_resource type="Material" path="res://materials/brass.tres" id="5_brass"]
 [ext_resource type="AudioStream" path="res://assets/audio/radio_call.wav" id="6_voice"]
+[ext_resource type="AudioStream" path="res://assets/audio/controls/dial.wav" id="7_dial"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.36, 0.22, 0.14)
@@ -197,6 +198,13 @@ surface_material_override/0 = ExtResource("5_brass")
 bus = &"Effects"
 position = Vector3(0, 0.15, 0.1)
 unit_size = 6.0
+
+[node name="DialPlayer" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("7_dial")
+bus = &"Effects"
+position = Vector3(0, 0.15, 0.1)
+unit_size = 2.0
+max_polyphony = 2
 
 [node name="VoicePlayer" type="AudioStreamPlayer3D" parent="."]
 bus = &"Dialogue"

@@ -1,8 +1,12 @@
+@tool
 class_name Room
 extends Node3D
 ## Room shell built from native box primitives in _ready(): floor, ceiling,
 ## the facade, hall doorway and two window openings. Meshes use metre-scaled UVs and the
 ## shared material library; collision stays simple box shapes.
+##
+## Marked @tool so the shell also exists while editing. The children it adds
+## have no owner, so saving the scene never writes them into the file.
 
 const MAT_FLOOR := preload("res://materials/floor_wood.tres")
 const MAT_WALL := preload("res://materials/plaster_wall.tres")
@@ -28,6 +32,8 @@ const doorway_height := 2.1
 @export var window_top: float = 2.2
 
 func _ready() -> void:
+	if Engine.is_editor_hint() and has_node("Floor"):
+		return  # A tool script can re-run _ready; the shell is already there.
 	_build_shell()
 	_add_trim()
 	StaticMeshBatcher.batch_meshes(self, _shell_visuals, "BatchedRoomShell")

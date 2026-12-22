@@ -36,7 +36,16 @@ def select(t, noise):
     return contact(t, 385, noise) + .72 * contact(t-.044, 770, noise)
 
 
+def dial(t, noise):
+    # Short contact, then a fading sweep through interference.
+    sweep = sin(tau * (1250*t - 1780*t*t) + .42 * sin(tau*33*t))
+    hiss = noise * (.86 + .14*sin(tau*64*t))
+    envelope = (1 - exp(-240*t)) * exp(-13*t)
+    return .54 * contact(t, 570, noise) + envelope * (.48*hiss + .14*sweep)
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     render("menu_move", .068, lambda t, n: contact(t, 840, n), .28)
     render("menu_select", .134, select, .42)
+    render("dial", .245, dial, .50)

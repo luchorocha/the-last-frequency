@@ -42,12 +42,15 @@ var generated_materials: Dictionary = {}
 func build(parent: Node3D) -> Handles:
 	chapter = parent
 	_build_wings()
-	# Finish static geometry before adding any removable or moving props.
-	var surfaces: Array[MeshInstance3D] = []
-	for mesh in chapter.find_children("*", "MeshInstance3D", true, false):
-		if not mesh.is_queued_for_deletion() and not mesh.is_in_group("no_batch"):
-			surfaces.append(mesh)
-	StaticMeshBatcher.batch_meshes(chapter, surfaces, "BatchedChapterOne")
+	if not Engine.is_editor_hint():
+		# Batching frees the original meshes, which would strip the saved props
+		# from the scene file when the editor saves. Keep every mesh selectable.
+		# Finish static geometry before adding any removable or moving props.
+		var surfaces: Array[MeshInstance3D] = []
+		for mesh in chapter.find_children("*", "MeshInstance3D", true, false):
+			if not mesh.is_queued_for_deletion() and not mesh.is_in_group("no_batch"):
+				surfaces.append(mesh)
+		StaticMeshBatcher.batch_meshes(chapter, surfaces, "BatchedChapterOne")
 	_build_props()
 	return house
 

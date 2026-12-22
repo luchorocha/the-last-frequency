@@ -87,12 +87,17 @@ func _run() -> void:
 	_check(viewport.encloses(panel.get_global_rect())
 			and panel.get_global_rect().get_center().distance_to(viewport.get_center()) <= 1.0,
 			"Tuner must be fully visible and centered")
+	var dial := chapter.hidden_radio.dial_player as AudioStreamPlayer3D
+	_press(KEY_LEFT)
+	_check(not dial.playing and dial.bus == &"Effects", "Sound on open or blocked dial step")
 	_press(KEY_RIGHT)
-	_check(is_equal_approx(chapter.tuned_frequency, 87.6), "Right arrow did not tune")
+	_check(is_equal_approx(chapter.tuned_frequency, 87.6) and dial.playing, "Right arrow did not tune audibly")
+	var pitch := dial.pitch_scale
 	_press(KEY_A)
-	_check(is_equal_approx(chapter.tuned_frequency, 87.5), "A did not tune back")
+	_check(is_equal_approx(chapter.tuned_frequency, 87.5) and dial.playing and pitch != dial.pitch_scale,
+			"A did not tune back audibly")
 	_press(KEY_ENTER)
-	_check(not chapter.radio_open and not paused, "Confirm did not close the tuner")
+	_check(not chapter.radio_open and not paused and not dial.playing, "Confirm did not silence and close tuner")
 	var alternate := InputEventKey.new()
 	alternate.keycode = KEY_K
 	InputMap.action_erase_events("tune_right")
@@ -103,9 +108,14 @@ func _run() -> void:
 	_check(is_equal_approx(chapter.tuned_frequency, 87.5), "Old key still tuned the radio")
 	_press(KEY_K)
 	_press(KEY_ESCAPE)
-	_check(not chapter.radio_open and not paused and focus.has_focus(), "Esc also opened pause")
+	_check(not chapter.radio_open and not paused and focus.has_focus() and not dial.playing, "Esc left tuner active")
 	chapter.hidden_radio.interact(player)
-	_check(is_equal_approx(chapter.tuned_frequency, 87.6), "Dial was reset on re-open")
+	_check(is_equal_approx(chapter.tuned_frequency, 87.6) and not dial.playing, "Dial changed on re-open")
+	_press(KEY_K)
+	var distant_level := dial.volume_db
+	for i in 8:
+		_press(KEY_K)
+	_check(dial.playing and dial.volume_db < distant_level and dial.pitch_scale < pitch, "Static ignored proximity")
 	var previous: ChapterState = chapter.state
 	# Unload with a modal still active, then start a second playthrough.
 	change_scene_to_file("res://scenes/main/arrival.tscn")

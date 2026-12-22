@@ -21,13 +21,15 @@ func _ready() -> void:
 		slider.value_changed.connect(_tick.unbind(1))
 
 func _watch(control: Control) -> void:
-	control.mouse_entered.connect(func():
-		_hovered = control
-		_tick()
+	# Layout can place a new control under an idle cursor. Only count motion.
+	control.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseMotion and not event.relative.is_zero_approx() and _hovered != control:
+			_hovered = control
+			_tick()
 	)
 	control.mouse_exited.connect(func(): _hovered = null)
 	control.focus_entered.connect(func():
-		if control != _hovered:
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			# A selection can also focus the first control in another panel.
 			_tick.call_deferred()
 	)

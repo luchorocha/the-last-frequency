@@ -79,6 +79,7 @@ func _check_menu() -> void:
 	var sounds := menu.sounds as AudioStreamPlayer
 	_check(not sounds.playing and sounds.bus == &"Effects", "Menu made noise while loading settings")
 	await process_frame
+	_check(not sounds.playing, "Idle cursor triggered navigation")
 	_tap(KEY_DOWN)
 	await process_frame
 	_check(menu.settings_button.has_focus() and sounds.playing and sounds.stream == sounds.MOVE,
@@ -86,8 +87,16 @@ func _check_menu() -> void:
 	sounds.stop()
 	var pointer := InputEventMouseMotion.new()
 	pointer.position = menu.settings_button.get_global_rect().get_center()
+	pointer.relative = Vector2(0, 15)
 	root.push_input(pointer, true)
 	_check(sounds.playing and sounds.stream == sounds.MOVE, "Missing pointer navigation sound")
+	_tap(KEY_UP)
+	await process_frame
+	sounds.stop()
+	_tap(KEY_DOWN)
+	await process_frame
+	_check(sounds.playing and sounds.stream == sounds.MOVE,
+			"Stationary pointer silenced keyboard selection underneath it")
 	var click := InputEventMouseButton.new()
 	click.position = pointer.position
 	click.button_index = MOUSE_BUTTON_LEFT

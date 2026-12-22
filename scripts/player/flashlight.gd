@@ -13,8 +13,11 @@ signal toggled
 var startup := 1.0
 
 func _ready() -> void:
-	hide()
-	set_process_unhandled_input(false)
+	## The scene owns the starting state: player.tscn ships the light hidden,
+	## so Brian has not found the flashlight yet and F stays dead until the
+	## workshop pickup calls equip(). Tick Visible in the inspector to start
+	## the game with it already equipped.
+	set_process_unhandled_input(visible)
 	var graphics := get_node_or_null("/root/Graphics")
 	if graphics != null:
 		apply_quality_profile(graphics.get("profile"))

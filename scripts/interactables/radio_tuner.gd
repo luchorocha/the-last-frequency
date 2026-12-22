@@ -43,6 +43,7 @@ func open(receiver: Radio, transmission: RadioTransmission) -> void:
 	refresh()
 
 func handle_input(event: InputEvent) -> bool:
+	var previous := frequency
 	if event.is_action_pressed("tune_left"):
 		frequency = maxf(87.5, frequency - 0.1)
 	elif event.is_action_pressed("tune_right"):
@@ -52,10 +53,11 @@ func handle_input(event: InputEvent) -> bool:
 		return true
 	else:
 		return false
-	refresh()
+	if not is_equal_approx(frequency, previous):
+		refresh(true)
 	return true
 
-func refresh() -> void:
+func refresh(adjusted := false) -> void:
 	if not visible:
 		return
 	radio.set_frequency(frequency)
@@ -67,3 +69,5 @@ func refresh() -> void:
 	readout.text = "%.1f MHz   •   %s" % [frequency, "SEÑAL" if in_range else reception]
 	if in_range:
 		locked.emit()
+	elif adjusted:
+		radio.play_dial_step(frequency, strength)

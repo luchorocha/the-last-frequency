@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 ## Coordinate prop interactions, progression and the connected level.
 
@@ -54,6 +55,9 @@ var reveal: Camera3D:
 	get: return sequences.reveal
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		_build_editor_preview()
+		return
 	add_to_group("chapter_progression")
 	house = HouseBuilder.new().build(self)
 	mixer = DialogueMixer.new([player_body.get_node("ThoughtVoice"), hidden_radio.voice_player])
@@ -79,11 +83,22 @@ func _ready() -> void:
 	if Layout.inside(player_body.position):
 		_enter_house()
 
+func _build_editor_preview() -> void:
+	## Editor only: assemble the level so props can be placed against real
+	## geometry. Interactive state (mixer, hints, tuner, board) stays untouched,
+	## and the nodes below are created without an owner, so a save never
+	## writes them into the scene file.
+	if has_node("Hall floor"):
+		return  # The tool script can re-run _ready; the level exists already.
+	house = HouseBuilder.new().build(self)
+
 func _enter_house() -> void:
 	state.enter_house()
 	hints.on_entry.call_deferred()
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if not entered_house:
 		hints.arrival_guidance(delta)
 		return
@@ -123,6 +138,7 @@ func on_hidden_radio_interacted() -> void:
 		tuner.open(hidden_radio, CHAPTER_TRANSMISSION)
 
 func _close_radio() -> void:
+	hidden_radio.dial_player.stop()
 	tuner.hide()
 	interactions.close()
 
@@ -135,6 +151,8 @@ func _receive_call() -> void:
 		_close_radio()
 
 func _physics_process(_delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if not entered_house and Layout.ENTRY.has_point(Vector2(player_body.position.x, player_body.position.z)):
 		_enter_house()
 	if not safeguards:

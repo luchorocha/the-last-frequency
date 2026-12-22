@@ -6,6 +6,7 @@ extends Interactable
 static var _cached_static_stream: AudioStreamWAV
 
 @onready var static_player: AudioStreamPlayer3D = $StaticPlayer
+@onready var dial_player: AudioStreamPlayer3D = $DialPlayer
 @onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
 @onready var power_indicator: MeshInstance3D = $UVCorrection/PowerIndicator
 @onready var tuning_window: MeshInstance3D = $UVCorrection/TuningWindow
@@ -34,6 +35,7 @@ func play_first_warning() -> void:
 
 func play_transmission(subtitles: String, voice: AudioStream = preload("res://assets/audio/radio_call.wav")) -> void:
 	_set_powered(true)
+	dial_player.stop()
 	get_tree().call_group("player_voice", "stop_thought", true)
 	static_player.play()
 	voice_player.stream = voice
@@ -92,3 +94,10 @@ func finish_start() -> void:
 
 func set_frequency(mhz: float) -> void:
 	needle.position.x = remap(mhz, 87.5, 90.0, .035, .12)
+
+func play_dial_step(mhz: float, strength: float) -> void:
+	if voice_player.playing:
+		return
+	dial_player.pitch_scale = remap(mhz, 87.5, 90.0, .96, 1.24) - .4 * strength
+	dial_player.volume_db = lerpf(-2.0, -8.0, strength)
+	dial_player.play()

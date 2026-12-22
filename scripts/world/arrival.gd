@@ -1,6 +1,10 @@
+@tool
 extends Node3D
 ## Exterior of the same house as ChapterOne. Coordinates match the entry
 ## room so the porch, the doorway slab and the lawn meet at floor level.
+##
+## Marked @tool so the yard also exists while editing. The children it adds
+## have no owner, so saving the scene never writes them into the file.
 const Layout = preload("res://scripts/world/house_layout.gd")
 const MAT_GROUND := preload("res://materials/ground.tres")
 const MAT_STONE := preload("res://materials/stone.tres")
@@ -13,6 +17,8 @@ const MAT_FOLIAGE := preload("res://materials/foliage.tres")
 var _static: Array[MeshInstance3D] = []
 
 func _ready() -> void:
+	if Engine.is_editor_hint() and has_node("PineTrunks"):
+		return  # A tool script can re-run _ready; the yard is already there.
 	_build_ground_and_path()
 	_build_roof()
 	_build_porch()

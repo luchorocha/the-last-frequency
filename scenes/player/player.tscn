@@ -44,6 +44,7 @@ collide_with_areas = true
 
 [node name="Flashlight" type="SpotLight3D" parent="CameraPivot/Camera3D" groups=["graphics_quality_light"]]
 position = Vector3(0.12, -0.08, -0.18)
+visible = false
 light_color = Color(0.86, 0.92, 1, 1)
 light_energy = 5.5
 light_specular = 0.65
