@@ -7,9 +7,9 @@ El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) de
 ## Estado actual · 22 de diciembre de 2026
 
 - [x] **Foundation (F1–F3).** Pruebas aisladas, mediciones y separación de responsabilidades del capítulo. [Informe de validación](FOUNDATION_VALIDATION.md).
-- [x] **0.2 · R1.** Controles, audio, subtítulos y ayudas contextuales.
+- [x] **0.2 · R1.** Controles, audio y ayudas contextuales. Subtítulos centrados al pie de la pantalla en la intro y durante la partida. [Pruebas de pantalla](#registro-de-pruebas).
 - [x] **0.2 · R2a.** La transmisión de 88,7 MHz incluye el audio y los [tiempos de sus tres fragmentos](../VOICES.md#voz-de-la-radio). El subtítulo se muestra completo.
-- [ ] **Siguiente commit · [R2b](EPISODE_1_ROADMAP.md#r2).** Representar el dial en décimas enteras de 875 a 900 antes de agregar la selección de estaciones. El cuaderno sigue siendo obligatorio hasta R3.
+- [ ] **Siguiente commit · [R2b](EPISODE_1_ROADMAP.md#r2b).** Cambiar solo la representación del dial. La llamada seguirá entrando de inmediato al llegar a 88,7 MHz. El cuaderno sigue siendo obligatorio hasta R3.
 
 Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren el cuaderno. Queda probar con una persona sin guía, escuchar las voces en contexto y [grabar la pista del armario](../VOICES.md).
 
@@ -46,7 +46,10 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 - [x] Variar el sonido del dial y el indicador con la cercanía a la señal. Cortar la interferencia del dial cuando entra la voz.
 - [x] Conservar la frecuencia al cerrar y reabrir el dial. Empezar una partida nueva en 87,5 MHz.
 - [x] **R2a.** Asociar a cada transmisión su audio, subtítulos con tiempos, ancho de recepción, tiempo de espera y notas internas.
-- [ ] **R2b.** Seleccionar estaciones por cercanía y prioridad. Permitir pasar por 88,7 MHz sin activar la llamada de inmediato.
+- [ ] **R2b · Dial y selección de estaciones.** Verificar cada cambio con `tools/test.sh foundation chapter_one route`.
+  - [ ] **Dial en décimas enteras.** Comprobar los límites de 875 a 900 y los doce pasos de 87,5 a 88,7 MHz. Conservar la frecuencia al reabrir y reiniciarla al comenzar otra partida.
+  - [ ] **Catálogo.** Elegir la estación habilitada más cercana. Desempatar por prioridad y luego por identificador. Ajustar la intensidad según el ancho de recepción de cada señal.
+  - [ ] **Espera de sintonía.** Comprobar que se puede pasar de largo por 88,7 MHz, volver y escuchar la llamada al permanecer 0,4 s en la señal. Cerrar el dial antes debe cancelar la espera.
 - [ ] **R2c.** Acercar la cámara al receptor y sincronizar perilla, aguja, escala e indicador con el dial.
 - [ ] **R2d.** Mezclar estática continua, fragmentos de voz y señal limpia según la recepción.
 - [ ] Agregar transmisiones opcionales con pistas sobre los padres y subtítulos que reflejen la recepción.

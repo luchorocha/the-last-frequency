@@ -10,11 +10,11 @@ Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior,
 
 ## Current handoff · 22 December 2026
 
-**Next step — [R2b](#r2).** Foundation F1–F3, R1 and R2a are complete. The current build still requires the notebook and immediately locks on the single 88.7 MHz call. Preserve that progression while introducing the catalog. R3 opens the second discovery route and R4 stages the prediction.
+**Next commit — [R2b · Integer dial](#r2b).** Foundation F1–F3, R1 and R2a are complete. Change only how the dial stores its position. The notebook still unlocks the tuner and the single 88.7 MHz call starts immediately. Later R2b commits add station selection and dwell. R3 opens the second discovery route and R4 stages the prediction.
 
 The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
 
-All 13 Godot suites passed after a clean import at `0ebb2ec` with R2a. The [Foundation report](FOUNDATION_VALIDATION.md) records the earlier baseline. Recheck performance before release with the current materials and presets.
+All 13 Godot suites passed after the subtitle changes in `1cdde84` and `85d68df`. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) covers the six display sizes checked with a photo open during the radio call. The [Foundation report](FOUNDATION_VALIDATION.md) records the earlier baseline. Recheck performance before release with the current materials and presets.
 
 ## Delivery order
 
@@ -73,6 +73,7 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 - [x] Define actions in [project.godot](../project.godot) for tuning left/right, confirming, cancelling, inspecting, rotating, zooming, skipping and pausing. Preserve WASD, arrows, E, F, Shift, Enter, Space and Esc in their current contexts. Replace direct key checks in the tuner and reveal. Make prompts resolve the active binding. U1 and U2 add device mappings.
 - [x] Add Dialogue, Ambience and Effects audio buses. Route Brian, the phone and clear transmissions to Dialogue, weather and sustained room tones to Ambience, and footsteps, impacts and static to Effects. Keep spatial sources in the world. Give one mixer responsibility for smoothly lowering ambience and effects under speech. Migrate the existing storm attenuation without doubling it.
 - [x] Give critical lines and story sounds priority over thoughts, incidental sounds and hints. Put timed captions on a separate channel from interaction prompts and short inspection messages. Pause the two 45-second hint timers outside, during pause, speech, reading, the tuner, other close-ups and cinematics. Recheck eligibility before playing queued cues. Stop old sounds and callbacks on scene exit.
+- [x] Center [intro](../scenes/cinematics/intro.tscn) and [gameplay](../scenes/player/player.tscn) subtitles at the bottom, 32 px above the edge on the 1280 × 720 reference canvas. Keep wrapped lines clear of interaction prompts, notes, photos and the skip hint. Subtitle size and background controls remain in U1.
 - [x] Move the movement/look hint to the yard if the player hesitates. Show the bound interaction action within reach of the front door. Suggest looking for a flashlight only inside the dark house, after the skipped-intro recap. Teach its bound toggle on pickup. Dismiss learned prompts immediately.
 
 **Pass when** the first door is discoverable from a stationary start, a close-up never moves the player, Esc closes only the active layer and a radio line cannot lose its caption to a prop or hint.
@@ -83,10 +84,16 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 ### R2 · Build the receiver and station catalog
 
-Keep each step playable and commit it separately. Run `tools/test.sh foundation chapter_one route` after changes to the dial. The first R2b commit should change only the frequency representation. Preserve the twelve steps from 87.5 to 88.7 MHz, reopening at the last position and starting a new game at 87.5 MHz. Add selection and dwell in subsequent commits.
+Keep each step playable and commit it separately. Run `tools/test.sh foundation chapter_one route` after changes to the dial.
 
 - [x] **R2a · Transmission data.** Extend [RadioTransmission](../scripts/interactables/radio_transmission.gd) with an audio clip, caption cues, reception width, dwell time and internal source/payoff notes. Reuse identifier, priority, prerequisites and one-shot behavior. Keep clip references and metadata in `resources/transmissions/`. Reuse the existing WAV in `assets/audio/`. Never expose internal speaker identities or source times in the UI. Migrate [the existing call](../resources/transmissions/chapter_one_call.tres) first. Test that it loads with the same ID, 88.7 MHz, prerequisites, caption and one-shot policy. Keep the dial and chapter progression unchanged. [Foundation checks](../tests/foundation_check.gd) verify the clip, cue order and full transcript.
-- [ ] **R2b · Station selection.** Represent the dial as integer tenths from 875 to 900 and convert for display. Use the closest eligible station, then priority and a stable ID to break ties. Smooth the strength curve. A brief dwell on a station starts its clip. Start with 0.4 seconds and tune by playtest. Sweeping through 88.7 must allow reaching the higher stations.
+
+<a id="r2b"></a>
+
+- [ ] **R2b · Station selection.** Deliver in three commits.
+  - [ ] **Integer dial.** Store the [tuner](../scripts/interactables/radio_tuner.gd) position as 875–900 in tenths of MHz. Keep the readout and needle in sync. Verify both limits, 12 steps from 87.5 to 88.7, reopening at the last position and restarting at 87.5.
+  - [ ] **Catalog.** Choose the closest eligible station. Break ties by priority, then stable ID. Use each station's `reception_width_mhz` for a smooth strength curve and `tolerance_mhz` for lock eligibility.
+  - [ ] **Dwell.** Start playback after `dwell_seconds` in range, initially 0.4 s for the call. Test sweeping through 88.7 to a higher frequency, reversing and closing the tuner before playback. Update the [route test](../tests/route_check.gd) to wait for the lock in this commit.
 - [ ] **R2c · Physical receiver.** Replace the static panel with a close view of [radio.tscn](../scenes/interactables/radio.tscn). Give `TuningKnob` the same `no_batch` group as `ScaleNeedle` so it survives mesh assembly. Drive both parts, the backlit scale, signal meter, readout and captions from the same dial value. Keep the close-up readable with motion disabled. Support a single step, held input with bounded repeat and pointer dragging. Reopening preserves the last frequency.
 - [ ] **R2d · Continuous reception.** In [radio.gd](../scripts/interactables/radio.gd), generate or import a seamless noise loop once. Crossfade static, hum, filtered fragments and clean speech with reception. Keep the existing one-second burst for powering on. Fade on retune, exit and power loss. Stop old clips before starting new ones. Caption audible fragments progressively and provide a visual strength cue throughout.
 
