@@ -4,12 +4,20 @@ Seguimiento de las cinco mejoras propuestas para el prototipo. Las casillas refl
 
 El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) detalla el orden de trabajo, las dependencias y las pruebas de cada entrega. Incluye también rendimiento, accesibilidad, partidas guardadas y controles para Android.
 
+## Punto de retomada · 22 de diciembre de 2026
+
+- [x] **Foundation (F1–F3).** Pruebas aisladas, mediciones y separación de responsabilidades del capítulo. [Informe de validación](FOUNDATION_VALIDATION.md).
+- [x] **0.2 · R1.** Controles, audio, subtítulos y ayudas contextuales.
+- [ ] **Siguiente commit · [R2a](EPISODE_1_ROADMAP.md#r2).** Ampliar los datos de la llamada de 88,7 MHz y probar que conserva sus requisitos. El cuaderno sigue siendo obligatorio hasta R3.
+
+Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren el cuaderno. Queda probar con una persona sin guía, escuchar las voces en contexto y [grabar la pista del armario](../VOICES.md).
+
 ## Progreso general
 
 - [ ] 1. Reescribir y ampliar la progresión narrativa. **En validación.**
 - [ ] 2. Convertir la radio en una herramienta de investigación. **En curso.**
 - [ ] 3. Incorporar inspección de objetos, documentos y puzzles. **En curso.**
-- [ ] 4. Implementar eventos paranormales y cambios ambientales.
+- [ ] 4. Implementar eventos paranormales y cambios ambientales. **En curso.**
 - [ ] 5. Construir la primera habitación del sótano y el nuevo final.
 
 Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, probá el criterio de cierre y registrá el resultado al final del documento. Después marcá la casilla del resumen.
@@ -34,10 +42,13 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 
 - [x] Completar [R1](EPISODE_1_ROADMAP.md#radio) con controles contextuales, mezcla de voces y ambiente, subtítulos independientes y ayudas que respetan la pausa y las inspecciones.
 - [x] Reproducir un clic y una ráfaga de interferencia por cada paso del dial. Variar el sonido y el indicador con la cercanía a la señal.
-- [ ] Mezclar estática continua, fragmentos de voz y señal limpia según la recepción.
+- [ ] **R2a.** Asociar a cada transmisión su audio, subtítulos con tiempos, ancho de recepción, tiempo de espera y notas internas.
+- [ ] **R2b.** Seleccionar estaciones por cercanía y prioridad. Permitir pasar por 88,7 MHz sin activar la llamada de inmediato.
+- [ ] **R2c.** Acercar la cámara al receptor y sincronizar perilla, aguja, escala e indicador con el dial. Conservar la frecuencia al salir.
+- [ ] **R2d.** Mezclar estática continua, fragmentos de voz y señal limpia según la recepción.
 - [ ] Agregar transmisiones opcionales con pistas sobre los padres y subtítulos que reflejen la recepción.
-- [ ] Permitir descubrir 88.7 MHz por experimentación o mediante las notas del estudio.
-- [ ] Emitir tres golpes y el sonido de un vaso que se rompe antes de que ocurran en la casa. Coordinar la secuencia con la mejora 4.
+- [ ] **R3.** Permitir descubrir 88,7 MHz por experimentación o mediante las notas del estudio.
+- [ ] **R4.** Emitir tres golpes y el sonido de un vaso que se rompe antes de que ocurran en la casa. Coordinar la secuencia con la mejora 4.
 
 **Cierre.** Probar ambas rutas a 88.7 MHz. En las dos se puede avanzar sin perder pistas esenciales ni repetir eventos únicos.
 
@@ -60,6 +71,7 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 - [x] Añadir lluvia al menú principal y sonidos de navegación y selección a los menús.
 - [x] Colgar el reloj sobre el escritorio de entrada y separar la madera del revoque en las dos ventanas de la entrada.
 - [x] Agregar ventanas en la cocina, el cuarto de herramientas, el estudio y el pasillo. Mantener visibles las fotografías y despejar la caja de fusibles.
+- [x] Integrar las [79 texturas PBR](../assets/textures_pbr/README.md) y ajustar el detalle según la calidad gráfica. Comprobar la importación antes de jugar desde el proyecto.
 - [x] Incorporar tormenta nocturna, lluvia en las ventanas, pisadas según el suelo y crujidos ocasionales dentro de la casa. Atenuar el ambiente durante las voces.
 - [ ] Definir los cambios de luz, sonido y objetos para la llegada, la vuelta de la electricidad, la primera conexión y la señal estable.
 - [ ] Hacer que el reloj detenido a las 03:17 avance tras el primer aviso y vuelva a esa hora más adelante.
@@ -85,6 +97,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-22 | Base para R2 | Pasaron las 13 suites de Godot desde una importación limpia de `23f1749`. La intro se probó completa, al omitir durante la locución y al omitir en el primer cuadro. | [Pruebas](../tools/test.sh) · [Intro](../tests/intro_voice_check.gd) |
 | 2026-12-22 | Cinemática y texturas | Con Vulkan, omitir en el primer cuadro permitió caminar 2,60 m en el patio. Al retirar una textura de la caché en una copia de prueba, el menú identificó el archivo y evitó cargar la casa incompleta. | [Cinemática](../tests/intro_voice_check.gd) · [Materiales](../tests/graphics_check.gd) |
 | 2026-12-22 | Puertas de servicio | Los dos recorridos a 60 Hz terminaron sin recuperaciones. Pasillo con audio en 2821 cuadros (47,02 s) y taller en silencio en 2618 (43,63 s). | [Casa](../tests/house_check.gd) · [Recorridos](../tests/route_check.gd) |
 | 2026-12-22 | Ventanas y tormenta | Se verificaron los cuatro huecos, las colisiones y el acceso a los objetos. Las seis ventanas mantienen sus gotas y su sonido al reanudar la partida. Se revisaron las vistas con y sin electricidad en las tres calidades gráficas. | [Casa](../tests/house_check.gd) · [Gráficos](../tests/graphics_check.gd) · [Tormenta](../tests/storm_check.gd) |

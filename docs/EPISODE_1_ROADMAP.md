@@ -8,6 +8,14 @@
 
 Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior, the [episode checklist](CHAPTER1_PROGRESS.md) for narrative sign-off and playtest evidence, and this document for engineering order. The [story bible](../STORY_BIBLE_LA_ULTIMA_FRECUENCIA.md), [voice guide](../VOICES.md) and [graphics plan](../PERFORMANCE_OPTIMIZATION_PLAN.md) constrain the work.
 
+## Current handoff · 22 December 2026
+
+**Next commit — [R2a](#r2).** Foundation F1–F3 and R1 are complete. The current build still requires the notebook and immediately locks on the single 88.7 MHz call. Preserve that progression while introducing the catalog. R3 opens the second discovery route and R4 stages the prediction.
+
+The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
+
+All 13 Godot suites passed after a clean import at `23f1749`. The [Foundation report](FOUNDATION_VALIDATION.md) records the earlier baseline. Recheck performance before release with the current materials and presets.
+
 ## Delivery order
 
 Each ID is a reviewable change or a small sequence of pull requests. Estimates are planning ranges in **person-days** for one developer familiar with Godot, including tests and a first polish pass. They assume existing art tools and available recording talent. Allow separate time for scheduling actors and testers, obtaining devices and revising the game after playtests. Re-estimate after 0.2.
@@ -15,7 +23,7 @@ Each ID is a reviewable change or a small sequence of pull requests. Estimates a
 | Milestone | Work and dependencies | Playable result | Estimate |
 |---|---|---|---:|
 | [Foundation](#foundation) | F1–F3. F2 and F3 can proceed independently after F1. | Repeatable checks, credible benchmarks, unchanged chapter | 4–7 |
-| [0.2 · Radio](#radio) | R1–R4 after F3. Record temporary cues while building R1. | Two discovery routes, physical receiver and one complete prediction | 7–12 |
+| [0.2 · Radio](#radio) | R1–R4 after F3. Prepare temporary station cues for R2. | Two discovery routes, physical receiver and one complete prediction | 7–12 |
 | [0.3 · House](#house) | H1–H4 after R4. Visual work can start after F2. | Inspectable clues, changes on revisits, weather and sound pass | 10–16 |
 | [0.4 · Power and evidence](#power) | P1–P3 after H1 and R4. Prototype the circuit puzzle earlier on paper. | Reversible power puzzle, research log, resumable chapter | 7–12 |
 | [0.5 · Basement](#basement) | B1–B3 after P1. Block out the space once F3 lands. | Walkable finale, father's tape, credits and exit | 8–14 |
@@ -33,7 +41,7 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 - [x] Add `tools/test.sh` with a configurable Godot executable, explicit suite list, timeouts, nonzero failure status and a separate log for each test. Import the project once in a fresh checkout. Use disposable user data per run, including for captures and benchmarks. On Linux set `XDG_DATA_HOME` before launching Godot. Keep reports outside the disposable directory.
 - [x] Protect direct tool invocations too. Route settings writes for test and capture modes to a temporary config path before the Settings autoload reads or writes. Cover the resets in [graphics_check.gd](../tests/graphics_check.gd) and [capture_graphics.gd](../tools/capture_graphics.gd). P3 covers checkpoint isolation when saves are introduced. Seed a non-default profile, run tools successfully and interrupt a run, then compare the original files byte for byte.
-- [x] Add `.github/workflows/game-checks.yml` for pull requests and pushes to main. Pin the tested Godot 4.8 release, use a clean import, run the eight [documented suites](../README.md#validation) and publish failure logs. Run `intro_voice_check` in real time and the other seven at fixed 60 FPS. Fail on script errors even if the process exits successfully. Keep the existing Pages deployment separate.
+- [x] Add `.github/workflows/game-checks.yml` for pull requests and pushes to main. Pin the tested Godot 4.8 release, use a clean import, run the [documented suites](../README.md#validation) and publish failure logs. Run `intro_voice_check` in real time and the others at fixed 60 FPS. Fail on script errors even if the process exits successfully. Keep the existing Pages deployment separate.
 - [x] Audit legacy `phase1_check.gd` separately. Port still-useful controls and persistence cases into current suites. Document obsolete assumptions about the old room and radio. Keep real GPU checks out of headless CI.
 
 **Pass when** a clean checkout passes, a deliberately broken assertion fails the job, and local saves and preferences survive. Record the current unassisted route and a muted run as the gameplay baseline.
@@ -42,7 +50,7 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 - [x] In [benchmark_perf.gd](../tools/benchmark_perf.gd), split each option at the first equals sign, then parse the key/value pair for `--set`. Validate keys, types and ranges. Report invalid input and stop. Record requested and effective values.
 - [x] In [graphics.gd](../scripts/graphics/graphics.gd), merge temporary overrides into a fresh preset before applying it to the viewport, environment, lights, probes and post-processing. Keep overrides active for newly added nodes and preset changes during the run. Clear them at teardown. Avoid persisting overrides.
-- [x] Add a regression test for `--presets=medium --set=positional_shadow_atlas_size=1024 --no=glow`. The old parser dropped the override, and changing the dictionary alone left the viewport at 2048. Assert both dictionary and viewport read 1024, glow is off in the scene, and an ordinary Medium run restores 2048 and glow.
+- [x] Add a regression test for `--presets=medium --set=positional_shadow_atlas_size=1024 --no=glow`. The old parser dropped the override, and changing the dictionary alone left the viewport at 2048. Assert both dictionary and viewport read 1024, glow is off in the scene, and an ordinary Medium run restores its preset and glow. The original Medium atlas was 2048. Since `eb3fb82` it is 1024, so the High preset switch in [the regression test](../tests/benchmark_check.gd) verifies the atlas override against a different default.
 - [x] Extend the report with actual window and render sizes, adapter, preset, VSync, seed and commit. Add configurable warm-up and sample lengths. Use a deterministic storm and fixed poses for comparisons, plus a separate live-storm run. Repeat three times per preset with at least 600 measured frames per pose for release comparisons. A 60-frame p99 is just the slowest frame.
 
 **Pass when** a real GPU run produces comparable reports for the connected yard and house before and after power, with overrides verified. Keep CPU/GPU times, p95/p99 frame time, draw calls, VRAM and load time. Rebaseline after the single-level rebuild before adopting historical performance targets.
@@ -71,12 +79,16 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 **Verified 22 December 2026.** [Arrival](../tests/arrival_check.gd) covers hesitation, the front door and the recap. [Notes](../tests/notes_check.gd) and [chapter progression](../tests/chapter_one_check.gd) cover input locks, interruptions and caption priority. Both [automated routes](../tests/route_check.gd) finish. Dial steps now have local feedback. Continuous reception, station selection and the physical receiver view remain in R2.
 
+<a id="r2"></a>
+
 ### R2 · Build the receiver and station catalog
 
-- [ ] Extend [RadioTransmission](../scripts/interactables/radio_transmission.gd) with an audio clip, caption cues, reception width, dwell time and internal source/payoff notes. Reuse identifier, priority, prerequisites and one-shot behavior. Keep clips and metadata in `resources/transmissions/`. Never expose internal speaker identities or source times in the UI.
-- [ ] Represent the dial as integer tenths from 875 to 900 and convert for display. Use the closest eligible station, then priority and a stable ID to break ties. Smooth the strength curve. A brief dwell on a station starts its clip. Start with 0.4 seconds and tune by playtest. Sweeping through 88.7 must allow reaching the higher stations.
-- [ ] Replace the static panel with a close view of [radio.tscn](../scenes/interactables/radio.tscn). Give `TuningKnob` the same `no_batch` group as `ScaleNeedle` so it survives mesh assembly. Drive both parts, the backlit scale, signal meter, readout and captions from the same dial value. Keep the close-up readable with motion disabled. Support a single step, held input with bounded repeat and pointer dragging. Reopening preserves the last frequency.
-- [ ] In [radio.gd](../scripts/interactables/radio.gd), generate or import a seamless noise loop once. Crossfade static, hum, filtered fragments and clean speech with reception. Keep the existing one-second burst for powering on. Fade on retune, exit and power loss. Stop old clips before starting new ones. Caption audible fragments progressively and provide a visual strength cue throughout.
+Keep each step playable and commit it separately. Run the [test harness](../tools/test.sh) after each step, including both routes.
+
+- [ ] **R2a · Transmission data.** Extend [RadioTransmission](../scripts/interactables/radio_transmission.gd) with an audio clip, caption cues, reception width, dwell time and internal source/payoff notes. Reuse identifier, priority, prerequisites and one-shot behavior. Keep clips and metadata in `resources/transmissions/`. Never expose internal speaker identities or source times in the UI. Migrate [the existing call](../resources/transmissions/chapter_one_call.tres) first. Test that it loads with the same ID, 88.7 MHz, prerequisites, caption and one-shot policy. Leave the dial and chapter logic unchanged in this commit.
+- [ ] **R2b · Station selection.** Represent the dial as integer tenths from 875 to 900 and convert for display. Use the closest eligible station, then priority and a stable ID to break ties. Smooth the strength curve. A brief dwell on a station starts its clip. Start with 0.4 seconds and tune by playtest. Sweeping through 88.7 must allow reaching the higher stations.
+- [ ] **R2c · Physical receiver.** Replace the static panel with a close view of [radio.tscn](../scenes/interactables/radio.tscn). Give `TuningKnob` the same `no_batch` group as `ScaleNeedle` so it survives mesh assembly. Drive both parts, the backlit scale, signal meter, readout and captions from the same dial value. Keep the close-up readable with motion disabled. Support a single step, held input with bounded repeat and pointer dragging. Reopening preserves the last frequency.
+- [ ] **R2d · Continuous reception.** In [radio.gd](../scripts/interactables/radio.gd), generate or import a seamless noise loop once. Crossfade static, hum, filtered fragments and clean speech with reception. Keep the existing one-second burst for powering on. Fade on retune, exit and power loss. Stop old clips before starting new ones. Caption audible fragments progressively and provide a visual strength cue throughout.
 
 | Dial reading | Proposed content | Source and purpose |
 |---|---|---|
