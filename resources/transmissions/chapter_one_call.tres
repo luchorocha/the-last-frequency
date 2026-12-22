@@ -1,13 +1,35 @@
-[gd_resource type="Resource" script_class="RadioTransmission" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="RadioTransmission" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactables/radio_transmission.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/interactables/radio_caption.gd" id="2_caption"]
+[ext_resource type="AudioStream" path="res://assets/audio/radio_call.wav" id="3_call"]
+
+[sub_resource type="Resource" id="Name"]
+script = ExtResource("2_caption")
+start_seconds = 0.0
+text = "Brian..."
+
+[sub_resource type="Resource" id="Photo"]
+script = ExtResource("2_caption")
+start_seconds = 0.958
+text = "en el pasillo todavía está la foto de ustedes tres."
+
+[sub_resource type="Resource" id="Frame"]
+script = ExtResource("2_caption")
+start_seconds = 3.617
+text = "Mirá detrás del marco."
 
 [resource]
 script = ExtResource("1")
 identifier = &"chapter_one_call"
 frequency_mhz = 88.7
 tolerance_mhz = 0.08
-subtitles = "Brian... en el pasillo todavía está la foto de ustedes tres. Mirá detrás del marco."
 required_flags = PackedStringArray("power_restored", "first_warning_heard", "research_note_read")
 priority = 10
 one_shot = true
+reception_width_mhz = 0.5
+dwell_seconds = 0.4
+clip = ExtResource("3_call")
+caption_cues = Array[ExtResource("2_caption")]([SubResource("Name"), SubResource("Photo"), SubResource("Frame")])
+source_notes = "Voz de la mujer de la llamada inicial. Toma completa de radio_call.wav."
+payoff_notes = "Dirige a Brian a la foto familiar del pasillo para descubrir el botón detrás del marco."

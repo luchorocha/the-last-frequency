@@ -33,7 +33,7 @@ func play_first_warning() -> void:
 	play_transmission("No deberías haber vuelto.", preload("res://assets/audio/radio_warning.wav"))
 	get_tree().call_group("chapter_progression", "on_first_warning")
 
-func play_transmission(subtitles: String, voice: AudioStream = preload("res://assets/audio/radio_call.wav")) -> void:
+func play_transmission(subtitles: String, voice: AudioStream) -> void:
 	_set_powered(true)
 	dial_player.stop()
 	get_tree().call_group("player_voice", "stop_thought", true)

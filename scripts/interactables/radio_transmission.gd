@@ -5,7 +5,6 @@ class_name RadioTransmission
 @export var identifier: StringName
 @export_range(50.0, 200.0, 0.1) var frequency_mhz := 88.7
 @export_range(0.01, 2.0, 0.01) var tolerance_mhz := 0.08
-@export_multiline var subtitles := ""
 @export var required_flags: PackedStringArray = []
 @export var priority := 0
 @export var one_shot := true
@@ -20,3 +19,11 @@ class_name RadioTransmission
 @export_group("Authoring only")
 @export_multiline var source_notes := ""
 @export_multiline var payoff_notes := ""
+
+## Full transcript for the current HUD and later review of a heard call.
+var subtitles: String:
+	get:
+		var lines := PackedStringArray()
+		for cue in caption_cues:
+			lines.append(cue.text)
+		return " ".join(lines)

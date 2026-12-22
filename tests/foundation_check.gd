@@ -28,6 +28,15 @@ func _check_call() -> void:
 			and Call.priority == 10 and Call.one_shot, "Chapter call requirements changed")
 	_check(Call.subtitles == "Brian... en el pasillo todavía está la foto de ustedes tres. Mirá detrás del marco.",
 			"Chapter call transcript changed")
+	_check(Call.clip == preload("res://assets/audio/radio_call.wav"), "Missing chapter call audio")
+	_check(Call.reception_width_mhz > Call.tolerance_mhz and is_equal_approx(Call.dwell_seconds, 0.4),
+			"Invalid station reception settings")
+	_check(Call.caption_cues.size() == 3, "Missing chapter call cues")
+	var previous := -1.0
+	for cue in Call.caption_cues:
+		_check(cue.start_seconds > previous and cue.start_seconds < Call.clip.get_length()
+				and not cue.text.is_empty(), "Invalid chapter call caption timing")
+		previous = cue.start_seconds
 
 func _check_state() -> void:
 	var state := ChapterState.new()

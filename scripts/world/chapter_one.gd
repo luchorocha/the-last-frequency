@@ -152,7 +152,7 @@ func _update_radio_feedback() -> void:
 
 func _receive_call() -> void:
 	if state.receive_call(CHAPTER_TRANSMISSION):
-		hidden_radio.play_transmission(CHAPTER_TRANSMISSION.subtitles)
+		hidden_radio.play_transmission(CHAPTER_TRANSMISSION.subtitles, CHAPTER_TRANSMISSION.clip)
 		_close_radio()
 
 func _physics_process(_delta: float) -> void:
