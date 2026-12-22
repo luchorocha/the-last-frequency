@@ -1,0 +1,275 @@
+{
+  "bark": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "brass": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height",
+      "metallic"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "ceiling_boards": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "fabric": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "floor_wood": {
+    "size": [
+      4096,
+      4096
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "foliage": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "furniture_wood": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "ground": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "outdoor_timber": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "painted_metal": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height",
+      "metallic"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "paper": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "plaster_ceiling": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "plaster_wall": {
+    "size": [
+      4096,
+      4096
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "roof_shingle": {
+    "size": [
+      2048,
+      2048
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "stone": {
+    "size": [
+      4096,
+      4096
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "ao",
+      "height"
+    ],
+    "source_size": [
+      512,
+      512
+    ]
+  },
+  "flashlight_cookie": {
+    "size": [
+      2048,
+      2048
+    ],
+    "type": "non-tiling image",
+    "maps": []
+  },
+  "night_backdrop": {
+    "size": [
+      4096,
+      2048
+    ],
+    "type": "non-tiling image",
+    "maps": []
+  }
+}
