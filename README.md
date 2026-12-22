@@ -48,7 +48,7 @@ The [episode checklist](docs/CHAPTER1_PROGRESS.md) tracks remaining playtests.
 
 Rain falls on the roof and runs down the windows in the main menu. A short
 click follows navigation and a double click confirms a selection. In the
-house, open the front door to hear the yard or approach either window to hear
+house, open the front door to hear the yard or approach any window to hear
 individual drops. Rain and footsteps soften during speech. Turning off camera
 motion also dims lightning and replaces the page lift with a fade.
 
@@ -190,7 +190,7 @@ site/            promotional landing page deployed to GitHub Pages
 - Pause menu on Esc: Continuar, Menú principal (back to the boot menu) and
   Salir; the world freezes while it is open
 - Walk between the yard and house without loading or resetting the chapter
-- Rain on both windows, distant thunder after lightning, occasional indoor
+- Rain on all six windows, distant thunder after lightning, occasional indoor
   creaks and footsteps on wood, wet stone and earth
 - Explorable 6 × 4.5 m entry room, gallery, kitchen, study and hidden stairwell.
   A workshop connects the entry and kitchen. Its cabinet holds the flashlight

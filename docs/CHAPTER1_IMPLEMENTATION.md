@@ -10,7 +10,9 @@ La partida empieza en el patio. Si Brian se queda quieto, a los 3,5 segundos apa
 
 El farol del porche arranca apagado. Tanto la luz como el brillo del vidrio se activan al restablecer la corriente en el tablero de la cocina. Los interiores combinan paredes de revoque mate y cielorrasos de machimbre pintado.
 
-El reloj marca las 03:17 sobre el escritorio de la entrada. Los marcos de las dos ventanas cubren el espesor del revoque. A la izquierda, el cuarto de herramientas comunica la entrada con la cocina. Cuando termina el resumen, una pista invita a buscar una linterna si la casa sigue a oscuras. La linterna amarilla está a la vista en el armario. Se recoge apagada con E y se enciende con F. El fusible está en una bandeja del estante inferior.
+El reloj marca las 03:17 sobre el escritorio de la entrada. La casa tiene seis ventanas con marcos de madera que cubren el espesor del revoque. Hay dos en la entrada, una en la cocina, otra junto al armario de herramientas y otra sobre el escritorio de la radio. La del pasillo queda en lo alto, sobre las fotografías. Al acercarse a cada vidrio se oyen las gotas de lluvia.
+
+A la izquierda, el cuarto de herramientas comunica la entrada con la cocina. Cuando termina el resumen, una pista invita a buscar una linterna si la casa sigue a oscuras. La linterna amarilla está a la vista en el armario. Se recoge apagada con E y se enciende con F. El fusible está en una bandeja del estante inferior. La caja de fusibles queda a la derecha de la ventana de la cocina.
 
 La planta de `scripts/world/house_layout.gd` define los ambientes y los límites de recuperación. La sala de entrada da a un pasillo de 1,6 × 5 m con cocina a la izquierda, fotos a la derecha y estudio al fondo. El panel abre hacia una escalera con dos descansos. La prueba `house_check` desactiva las barreras de respaldo y la recuperación para controlar la arquitectura. Al final provoca una caída deliberada para probar la recuperación, que registra una advertencia.
 

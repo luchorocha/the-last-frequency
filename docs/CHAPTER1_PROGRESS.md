@@ -58,7 +58,8 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 ## 4. Eventos paranormales y ambiente
 
 - [x] Añadir lluvia al menú principal y sonidos de navegación y selección a los menús.
-- [x] Colgar el reloj sobre el escritorio de entrada y separar la madera del revoque en ambas ventanas.
+- [x] Colgar el reloj sobre el escritorio de entrada y separar la madera del revoque en las dos ventanas de la entrada.
+- [x] Agregar ventanas en la cocina, el cuarto de herramientas, el estudio y el pasillo. Mantener visibles las fotografías y despejar la caja de fusibles.
 - [x] Incorporar tormenta nocturna, lluvia en las ventanas, pisadas según el suelo y crujidos ocasionales dentro de la casa. Atenuar el ambiente durante las voces.
 - [ ] Definir los cambios de luz, sonido y objetos para la llegada, la vuelta de la electricidad, la primera conexión y la señal estable.
 - [ ] Hacer que el reloj detenido a las 03:17 avance tras el primer aviso y vuelva a esa hora más adelante.
@@ -84,6 +85,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-22 | Ventanas y tormenta | Se verificaron los cuatro huecos, las colisiones y el acceso a los objetos. Las seis ventanas mantienen sus gotas y su sonido al reanudar la partida. Se revisaron las vistas con y sin electricidad en las tres calidades gráficas. | [Casa](../tests/house_check.gd) · [Gráficos](../tests/graphics_check.gd) · [Tormenta](../tests/storm_check.gd) |
 | 2026-12-22 | R1 · Patio, puertas, armario y radio | Los dos recorridos automáticos llegaron al final sin recuperaciones. Por el pasillo con audio fueron 2761 cuadros de física (46,02 s) y por el cuarto de herramientas en silencio, 2518 (41,97 s). Ambos a 60 Hz, sin intro. | [Recorridos](../tests/route_check.gd) · [Puertas](../tests/house_check.gd) · [Llegada](../tests/arrival_check.gd) |
 | 2026-12-22 | R1 · Audio y lectura | Pasaron las 13 suites desde una importación limpia. Se verificaron la prioridad de las voces, las tres lecturas, la pausa y la cancelación. Queda grabar la pista nueva del armario y observar una partida sin guía. | [Lectura](../tests/notes_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Voces](../VOICES.md) |
 | 2026-12-19 | Foundation · Patio a escaleras con audio y en silencio | Los dos recorridos automáticos llegaron al menú final en 2309 cuadros de física (38,48 s a 60 Hz, sin intro), sin ayudas temporizadas ni recuperaciones. Coinciden con `8a0d033`. Sigue pendiente medir una primera partida humana. | [Prueba de recorrido](../tests/route_check.gd) · [Resultados](FOUNDATION_VALIDATION.md) |
