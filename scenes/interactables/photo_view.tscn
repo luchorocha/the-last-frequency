@@ -16,15 +16,18 @@ texture_filter = 4
 anchor_left = 0.05
 anchor_right = 0.95
 anchor_top = 0.04
-anchor_bottom = 0.78
+anchor_bottom = 1.0
+offset_bottom = -210.0
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Caption" type="Label" parent="."]
 anchor_left = 0.05
 anchor_right = 0.95
-anchor_top = 0.79
-anchor_bottom = 0.91
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -196.0
+offset_bottom = -160.0
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -33,8 +36,10 @@ theme_override_colors/font_color = Color(0.95, 0.9, 0.8, 1)
 
 [node name="Action" type="Label" parent="."]
 anchor_right = 1.0
-anchor_top = 0.91
-anchor_bottom = 0.99
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -152.0
+offset_bottom = -116.0
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_color = Color(0.78, 0.73, 0.65, 1)

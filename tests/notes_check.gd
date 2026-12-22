@@ -68,9 +68,12 @@ func _run() -> void:
 	view = chapter.note_view
 	_check(view.readable and chapter.flags.radio_tuning_unlocked and player.thought_voice.playing,
 			"Reading failed to unlock tuning or start the thought")
-	_check(root.get_visible_rect().encloses(view.page.get_global_rect())
-			and view.page.get_global_rect().position.y >= hud.caption_label.get_global_rect().end.y,
-			"Notebook left the viewport or covered subtitles")
+	var page: Rect2 = view.page.get_global_rect()
+	var footer: Rect2 = view.get_node("Footer").get_global_rect()
+	var caption: Rect2 = hud.caption_label.get_global_rect()
+	_check(root.get_visible_rect().encloses(page) and page.end.y <= footer.position.y
+			and footer.end.y <= caption.position.y and root.get_visible_rect().encloses(caption),
+			"Notebook, controls or wrapped subtitles overlap or leave the viewport")
 	_check(view.ink.get_children().filter(func(label): return label.text == "88,7 MHz").size() == 2,
 			"Missing matching readings")
 	_press(KEY_E)

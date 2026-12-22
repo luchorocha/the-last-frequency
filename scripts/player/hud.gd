@@ -11,8 +11,8 @@ const MAX_MESSAGE_DURATION := 8.5
 const BASE_MESSAGE_DURATION := 1.2
 const WORDS_PER_SECOND := 3.7
 
-@onready var prompt_label: Label = $Prompt
-@onready var message_label: Label = $Message
+@onready var prompt_label: Label = $Notices/Prompt
+@onready var message_label: Label = $Notices/Message
 @onready var message_timer: Timer = $MessageDuration
 @onready var caption_label: Label = $Captions/Line
 @onready var caption_timer: Timer = $Captions/Duration
@@ -27,6 +27,8 @@ var _fps_frames := 0
 func _ready() -> void:
 	add_to_group("message_ui")
 	caption_timer.timeout.connect(clear_caption)
+	caption_label.visibility_changed.connect(_layout_notices)
+	caption_label.resized.connect(_layout_notices)
 	message_timer.timeout.connect(clear_message)
 	visibility_changed.connect(_sync_captions)
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -72,6 +74,10 @@ func set_guidance(text: String) -> void:
 
 func _sync_captions() -> void:
 	$Captions.visible = visible
+
+func _layout_notices() -> void:
+	# Keep the prompt and object description together above any wrapped dialogue.
+	$Notices.offset_bottom = -caption_label.size.y if caption_label.visible else 0.0
 
 ## A single scene-owned timer follows the current line, even through pause.
 func show_caption(text: String, duration: float, priority := Caption.STORY) -> bool:

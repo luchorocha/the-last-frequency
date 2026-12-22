@@ -17,11 +17,22 @@ func _run() -> void:
 		var chapter := scene.get_node("ChapterOne")
 		var hud := scene.get_node("Player/UI")
 		var voice := scene.get_node("Player/ThoughtVoice") as AudioStreamPlayer
+		var caption := hud.caption_label as Label
+		var screen := root.get_visible_rect()
 		_check(hud.caption_label.text.contains("mujer") == explore and not intro.recap_pending, "intro recap")
 		if explore:
 			chapter.get_node("Keys").interact(null)
 			_check(hud.active_message_text.contains("llaves"), "keys")
 			_check(hud.caption_label.text.contains("mujer") and voice.playing, "keys interrupted the recap")
+			var bounds := caption.get_global_rect()
+			_check(caption.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER
+					and caption.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM
+					and is_equal_approx(bounds.get_center().x, screen.get_center().x)
+					and screen.encloses(bounds) and bounds.end.y >= screen.end.y * .9,
+					"Recap is not centered at the bottom of the screen")
+			_check(hud.prompt_label.get_global_rect().end.y <= bounds.position.y
+					and hud.message_label.get_global_rect().end.y <= bounds.position.y,
+					"Interaction text overlaps the recap")
 			chapter.get_node("Dinner").interact(null)
 			_check(hud.active_message_text.contains("platos"), "dinner")
 			chapter.get_node("KitchenNotebook").interact(null)
@@ -97,6 +108,9 @@ func _run() -> void:
 		chapter.get_node("Family photographs").interact(null)
 		_check(hud.caption_label.is_visible_in_tree() and hud.caption_label.text.contains("marco")
 				and hud.get_node("Captions").layer > chapter.photo_view.layer, "photo obscured the radio caption")
+		for node in ["Print", "Caption", "Action"]:
+			_check(chapter.photo_view.get_node(node).get_global_rect().end.y <= caption.get_global_rect().position.y,
+					"Photo %s overlaps the radio caption" % node)
 		_photo_key(KEY_ESCAPE)
 		_check(not chapter.flags.hidden_button_found and not paused, "cancel frame")
 		chapter.get_node("Family photographs").interact(null)
