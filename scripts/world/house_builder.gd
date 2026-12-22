@@ -75,6 +75,7 @@ func _build_props() -> void:
 	_add_prop("Basement stair", Vector3(7.1, -0.74, -6.5), "Bajar los últimos escalones", "", "chapter_completed")
 	_add_prop("Keys", Vector3(2.95, 1.28, 1.25), "Examinar los llaveros", "Las llaves de los dos. Papá nunca salía sin las suyas.", "keys")
 	_add_prop("Dinner", Layout.TABLE + Vector3.UP*.865, "Examinar la mesa", "Dos platos. El café está frío. Ni siquiera levantaron la mesa.", "dinner")
+	_add_prop("KitchenNotebook", Layout.TABLE + Vector3(.02,.834,-.03), "Leer la lista", "", "kitchen_note")
 	house.installed_fuse = Node3D.new()
 	house.installed_fuse.visible = false
 	house.fuse_box.add_child(house.installed_fuse)
@@ -247,8 +248,21 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 				_add_box_visual(prop, "Stem", Vector3(-.055,-.055,z), Vector3(.012,.09,.012), brass)
 				_add_box_visual(prop, "Tooth", Vector3(-.055,-.09,z+.012), Vector3(.012,.018,.025), brass)
 		"dinner":
-			shape_size = Vector3(1.4, .1, .9)
+			# Keep the table target below the notebook so both can be inspected.
+			shape_size = Vector3(1.4, .03, .9)
+			collider_offset.y = -.035
 			_add_cylinder(prop, "SecondPlate", Vector3(.43,-.04,.21), .14, .018, Color(.45,.41,.34))
+		"kitchen_note":
+			shape_size = Vector3(.44,.08,.35)
+			prop.collision_layer = 2
+			prop.collision_mask = 0
+			_add_box_visual(prop, "WornCover", Vector3.ZERO, Vector3(.43,.018,.34), MAT_WOOD)
+			_add_box_visual(prop, "PageBlock", Vector3(0,.01,0), Vector3(.405,.012,.32), MAT_PAPER)
+			_add_box_visual(prop, "Spine", Vector3(-.201,.01,0), Vector3(.025,.018,.34), MAT_WOOD)
+			var ink := _mat(Color(.17,.21,.28), .95)
+			for row in 3:
+				_add_box_visual(prop, "ListItem", Vector3(-.045,.018,-.09+row*.07),
+						Vector3(.18 - row*.024,.002,.006), ink, Vector3(0,.03,0))
 		"hall_explored":
 			shape_size = Vector3(.12,.55,.5)
 			collider_offset = Vector3(.22,0,0)
@@ -549,11 +563,6 @@ func _build_kitchen_dressing() -> void:
 	_add_sphere(photo,"HeadB",Vector3(.065,.13,-.03),.5,Color(.2,.18,.15),Vector3(.03,.04,.01))
 	var counter_collision := CollisionShape3D.new(); var counter_shape := BoxShape3D.new(); counter_shape.size=Vector3(4.12,.86,.64)
 	counter_collision.position=Vector3(0,.43,.015); counter_collision.shape=counter_shape; counter.add_child(counter_collision)
-	# The second plate is part of the optional dinner interaction.
-	var notebook := Node3D.new(); notebook.name="KitchenNotebook"; notebook.position=Layout.TABLE + Vector3(.02,.834,-.03); chapter.add_child(notebook)
-	_add_box_visual(notebook,"WornCover",Vector3.ZERO,Vector3(.43,.018,.34),MAT_WOOD)
-	_add_box_visual(notebook,"PageBlock",Vector3(0,.01,0),Vector3(.405,.012,.32),MAT_PAPER)
-	_add_box_visual(notebook,"Spine",Vector3(0,.01,-.165),Vector3(.025,.018,.34),MAT_WOOD)
 	var mug := Node3D.new(); mug.name="KitchenMug"; mug.position=Layout.TABLE + Vector3(.62,.815,-.28); chapter.add_child(mug)
 	_add_cylinder(mug,"CeramicCup",Vector3(0,.052,0),.052,.104,Color(.39,.34,.27))
 	_add_cylinder(mug,"Coffee",Vector3(0,.105,0),.043,.004,Color(.12,.085,.052))

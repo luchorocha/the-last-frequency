@@ -230,6 +230,9 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 			if not state.take_fuse(): return
 			house.spare_fuse_body.queue_free()
 			line = "Un fusible de repuesto. El filamento está intacto."
+		"kitchen_note":
+			_open_note(NoteView.Kind.KITCHEN)
+			return
 		"research_note_read":
 			state.visit_study()
 			_open_note(NoteView.Kind.RESEARCH if state.first_warning_heard else NoteView.Kind.DARK)

@@ -102,6 +102,7 @@ func _run() -> void:
 		"Workshop flashlight": Vector3(-4.35,0,-1.3),
 		"Spare fuse": Vector3(-4.35,0,-1.3), "Keys": Vector3(2,0,1),
 		"Clock": Vector3(-1.1,0,.85), "Dinner": Vector3(.64,0,-5),
+		"KitchenNotebook": Vector3(.64,0,-5),
 		"Fuse box": Vector3(-1.8,0,-6.7), "Research notebook": Vector3(.45,0,-9.2),
 		"HiddenShortwaveRadio": Vector3(.65,0,-9.25),
 		"Family photographs": Vector3(2,0,-5.15), "Brian photograph": Vector3(2,0,-3.65),
@@ -111,7 +112,7 @@ func _run() -> void:
 		var target := chapter.get_node(key) as Node3D
 		player.position = stations[key]
 		var shape := target.find_children("*","CollisionShape3D",true,false)[0] as CollisionShape3D
-		ray.look_at(shape.global_position)
+		ray.look_at(target.get_node("SecondPlate").global_position if key == "Dinner" else shape.global_position)
 		ray.force_raycast_update()
 		if ray.get_collider() != target: errors.append("Cannot reach %s" % key)
 	ray.rotation = Vector3.ZERO

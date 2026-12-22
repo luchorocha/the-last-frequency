@@ -4,7 +4,7 @@ extends CanvasLayer
 signal revealed
 signal dismissed
 
-enum Kind { DARK, RESEARCH, PASSAGE }
+enum Kind { DARK, RESEARCH, PASSAGE, KITCHEN }
 
 const HAND = preload("res://fonts/free-handstyle.otf")
 const PENCIL := Color("3a3025")
@@ -28,6 +28,14 @@ func display(kind: Kind, delay := 0.0) -> void:
 			_write("Ya no podemos", 332, 153, 65, PENCIL, HAND, -.045)
 			_write("apagarla.", 339, 283, 90, PENCIL, HAND, -.065)
 			ink.draw.connect(_underline)
+		Kind.KITCHEN:
+			page.use_single_sheet()
+			context.text = "La lista que dejaron en la mesa de la cocina."
+			_write("Compras", 316, 66, 48, PENCIL, HAND, -.04)
+			_write("Pan", 205, 173, 55, BLUE, HAND, -.025)
+			_write("Café", 224, 249, 55, BLUE, HAND, -.05)
+			_write("Azúcar", 250, 323, 55, BLUE, HAND, -.035)
+			ink.draw.connect(_shopping_list)
 	action.text = "[%s] / [%s] / [%s]  Volver" % [
 			InputLabels.for_action("inspect"), InputLabels.for_action("confirm"), InputLabels.for_action("cancel")]
 	_lift(delay)
@@ -35,6 +43,14 @@ func display(kind: Kind, delay := 0.0) -> void:
 func _underline() -> void:
 	ink.draw_polyline([Vector2(157, 357), Vector2(260, 345), Vector2(495, 327),
 			Vector2(350, 346), Vector2(194, 356)], RED, 3, true)
+
+func _shopping_list() -> void:
+	for y: int in [170, 246, 320]:
+		ink.draw_rect(Rect2(96, y - 10, 22, 22), BLUE, false, 2.0)
+		if y < 320:
+			ink.draw_polyline([Vector2(99, y - 3), Vector2(108, y + 6), Vector2(126, y - 19)], BLUE, 3, true)
+	for radius in [84, 87, 88, 90]:
+		ink.draw_arc(Vector2(492, 283), radius, -.45, 5.2, 64, Color(.34,.17,.06,.12), 3.0, true)
 
 func _research(lit: bool) -> void:
 	context.text = "Apuntes de papá y mamá. Dos fechas distintas, la misma señal." if lit else \

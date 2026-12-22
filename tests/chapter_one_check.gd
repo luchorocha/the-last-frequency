@@ -24,6 +24,12 @@ func _run() -> void:
 			_check(hud.caption_label.text.contains("mujer") and voice.playing, "keys interrupted the recap")
 			chapter.get_node("Dinner").interact(null)
 			_check(hud.active_message_text.contains("platos"), "dinner")
+			chapter.get_node("KitchenNotebook").interact(null)
+			await create_timer(.6).timeout
+			_check(chapter.note_view.readable and _has_text(chapter.note_view, "Café")
+					and not hud.message_label.visible and not chapter.state.study_discovered,
+					"shopping list displaced dinner or advanced the story")
+			_photo_key(KEY_E)
 			chapter.get_node("Family photographs").interact(null)
 			_check(chapter.photo_view.get_node("Print").texture == chapter.FAMILY_PHOTO, "family preview")
 			_photo_key(KEY_E)
