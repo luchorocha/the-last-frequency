@@ -9,3 +9,14 @@ class_name RadioTransmission
 @export var required_flags: PackedStringArray = []
 @export var priority := 0
 @export var one_shot := true
+
+@export_group("Reception")
+## Distance from the center to the edge of the audible signal, beyond the lock tolerance.
+@export_range(0.01, 2.0, 0.01, "suffix:MHz") var reception_width_mhz := 0.5
+@export_range(0.0, 5.0, 0.05, "suffix:s") var dwell_seconds := 0.4
+@export var clip: AudioStream
+@export var caption_cues: Array[RadioCaption] = []
+
+@export_group("Authoring only")
+@export_multiline var source_notes := ""
+@export_multiline var payoff_notes := ""

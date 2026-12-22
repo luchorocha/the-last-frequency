@@ -21,6 +21,14 @@ func _press(code: Key) -> void:
 	key.pressed = false
 	root.push_input(key)
 
+func _check_call() -> void:
+	_check(Call.identifier == &"chapter_one_call" and is_equal_approx(Call.frequency_mhz, 88.7)
+			and is_equal_approx(Call.tolerance_mhz, 0.08), "Chapter station changed")
+	_check(Call.required_flags == PackedStringArray(["power_restored", "first_warning_heard", "research_note_read"])
+			and Call.priority == 10 and Call.one_shot, "Chapter call requirements changed")
+	_check(Call.subtitles == "Brian... en el pasillo todavía está la foto de ustedes tres. Mirá detrás del marco.",
+			"Chapter call transcript changed")
+
 func _check_state() -> void:
 	var state := ChapterState.new()
 	_check(state.objective() == "fuse" and not state.restore_power(), "Initial objective")
@@ -40,6 +48,7 @@ func _check_state() -> void:
 	_check(state.finish() and not state.finish() and state.objective().is_empty(), "Completion repeated")
 
 func _run() -> void:
+	_check_call()
 	_check_state()
 	change_scene_to_file("res://scenes/main/main.tscn")
 	await scene_changed
