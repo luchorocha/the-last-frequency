@@ -122,7 +122,12 @@ func _apply_move_actions() -> void:
 	_send_action("move_backward", _move_vector.y > 0.18)
 
 func _send_action(action: StringName, pressed: bool) -> void:
+	if pressed:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
 	var input := InputEventAction.new()
 	input.action = action
 	input.pressed = pressed
+	input.strength = 1.0 if pressed else 0.0
 	Input.parse_input_event(input)
