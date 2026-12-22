@@ -60,7 +60,7 @@ func _build_props() -> void:
 	house.family_photographs_body = _add_prop("Family photographs", Vector3(2.88, 1.55, -5.15), "Examinar la foto familiar", "", "photographs_examined")
 	_add_prop("Brian photograph", Vector3(2.88, 1.55, -3.65), "Examinar la foto del río", "", "brian_photo")
 	house.hidden_button_body = _add_prop("Hidden button", Vector3(2.92, 1.55, -5.15), "Presionar el botón", "", "hidden_button")
-	house.flashlight_body = _add_prop("Workshop flashlight", Layout.CABINET + Vector3(.045, 1.431, 0),
+	house.flashlight_body = _add_prop("Workshop flashlight", Layout.CABINET + Vector3(.10, 1.431, 0),
 			"Tomar la linterna", "", "flashlight_found")
 	house.spare_fuse_body = _add_prop("Spare fuse", Layout.CABINET + Vector3(.042, .61, -.37), "Tomar el fusible", "", "fuse_found")
 	house.fuse_box = _add_prop("Fuse box", Vector3(-2.57, 1.5, -6.6), "Revisar la caja de fusibles", "", "fuse_box")
@@ -337,10 +337,11 @@ func _build_photo(prop: Node3D, texture: Texture2D) -> void:
 	prop.add_child(print_mesh)
 
 func _build_flashlight(prop: Node3D) -> void:
-	# Rest on the two rubber rings, with the unlit lens facing the doorway.
-	prop.rotation.y = .86
+	# Show the yellow casing broadside from the doorway, even with the light off.
+	prop.rotation.y = .34
 	var axis := Vector3(PI/2, 0, 0)
-	var yellow := _mat(Color(.95,.52,.035), .53, .19)
+	var yellow := _mat(Color(1,.8,.045), .52)
+	var tape := _mat(Color(.95,.97,.95), .32)
 	var grip := _mat(Color(.045,.043,.038), .72)
 	var lens := _mat(Color(.28,.3,.31), .12, .7)
 	_add_cylinder(prop, "Barrel", Vector3.ZERO, .052, .26, Color.WHITE, axis, 0, yellow)
@@ -349,6 +350,7 @@ func _build_flashlight(prop: Node3D) -> void:
 		_add_cylinder(prop, "Grip", Vector3(0,0,-.095 + ring*.026), .055, .012, Color.WHITE, axis, 0, grip)
 	_add_box_visual(prop, "Switch", Vector3(0,.054,.028), Vector3(.034,.015,.05), grip)
 	_add_cylinder(prop, "Head", Vector3(0,0,.115), .071, .09, Color.WHITE, axis, 0, yellow)
+	_add_cylinder(prop, "Safety band", Vector3(0,0,.105), .072, .023, Color.WHITE, axis, 0, tape)
 	_add_cylinder(prop, "Rim", Vector3(0,0,.16), .073, .028, Color.WHITE, axis, 0, grip)
 	_add_cylinder(prop, "Lens", Vector3(0,0,.175), .058, .005, Color.WHITE, axis, 0, lens)
 
