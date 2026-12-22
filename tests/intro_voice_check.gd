@@ -45,6 +45,12 @@ func _run() -> void:
 		await create_timer(2.5).timeout
 		assert(voice.playing and caption.visible and is_zero_approx(video.volume_db)
 				and is_equal_approx(ambience.volume_db, -8.0))
+		var bounds := caption.get_global_rect()
+		assert(caption.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER
+				and caption.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM
+				and is_equal_approx(bounds.get_center().x, root.get_visible_rect().get_center().x)
+				and bounds.end.y >= root.get_visible_rect().end.y * .9
+				and not bounds.intersects(intro.get_node("SkipHint").get_global_rect()))
 		if skip:
 			_press_space()
 			assert(not voice.playing and not caption.visible and not intro.is_processing() and intro.recap_pending)
