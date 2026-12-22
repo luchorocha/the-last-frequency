@@ -37,6 +37,11 @@ func set_profile_overrides(values: Dictionary) -> void:
 ## ready. Cheap enough to call from scene _ready() methods.
 func apply() -> void:
 	profile = QualityProfiles.get_profile(Settings.quality)
+	profile["rain_streaks"] = Settings.RAIN_COUNTS[Settings.rain_level]
+	profile["shadows"] = Settings.shadows_enabled
+	profile["ssao"] = Settings.ssao_enabled
+	profile["glow"] = Settings.glow_enabled
+	profile["volumetric_fog"] = Settings.volumetric_fog_enabled
 	profile.merge(_profile_overrides, true)
 	_apply_viewport()
 	for node in get_tree().root.find_children("*", "WorldEnvironment", true, false):

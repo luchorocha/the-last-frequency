@@ -17,17 +17,12 @@ const DEFAULT_BRIGHTNESS := 1.0
 const DEFAULT_WINDOW_SIZE := Vector2i(1280, 720)
 const DEFAULT_RENDER_SCALE := 1.0
 const DEFAULT_QUALITY := "medium"
-const DEFAULT_FULLSCREEN := false
+const DEFAULT_FULLSCREEN := true
 const DEFAULT_VSYNC := true
 const DEFAULT_SHOW_FPS := false
 
 ## Preset OS window resolutions offered in the configuration screen.
-const WINDOW_SIZES: Array[Vector2i] = [
-	Vector2i(960, 540),
-	Vector2i(1280, 720),
-	Vector2i(1600, 900),
-	Vector2i(1920, 1080),
-]
+var window_sizes: Array[Vector2i] = []
 ## Explicit 3D render scales. 1.0 renders 3D at the real window resolution.
 const RENDER_SCALES: Array[float] = [1.0, 0.75, 0.5]
 const RENDER_SCALE_LABELS: Array[String] = ["Nativa (100%)", "75%", "50%"]
@@ -48,6 +43,12 @@ var fullscreen: bool = DEFAULT_FULLSCREEN
 var vsync: bool = DEFAULT_VSYNC
 var camera_motion := true
 var show_fps: bool = DEFAULT_SHOW_FPS
+var rain_level := 1
+var shadows_enabled := true
+var ssao_enabled := true
+var glow_enabled := true
+var volumetric_fog_enabled := false
+const RAIN_COUNTS := [0, 500, 1500, 3000]
 
 func _init() -> void:
 	# Script entry points (tests, captures and benchmarks) can call setters in
@@ -68,7 +69,19 @@ func _ready() -> void:
 	# frozen, so this autoload keeps processing input.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load()
+	_refresh_window_sizes()
 	_apply_display()
+
+func _refresh_window_sizes() -> void:
+	window_sizes.clear()
+	var screen := DisplayServer.window_get_current_screen()
+	var screen_size := DisplayServer.screen_get_size(screen)
+	for size: Vector2i in [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), screen_size]:
+		if size.x > 0 and size.y > 0 and size.x <= screen_size.x and size.y <= screen_size.y and not window_sizes.has(size):
+			window_sizes.append(size)
+	if not window_sizes.has(window_size):
+		window_sizes.append(window_size)
+	window_sizes.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
 
 func _unhandled_input(event: InputEvent) -> void:
 	# is_action_pressed() ignores key echo events: holding F11 toggles once.
@@ -120,6 +133,15 @@ func set_camera_motion(value: bool) -> void:
 
 func set_show_fps(value: bool) -> void:
 	show_fps = value
+	_save()
+	changed.emit()
+
+func set_performance_options(rain: int, shadows: bool, ssao: bool, glow: bool, fog: bool) -> void:
+	rain_level = clampi(rain, 0, RAIN_COUNTS.size() - 1)
+	shadows_enabled = shadows
+	ssao_enabled = ssao
+	glow_enabled = glow
+	volumetric_fog_enabled = fog
 	_save()
 	changed.emit()
 
@@ -175,6 +197,11 @@ func _save() -> void:
 	cfg.set_value(SECTION, "vsync", vsync)
 	cfg.set_value(SECTION, "camera_motion", camera_motion)
 	cfg.set_value(SECTION, "show_fps", show_fps)
+	cfg.set_value(SECTION, "rain_level", rain_level)
+	cfg.set_value(SECTION, "shadows_enabled", shadows_enabled)
+	cfg.set_value(SECTION, "ssao_enabled", ssao_enabled)
+	cfg.set_value(SECTION, "glow_enabled", glow_enabled)
+	cfg.set_value(SECTION, "volumetric_fog_enabled", volumetric_fog_enabled)
 	if cfg.save(config_path) != OK:
 		push_error("Could not save settings to " + config_path)
 
@@ -197,6 +224,11 @@ func _load() -> void:
 	vsync = bool(cfg.get_value(SECTION, "vsync", DEFAULT_VSYNC))
 	camera_motion = bool(cfg.get_value(SECTION, "camera_motion", true))
 	show_fps = bool(cfg.get_value(SECTION, "show_fps", DEFAULT_SHOW_FPS))
+	rain_level = clampi(int(cfg.get_value(SECTION, "rain_level", 3)), 0, RAIN_COUNTS.size() - 1)
+	shadows_enabled = bool(cfg.get_value(SECTION, "shadows_enabled", true))
+	ssao_enabled = bool(cfg.get_value(SECTION, "ssao_enabled", true))
+	glow_enabled = bool(cfg.get_value(SECTION, "glow_enabled", true))
+	volumetric_fog_enabled = bool(cfg.get_value(SECTION, "volumetric_fog_enabled", false))
 	if version < CONFIG_VERSION or cfg.has_section_key(SECTION, "internal_size"):
 		# Version 1 stored a fixed low internal resolution (for example
 		# 426x240). Migrate to native rendering; never reuse the old key.

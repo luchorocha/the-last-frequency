@@ -21,12 +21,15 @@ var sounds := MenuSounds.new()
 @onready var vsync_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/VsyncRow/VsyncToggle
 @onready var motion_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/MotionRow/MotionToggle
 @onready var fps_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/FpsRow/FpsToggle
+var rain_option: OptionButton
+var performance_toggles: Array[CheckButton] = []
 
 var is_open := false
 var chapter_finished := false
 
 func _ready() -> void:
 	_populate_settings_options()
+	_add_performance_controls($Panel/SettingsCenter/SettingsBox)
 	_sync_settings_controls()
 	Settings.changed.connect(_sync_settings_controls)
 	add_child(sounds)
@@ -97,7 +100,7 @@ func _populate_settings_options() -> void:
 	for label: String in Settings.RENDER_SCALE_LABELS:
 		render_scale_option.add_item(label)
 	window_size_option.clear()
-	for size: Vector2i in Settings.WINDOW_SIZES:
+	for size: Vector2i in Settings.window_sizes:
 		window_size_option.add_item("%dx%d" % [size.x, size.y])
 
 func _sync_settings_controls() -> void:
@@ -105,11 +108,43 @@ func _sync_settings_controls() -> void:
 	brightness_value.text = "%.2f" % Settings.brightness
 	quality_option.select(maxi(Settings.QUALITY_IDS.find(Settings.quality), 0))
 	render_scale_option.select(_render_scale_index(Settings.render_scale))
-	window_size_option.select(maxi(Settings.WINDOW_SIZES.find(Settings.window_size), 0))
+	window_size_option.select(maxi(Settings.window_sizes.find(Settings.window_size), 0))
 	fullscreen_toggle.set_pressed_no_signal(Settings.fullscreen)
 	vsync_toggle.set_pressed_no_signal(Settings.vsync)
 	motion_toggle.set_pressed_no_signal(Settings.camera_motion)
 	fps_toggle.set_pressed_no_signal(Settings.show_fps)
+	if rain_option != null:
+		rain_option.select(Settings.rain_level)
+		var values := [Settings.shadows_enabled, Settings.ssao_enabled, Settings.glow_enabled, Settings.volumetric_fog_enabled]
+		for i in performance_toggles.size(): performance_toggles[i].set_pressed_no_signal(values[i])
+
+func _add_performance_controls(parent: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "Lluvia"
+	label.custom_minimum_size.x = 260
+	row.add_child(label)
+	rain_option = OptionButton.new()
+	rain_option.name = "PerformanceRainOption"
+	for text_value in ["Desactivada", "Mínima", "Media", "Completa"]: rain_option.add_item(text_value)
+	rain_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rain_option.item_selected.connect(_on_performance_changed)
+	row.add_child(rain_option)
+	parent.add_child(row)
+	var effects := HBoxContainer.new()
+	effects.name = "PerformanceEffects"
+	for data in [["Sombras", Settings.shadows_enabled], ["SSAO", Settings.ssao_enabled], ["Resplandor", Settings.glow_enabled], ["Niebla volumétrica", Settings.volumetric_fog_enabled]]:
+		var toggle := CheckButton.new()
+		toggle.text = data[0]
+		toggle.name = data[0]
+		toggle.button_pressed = data[1]
+		toggle.toggled.connect(_on_performance_changed)
+		performance_toggles.append(toggle)
+		effects.add_child(toggle)
+	parent.add_child(effects)
+
+func _on_performance_changed(_value: Variant = null) -> void:
+	Settings.set_performance_options(rain_option.selected, performance_toggles[0].button_pressed, performance_toggles[1].button_pressed, performance_toggles[2].button_pressed, performance_toggles[3].button_pressed)
 
 func _render_scale_index(value: float) -> int:
 	for i in Settings.RENDER_SCALES.size():
@@ -130,8 +165,8 @@ func _on_render_scale_selected(index: int) -> void:
 		Settings.set_render_scale(Settings.RENDER_SCALES[index])
 
 func _on_window_size_selected(index: int) -> void:
-	if index >= 0 and index < Settings.WINDOW_SIZES.size():
-		Settings.set_window_size(Settings.WINDOW_SIZES[index])
+	if index >= 0 and index < Settings.window_sizes.size():
+		Settings.set_window_size(Settings.window_sizes[index])
 
 func _on_fullscreen_toggled(toggled_on: bool) -> void:
 	Settings.set_fullscreen(toggled_on)
