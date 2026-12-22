@@ -46,9 +46,17 @@ Godot plays the included voice clips offline. See the [voice guide](VOICES.md)
 for the Spanish script, Qwen3-TTS Studio profiles and audio settings.
 The [episode checklist](docs/CHAPTER1_PROGRESS.md) tracks remaining playtests.
 
-The storm starts on arrival. Open the front door to hear the yard from the
-entry, then approach either window to hear individual raindrops. Rain and
-footsteps soften during speech. Turning off camera motion also dims lightning.
+Rain falls on the roof and runs down the windows in the main menu. A short
+click follows navigation and a double click confirms a selection. In the
+house, open the front door to hear the yard or approach either window to hear
+individual drops. Rain and footsteps soften during speech. Turning off camera
+motion also dims lightning and replaces the page lift with a fade.
+
+Each turn of the dial produces a click and a burst of interference at the
+receiver. The tone and volume fall near the station. Locking onto the signal
+stops the tuning sound and starts the transmission. Run
+`python3 tools/generate_control_audio.py` to regenerate the three control sounds.
+
 The original weather and footstep samples ship in `assets/audio/storm/`.
 To regenerate them, run `python3 tools/generate_storm_audio.py` with NumPy,
 SciPy and SoundFile installed, then let Godot reimport the audio.
@@ -62,10 +70,10 @@ log directory. Pull requests and pushes to `main` run the same command.
 ```sh
 tools/test.sh
 tools/test.sh --help
-tools/test.sh chapter_one house reveal route
+tools/test.sh chapter_one house notes reveal route
 ```
 
-The 12 suites cover arrival, storm, house, chapter progression, UX, the radio
+The 13 suites cover arrival, storm, house, chapter progression, notes, UX, the radio
 reveal, graphics, controls and settings (`phase1`), the direct and muted routes,
 benchmark settings, chapter state and the intro. Only `intro_voice` runs in
 real time. The others use a fixed 60 FPS. Each suite must finish within
@@ -132,22 +140,18 @@ To run the deployment manually from GitHub Actions web:
 3. Optionally check **`validate_only`** to run `tests/landing_page_check.mjs` without deploying to GitHub Pages.
 
 ## Controls
-Menu (mouse or keyboard):
-- Jugar: start the game
-- Configuración: brightness, resolution and fullscreen settings
-- Volver: back to the main menu
-
-In game:
-- Opening cinematic: Esc, Space, Enter or click to skip
-- WASD: move
-- Mouse: look
-- Shift: run
-- F: toggle flashlight
-- Space or Enter: skip the radio close-up
-- Configuración → Movimiento de cámara: disable bob, roll and sprint FOV changes
-- E: interact with the object shown in the contextual prompt or open and close the front door from either side
-- Esc: pause menu (Continuar, Menú principal, Salir)
-- F11: toggle fullscreen
+| Where | Default controls |
+| --- | --- |
+| Menus | Move with the mouse or arrow keys. Click or press Enter to select. |
+| Opening cinematic | Press Esc, Space, Enter or click to skip. |
+| Exploration | WASD to move, mouse to look, Shift to run. Use E for the object in the crosshair. |
+| Doors | Point at the leaf and press E to open or close it from either side. |
+| Flashlight | Pick it up in the workshop with E. It starts switched off. Press F to toggle it. |
+| Reading | E opens a note. E, Enter or Esc puts it back. |
+| Photos | Inspect with E. Press E again to put the photo back or move the frame when offered. Esc cancels. |
+| Radio | Space, Enter or Esc skips the first close-up. Tune with A/D or the left/right arrows. Enter or Esc exits the dial. |
+| Pause | Esc pauses exploration or returns from the active menu. |
+| Display | F11 toggles fullscreen and F3 toggles the frame counter. |
 
 ## Structure
 ```
@@ -155,13 +159,13 @@ scenes/
   menu/          main menu, configuration and pause screens
   main/          level composition: room, props and player
   player/        reusable first-person player rig
-  interactables/ reusable interactables (radio)
+  interactables/ receiver, photo and note views
   environment/   room shell, furniture, lighting and exterior scenes
   fx/            world post-processing layer
 scripts/
   menu/          main menu logic, pause menu
   player/        movement, camera, flashlight, HUD and close-up control
-  interactables/ Interactable contract, radio, tuner and photo inspection
+  interactables/ Interactable contract, radio, tuner, photo and note inspection
   graphics/      graphics quality profiles and runtime application
   world/         house construction, chapter state, hints, power and sequences
   settings.gd    persisted video and graphics settings
@@ -188,14 +192,17 @@ site/            promotional landing page deployed to GitHub Pages
 - Walk between the yard and house without loading or resetting the chapter
 - Rain on both windows, distant thunder after lightning, occasional indoor
   creaks and footsteps on wood, wet stone and earth
-- Explorable 6 × 4.5 m entry room, gallery, kitchen, study and hidden stairwell
+- Explorable 6 × 4.5 m entry room, gallery, kitchen, study and hidden stairwell.
+  A workshop connects the entry and kitchen. Its cabinet holds the flashlight
+  and a spare fuse on different shelves.
 - Modular FPS controller: WASD, sprint, mouse look, gravity, collision,
   normalized diagonals, independent yaw/pitch
 - Flashlight and camera interaction ray with a contextual prompt
 - Interaction contract `interact(actor)` — the player never couples to
   concrete interactable classes
-- Fuse gated story: restore power, hear the hidden radio's first warning,
-  read one research notebook, tune to 88.7 MHz, then inspect the family photo
+- Restore power, hear the first warning, read the study notebook, tune to
+  88.7 MHz and inspect the family photo. The kitchen list and the loose page
+  behind the panel can also be read and revisited.
 - Textured plaster, wood, metal and fabric materials with generated albedo,
   roughness and normal maps, plus room trim, a covered porch and a fenced yard surrounded by pine trees
 - Warm ceiling practical, cool moonlight through the window, a corridor fill
@@ -205,8 +212,8 @@ site/            promotional landing page deployed to GitHub Pages
   vignette/grain layer drawn below the HUD
 
 ## Next milestones
-1. Add dial-dependent radio interference.
-2. Add inventory and objective tracking.
-3. Add a simple enemy state machine and a short playable chapter.
+The [episode roadmap](docs/EPISODE_1_ROADMAP.md) tracks the remaining work.
 
-This is a prototype, not a finished art pass.
+1. **R2** — Build the physical receiver view and station catalog.
+2. **R3** — Let players discover the signal by ear or through the notebook.
+3. **R4** — Make the first radio prediction play out in the house.

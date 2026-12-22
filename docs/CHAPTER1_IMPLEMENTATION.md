@@ -2,11 +2,15 @@
 
 [Seguimiento de las cinco mejoras del episodio 1](CHAPTER1_PROGRESS.md)
 
-La partida empieza en el patio. Mirá la puerta principal y presioná E para abrirla o cerrarla desde cualquiera de los dos lados. Si Brian bloquea el cierre, la puerta vuelve a abrirse. Se puede salir y volver a entrar sin perder el progreso de la partida.
+En el menú se oye la lluvia sobre el techo y se ven gotas en las ventanas. Tanto el menú principal como el de pausa usan sonidos distintos para recorrer y confirmar opciones.
+
+La partida empieza en el patio. Si Brian se queda quieto, a los 3,5 segundos aparecen las ayudas de movimiento y cámara. Cada una se retira al usar el control correspondiente. Mirá la puerta principal y presioná E para abrirla o cerrarla desde cualquiera de los dos lados. Las puertas del pasillo, la cocina y el estudio funcionan igual. Si Brian bloquea el cierre, la puerta vuelve a abrirse. Se puede salir y volver a entrar sin perder el progreso de la partida.
 
 `arrival.tscn` hereda de `main.tscn` y solo cambia la posición inicial del jugador. Las dos escenas comparten la fachada, el patio y el interior. El primer ingreso activa el resumen si se omitió la intro. El tiempo de las pistas se detiene en el patio.
 
 El farol del porche arranca apagado. Tanto la luz como el brillo del vidrio se activan al restablecer la corriente en el tablero de la cocina. Los interiores combinan paredes de revoque mate y cielorrasos de machimbre pintado.
+
+El reloj marca las 03:17 sobre el escritorio de la entrada. Los marcos de las dos ventanas cubren el espesor del revoque. A la izquierda, el cuarto de herramientas comunica la entrada con la cocina. Cuando termina el resumen, una pista invita a buscar una linterna si la casa sigue a oscuras. La linterna amarilla está a la vista en el armario. Se recoge apagada con E y se enciende con F. El fusible está en una bandeja del estante inferior.
 
 La planta de `scripts/world/house_layout.gd` define los ambientes y los límites de recuperación. La sala de entrada da a un pasillo de 1,6 × 5 m con cocina a la izquierda, fotos a la derecha y estudio al fondo. El panel abre hacia una escalera con dos descansos. La prueba `house_check` desactiva las barreras de respaldo y la recuperación para controlar la arquitectura. Al final provoca una caída deliberada para probar la recuperación, que registra una advertencia.
 
@@ -15,11 +19,16 @@ La planta de `scripts/world/house_layout.gd` define los ambientes y los límites
 - `house_builder.gd` arma los ambientes y agrupa las superficies fijas. Conserva referencias a las luces, los objetos interactivos y las piezas móviles.
 - `chapter_state.gd` registra los descubrimientos, la corriente y la advertencia pendiente de cada partida. Calcula el objetivo y expone una copia de las banderas para las herramientas anteriores.
 - `chapter_hints.gd` administra los pensamientos y las ayudas. `fuse_board.gd` controla la reparación y las luces. `chapter_sequences.gd` anima la cámara, el marco, el panel y el cierre.
-- `scripts/player/interaction_controller.gd` suspende el movimiento durante los primeros planos y devuelve el control, la cámara y el foco al cerrarlos. La radio y el visor de fotos gestionan sus propias interfaces.
+- `scripts/player/interaction_controller.gd` suspende el movimiento durante los primeros planos y devuelve el control, la cámara y el foco al cerrarlos. La radio, las fotografías y los documentos tienen vistas propias.
+- `scripts/dialogue_mixer.gd` atenúa `Ambience` y `Effects` mientras se oye una voz de `Dialogue` o se inspecciona un objeto. Los subtítulos tienen prioridad sobre las pistas y se muestran aparte de las descripciones y las acciones disponibles.
 
 La introducción de 20 segundos usa `assets/videos/intro.ogv`, convertido desde el MP4 de la misma carpeta. Los subtítulos siguen el reloj del video desde el segundo 9. Si se omite, Brian recuerda el mensaje al entrar a la casa. La voz del celular se reproduce por separado y el volumen del video baja durante el mensaje. Las llaves y la mesa son interacciones opcionales.
 
-Instalar el fusible activa la advertencia de la radio. El cuaderno muestra dos registros de 88,7 MHz y habilita la sintonía. Al encontrar la señal, la voz indica revisar la foto familiar. Las dos fotos del pasillo se amplían con E. Al ver ambas, Brian reconoce la tinta azul. Después de la transmisión, E en la vista familiar desplaza el marco y Esc cancela. El botón abre el panel y revela la nota «Ya no podemos apagarla». Las escaleras conducen al cierre y al menú de salida.
+La lista de compras, el cuaderno del estudio y la nota del pasaje se abren en grande cada vez que se leen. E, Enter o Esc cierran la hoja. Desactivar el movimiento de cámara reemplaza la animación por un fundido.
+
+Instalar el fusible activa la advertencia de la radio cuando se cierra cualquier inspección pendiente. Antes del aviso, Brian reconoce las dos letras en el cuaderno pero no distingue las cifras. Después, al terminar la animación de lectura, ve dos registros de 88,7 MHz y puede sintonizar. Con A/D o las flechas se mueve el dial en pasos de 0,1 MHz. La interferencia se atenúa al acercarse a la señal y se corta al comenzar la transmisión o salir del dial.
+
+La voz indica revisar la foto familiar. Las dos fotos del pasillo se amplían con E. Al ver ambas, Brian reconoce la tinta azul. Después de la transmisión, E en la vista familiar desplaza el marco y Esc cancela. El botón abre el panel y revela la nota «Ya no podemos apagarla». La hoja queda en la pared del pasaje para volver a leerla. Las escaleras conducen al cierre y al menú de salida.
 
 Cada objetivo tiene dos pensamientos de ayuda, separados por 45 segundos de exploración activa. La pausa, la lectura y las voces suspenden la cuenta. El cambio de objetivo descarta las ayudas anteriores.
 
@@ -29,7 +38,7 @@ La [guía de voces](../VOICES.md) enumera los audios y sus textos. El primer com
 
 ```sh
 tools/test.sh
-tools/test.sh arrival house chapter_one reveal ux_regressions foundation route
+tools/test.sh arrival house chapter_one notes reveal ux_regressions foundation route
 ```
 
 Los [resultados de Foundation](FOUNDATION_VALIDATION.md) incluyen la comparación con el prototipo anterior. Queda por validar con una primera partida sin guía si se entienden el motivo del regreso y la investigación de los padres. Registrar tiempos y bloqueos en el checklist.

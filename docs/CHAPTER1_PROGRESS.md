@@ -7,7 +7,7 @@ El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) de
 ## Progreso general
 
 - [ ] 1. Reescribir y ampliar la progresión narrativa. **En validación.**
-- [ ] 2. Convertir la radio en una herramienta de investigación.
+- [ ] 2. Convertir la radio en una herramienta de investigación. **En curso.**
 - [ ] 3. Incorporar inspección de objetos, documentos y puzzles. **En curso.**
 - [ ] 4. Implementar eventos paranormales y cambios ambientales.
 - [ ] 5. Construir la primera habitación del sótano y el nuevo final.
@@ -32,7 +32,9 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 
 ## 2. Radio e investigación
 
-- [ ] Hacer que la estática, las voces y el indicador de señal respondan al movimiento del dial.
+- [x] Completar [R1](EPISODE_1_ROADMAP.md#radio) con controles contextuales, mezcla de voces y ambiente, subtítulos independientes y ayudas que respetan la pausa y las inspecciones.
+- [x] Reproducir un clic y una ráfaga de interferencia por cada paso del dial. Variar el sonido y el indicador con la cercanía a la señal.
+- [ ] Mezclar estática continua, fragmentos de voz y señal limpia según la recepción.
 - [ ] Agregar transmisiones opcionales con pistas sobre los padres y subtítulos que reflejen la recepción.
 - [ ] Permitir descubrir 88.7 MHz por experimentación o mediante las notas del estudio.
 - [ ] Emitir tres golpes y el sonido de un vaso que se rompe antes de que ocurran en la casa. Coordinar la secuencia con la mejora 4.
@@ -41,6 +43,9 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 
 ## 3. Objetos, documentos y puzzles
 
+- [x] Abrir y cerrar desde ambos lados las puertas de entrada, pasillo, cocina y estudio. Conectar la entrada y la cocina por el cuarto de herramientas.
+- [x] Recoger la linterna apagada y encontrar el repuesto en la bandeja inferior del armario.
+- [x] Animar cada lectura y ampliar la lista de compras, el cuaderno y la nota del pasaje. Mantener las cifras ocultas hasta la advertencia.
 - [x] Ampliar por separado la foto familiar y la de Brian junto al río. Al comparar ambas, Brian reconoce la tinta azul.
 - [x] Permitir mover el marco familiar después de la transmisión de 88,7 MHz. Verificar que Esc cancela y E descubre el botón, incluso si se examinó la foto antes.
 - [ ] Permitir acercar, girar y devolver objetos para inspeccionar ambas caras.
@@ -52,6 +57,8 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 
 ## 4. Eventos paranormales y ambiente
 
+- [x] Añadir lluvia al menú principal y sonidos de navegación y selección a los menús.
+- [x] Colgar el reloj sobre el escritorio de entrada y separar la madera del revoque en ambas ventanas.
 - [x] Incorporar tormenta nocturna, lluvia en las ventanas, pisadas según el suelo y crujidos ocasionales dentro de la casa. Atenuar el ambiente durante las voces.
 - [ ] Definir los cambios de luz, sonido y objetos para la llegada, la vuelta de la electricidad, la primera conexión y la señal estable.
 - [ ] Hacer que el reloj detenido a las 03:17 avance tras el primer aviso y vuelva a esa hora más adelante.
@@ -77,6 +84,8 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-22 | R1 · Patio, puertas, armario y radio | Los dos recorridos automáticos llegaron al final sin recuperaciones. Por el pasillo con audio fueron 2761 cuadros de física (46,02 s) y por el cuarto de herramientas en silencio, 2518 (41,97 s). Ambos a 60 Hz, sin intro. | [Recorridos](../tests/route_check.gd) · [Puertas](../tests/house_check.gd) · [Llegada](../tests/arrival_check.gd) |
+| 2026-12-22 | R1 · Audio y lectura | Pasaron las 13 suites desde una importación limpia. Se verificaron la prioridad de las voces, las tres lecturas, la pausa y la cancelación. Queda grabar la pista nueva del armario y observar una partida sin guía. | [Lectura](../tests/notes_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Voces](../VOICES.md) |
 | 2026-12-19 | Foundation · Patio a escaleras con audio y en silencio | Los dos recorridos automáticos llegaron al menú final en 2309 cuadros de física (38,48 s a 60 Hz, sin intro), sin ayudas temporizadas ni recuperaciones. Coinciden con `8a0d033`. Sigue pendiente medir una primera partida humana. | [Prueba de recorrido](../tests/route_check.gd) · [Resultados](FOUNDATION_VALIDATION.md) |
 | 2026-12-17 | 1 · Recorrido directo y exploración anticipada | Pruebas automáticas aprobadas. Video y fotos integrados. Pendiente una primera partida sin guía. | [Prueba del capítulo](../tests/chapter_one_check.gd) |
 | 2026-12-17 | 1 · Intro completa y omitida | En tiempo real, las dos rutas llegan a la casa. Brian recuerda el mensaje solo al omitir la intro. | [Cinemática](../scripts/menu/intro_cinematic.gd) |

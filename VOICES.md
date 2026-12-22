@@ -7,7 +7,7 @@ El episodio usa el motor local de Qwen3-TTS Studio con `Qwen3-TTS-12Hz-1.7B-Base
 | Brian | Lucho | 20 pensamientos en `assets/audio/thoughts/` |
 | Mujer desconocida | Valentina | `intro.wav`, `radio_warning.wav`, `radio_call.wav` y la toma de archivo `radio_under_voice.wav` en `assets/audio/` |
 
-El lote contiene 24 WAV. El episodio usa 23 y conserva una toma de archivo. La lluvia y el motor forman parte del video. La estática se genera durante el juego.
+El lote de voces contiene 24 WAV. El episodio usa 22 y conserva dos tomas de archivo, `radio_under_voice.wav` y `spare_room.wav`. La pista del armario se muestra como texto hasta grabar la nueva frase. La lluvia y el motor forman parte del video. El receptor genera la estática inicial durante el juego. Los sonidos del menú y el dial se regeneran con `python3 tools/generate_control_audio.py`.
 
 Para repetir una toma, elegí el perfil en Studio, seleccioná el modelo Base de 1,7B y usá el texto de abajo. Se usó la referencia completa y temperatura 0,75, salvo en `kitchen.wav` y `notes.wav`, con 0,68. El modelo Base usa la interpretación de la grabación. Para cambiar la intención de manera explícita, elegí otra referencia del mismo personaje con esa interpretación.
 

@@ -420,7 +420,7 @@ La comunicación se corta. Si se omite el mensaje, Brian recuerda el motivo de s
 
 Brian llega a la casa deshabitada sin electricidad. Puede reconocer las llaves de ambos padres junto a la entrada y encontrar la mesa puesta para dos en la cocina. Son indicios de una interrupción. No confirman qué ocurrió ni cuándo.
 
-El fusible de repuesto está en el escritorio de la primera habitación. Al instalarlo en el tablero de la cocina vuelve la corriente.
+La entrada y la cocina comparten un cuarto de herramientas. En el armario, Brian encuentra la linterna apagada a la vista y el fusible de repuesto más abajo, en una bandeja. Al instalarlo en el tablero de la cocina vuelve la corriente.
 
 ### 2. La primera transmisión
 

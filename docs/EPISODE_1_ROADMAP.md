@@ -65,9 +65,11 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 - [x] Define actions in [project.godot](../project.godot) for tuning left/right, confirming, cancelling, inspecting, rotating, zooming, skipping and pausing. Preserve WASD, arrows, E, F, Shift, Enter, Space and Esc in their current contexts. Replace direct key checks in the tuner and reveal. Make prompts resolve the active binding. U1 and U2 add device mappings.
 - [x] Add Dialogue, Ambience and Effects audio buses. Route Brian, the phone and clear transmissions to Dialogue, weather and sustained room tones to Ambience, and footsteps, impacts and static to Effects. Keep spatial sources in the world. Give one mixer responsibility for smoothly lowering ambience and effects under speech. Migrate the existing storm attenuation without doubling it.
 - [x] Give critical lines and story sounds priority over thoughts, incidental sounds and hints. Put timed captions on a separate channel from interaction prompts and short inspection messages. Pause the two 45-second hint timers outside, during pause, speech, reading, the tuner, other close-ups and cinematics. Recheck eligibility before playing queued cues. Stop old sounds and callbacks on scene exit.
-- [x] Move the movement/look hint to the yard if the player hesitates. Point out the workshop flashlight along the path, teach its bound toggle on pickup and show the bound interaction action within reach of the front door. Dismiss learned prompts immediately. Preserve the skipped-intro recap on first entry without overlapping controls.
+- [x] Move the movement/look hint to the yard if the player hesitates. Show the bound interaction action within reach of the front door. Suggest looking for a flashlight only inside the dark house, after the skipped-intro recap. Teach its bound toggle on pickup. Dismiss learned prompts immediately.
 
 **Pass when** the first door is discoverable from a stationary start, a close-up never moves the player, Esc closes only the active layer and a radio line cannot lose its caption to a prop or hint.
+
+**Verified 22 December 2026.** [Arrival](../tests/arrival_check.gd) covers hesitation, the front door and the recap. [Notes](../tests/notes_check.gd) and [chapter progression](../tests/chapter_one_check.gd) cover input locks, interruptions and caption priority. Both [automated routes](../tests/route_check.gd) finish. Dial steps now have local feedback. Continuous reception, station selection and the physical receiver view remain in R2.
 
 ### R2 · Build the receiver and station catalog
 
