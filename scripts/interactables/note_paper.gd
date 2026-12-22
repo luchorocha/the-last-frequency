@@ -1,11 +1,28 @@
 extends Control
 ## Keep the writing on a separate layer so it comes into focus after the lift.
 const PAPER = preload("res://assets/textures/paper_albedo.png")
+var single_sheet := false
+
+func use_single_sheet() -> void:
+	single_sheet = true
+	offset_left = -320
+	offset_right = 320
+	pivot_offset.x = 320
+	queue_redraw()
 
 func _draw() -> void:
-	var cover := Rect2(Vector2.ZERO, size).grow(10)
+	var cover := Rect2(Vector2.ZERO, size).grow(0 if single_sheet else 10)
 	for i in 5:
 		draw_rect(Rect2(cover.position + Vector2(1, 8), cover.size).grow(i * 4), Color(0, 0, 0, .11))
+	if single_sheet:
+		_leaf(0, size.x)
+		# Torn binding holes and a crease where the page was folded.
+		for y in range(20, int(size.y), 40):
+			draw_circle(Vector2(18, y), 6.5, Color("4a3521"), true, -1, true)
+			draw_line(Vector2(0, y - 1), Vector2(18, y), Color("4a3521"), 1.8)
+		draw_line(Vector2(0, 220), Vector2(size.x, 217), Color(.25, .1, .0, .16), 2)
+		draw_line(Vector2(0, 222), Vector2(size.x, 219), Color(1, .94, .8, .35), 2)
+		return
 	draw_rect(cover, Color("442b1d"))
 	draw_rect(cover.grow(-2), Color("845433"), false, 1)
 	draw_rect(cover.grow(-6), Color("98805a"))

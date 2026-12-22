@@ -84,6 +84,8 @@ func _run() -> void:
 		_check(chapter.hidden_radio.voice_player.stream.resource_path.ends_with("radio_call.wav"), "second audio")
 		chapter.get_node("Hidden panel").interact(null)
 		_check(not chapter.flags.hidden_access_revealed, "panel bypass")
+		chapter.get_node("Passage note").interact(null)
+		_check(chapter.note_view == null, "read through closed panel")
 		_check(hud.message_label.visible and hud.caption_label.text.contains("marco"), "prop replaced radio line")
 		_check(not chapter.hints._think("spare") and not voice.playing, "thought spoke over radio")
 		chapter.get_node("Family photographs").interact(null)
@@ -95,7 +97,12 @@ func _run() -> void:
 		_photo_key(KEY_E)
 		_check(chapter.flags.hidden_button_found, "button exposed")
 		chapter.get_node("Hidden button").interact(null)
-		_check(chapter.flags.hidden_access_revealed and hud.active_message_text.contains("apagarla"), "note at stairs")
+		await create_timer(.5).timeout
+		_check(chapter.flags.hidden_access_revealed and chapter.note_view.page.modulate.a == 0,
+				"note covered sliding panel")
+		await create_timer(1).timeout
+		_check(chapter.note_view.readable and _has_text(chapter.note_view, "apagarla"), "note at stairs")
+		_photo_key(KEY_ESCAPE)
 		chapter.get_node("Basement stair").interact(null)
 		_check(chapter.flags.chapter_completed, "chapter ending")
 		scene.queue_free()

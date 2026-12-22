@@ -4,7 +4,7 @@ extends CanvasLayer
 signal revealed
 signal dismissed
 
-enum Kind { DARK, RESEARCH }
+enum Kind { DARK, RESEARCH, PASSAGE }
 
 const HAND = preload("res://fonts/free-handstyle.otf")
 const PENCIL := Color("3a3025")
@@ -18,11 +18,23 @@ const RED := Color("903c2c")
 var readable := false
 var _animation: Tween
 
-func display(kind: Kind) -> void:
-	_research(kind == Kind.RESEARCH)
+func display(kind: Kind, delay := 0.0) -> void:
+	match kind:
+		Kind.DARK, Kind.RESEARCH:
+			_research(kind == Kind.RESEARCH)
+		Kind.PASSAGE:
+			page.use_single_sheet()
+			context.text = "Una nota detrás del panel."
+			_write("Ya no podemos", 332, 153, 65, PENCIL, HAND, -.045)
+			_write("apagarla.", 339, 283, 90, PENCIL, HAND, -.065)
+			ink.draw.connect(_underline)
 	action.text = "[%s] / [%s] / [%s]  Volver" % [
 			InputLabels.for_action("inspect"), InputLabels.for_action("confirm"), InputLabels.for_action("cancel")]
-	_lift()
+	_lift(delay)
+
+func _underline() -> void:
+	ink.draw_polyline([Vector2(157, 357), Vector2(260, 345), Vector2(495, 327),
+			Vector2(350, 346), Vector2(194, 356)], RED, 3, true)
 
 func _research(lit: bool) -> void:
 	context.text = "Apuntes de papá y mamá. Dos fechas distintas, la misma señal." if lit else \
@@ -75,12 +87,15 @@ func _faint_marks() -> void:
 			ink.draw_polyline(marks, Color(.13, .12, .15, .13), 9, true)
 			ink.draw_polyline(marks, Color(.13, .12, .15, .24), 3, true)
 
-func _lift() -> void:
+func _lift(delay: float) -> void:
 	$Shade.modulate.a = 0
 	$Footer.modulate.a = 0
 	page.modulate.a = 0
 	ink.modulate.a = 0
 	_animation = create_tween().set_parallel()
+	if delay > 0:
+		_animation.tween_interval(delay)
+		_animation.chain()
 	var motion := bool(get_node("/root/Settings").camera_motion)
 	if motion:
 		page.scale = Vector2(.28, .42)

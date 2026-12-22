@@ -99,8 +99,11 @@ func _play(shortcut: bool) -> void:
 	_press(KEY_E)
 	await create_timer(.8).timeout
 	await _use(chapter.get_node("Hidden button"))
-	_message("apagarla")
+	await create_timer(.9).timeout
+	await _read_note(["Ya no podemos", "apagarla"])
 	await _walk(Layout.DOOR, -6.5)
+	await _use(chapter.get_node("Passage note"))
+	await _read_note(["apagarla"])
 	await _walk(6.35, -6.5)
 	await _use(chapter.get_node("Basement stair"))
 	var ending := chapter.get_node("ChapterEnding")

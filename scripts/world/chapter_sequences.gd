@@ -2,6 +2,7 @@ extends Node
 ## World animations run on the chapter clock and pause with the scene.
 const HouseBuilder = preload("res://scripts/world/house_builder.gd")
 const Interactions = preload("res://scripts/player/interaction_controller.gd")
+const PANEL_SECONDS := .85
 
 var house: HouseBuilder.Handles
 var interactions: Interactions
@@ -31,7 +32,7 @@ func reveal_hidden_access() -> void:
 	house.hidden_panel_body=null
 	var open_position := panel_to_move.position + Vector3(0, 0, -1.45)
 	var tween := create_tween()
-	tween.tween_property(panel_to_move, "position", open_position, 0.85) \
+	tween.tween_property(panel_to_move, "position", open_position, PANEL_SECONDS) \
 		.set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_callback(panel_to_move.queue_free)
 	tween.tween_callback(gate.queue_free)

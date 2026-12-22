@@ -193,7 +193,7 @@ func _close_photo(move_frame: bool) -> void:
 func _reveal_hidden_access() -> void:
 	sequences.reveal_hidden_access()
 
-func _open_note(kind: NoteView.Kind) -> void:
+func _open_note(kind: NoteView.Kind, delay := 0.0) -> void:
 	player_body.stop_thought()
 	hud.clear_message()
 	note_view = NOTE_VIEW.instantiate()
@@ -202,7 +202,7 @@ func _open_note(kind: NoteView.Kind) -> void:
 	note_view.dismissed.connect(_close_note)
 	if kind == NoteView.Kind.RESEARCH:
 		note_view.revealed.connect(_read_notebook)
-	note_view.display(kind)
+	note_view.display(kind, delay)
 
 func _read_notebook() -> void:
 	if state.read_notebook():
@@ -240,7 +240,12 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 		"hidden_button":
 			if not state.press_button(): return
 			_reveal_hidden_access()
-			line = "Una nota pegada al panel dice «Ya no podemos apagarla»."
+			_open_note(NoteView.Kind.PASSAGE, Sequences.PANEL_SECONDS)
+			return
+		"passage_note":
+			if state.hidden_access_revealed:
+				_open_note(NoteView.Kind.PASSAGE)
+			return
 		"hidden_access_revealed":
 			line = "Una junta en la madera. No hay cerradura ni manija."
 		"chapter_completed":

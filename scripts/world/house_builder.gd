@@ -70,6 +70,8 @@ func _build_props() -> void:
 	house.hidden_radio.position=Layout.DESK + Vector3(.65,.83,-.4)
 	chapter.add_child(house.hidden_radio)
 	house.hidden_panel_body = _add_prop("Hidden panel", Vector3(3.075, 1.05, -6.5), "Examinar el panel", "", "hidden_access_revealed")
+	var note := _add_prop("Passage note", Vector3(3.57, 1.5, -7.18), "Leer la nota", "", "passage_note")
+	note.rotation.x = PI / 2
 	_add_prop("Basement stair", Vector3(7.1, -0.74, -6.5), "Bajar los últimos escalones", "", "chapter_completed")
 	_add_prop("Keys", Vector3(2.95, 1.28, 1.25), "Examinar los llaveros", "Las llaves de los dos. Papá nunca salía sin las suyas.", "keys")
 	_add_prop("Dinner", Layout.TABLE + Vector3.UP*.865, "Examinar la mesa", "Dos platos. El café está frío. Ni siquiera levantaron la mesa.", "dinner")
@@ -267,6 +269,11 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 			shape_size=Vector3(.3,.62,.5); collider_offset=Vector3(-.35,0,0); _build_fuse_box(prop)
 		"research_note_read":
 			shape_size=Vector3(.5,.1,.42); _build_document(prop,"research_note")
+		"passage_note":
+			shape_size = Vector3(.36,.06,.31)
+			prop.collision_layer = 2
+			prop.collision_mask = 0
+			_build_document(prop, "passage_note")
 		"hidden_access_revealed":
 			shape_size=Vector3(.25,2.1,1.4); _build_hidden_panel(prop)
 		"chapter_completed":
