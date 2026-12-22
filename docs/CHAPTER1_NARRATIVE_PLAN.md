@@ -31,7 +31,7 @@ Las llaves, los platos y las anotaciones adicionales se pueden examinar en cualq
 
 El [mensaje del celular](../VOICES.md#mensaje-del-celular) se interrumpe antes de completar la advertencia. Si se omite la cinemática, Brian recuerda el pedido al entrar en la casa (`recap.wav`). Al leer el cuaderno reconoce la letra de ambos padres (`parents.wav`).
 
-La [segunda transmisión](../VOICES.md#voz-de-la-radio) menciona la foto de los tres y pide mirar detrás del marco. Comparar los dibujos de las dos fotos es opcional.
+La [segunda transmisión](../VOICES.md#voz-de-la-radio) menciona la foto de los tres y pide mirar detrás del marco. En [R2a](CHAPTER1_IMPLEMENTATION.md#radio-del-estudio) Brian todavía debe leer el cuaderno después de la advertencia. La llamada se oye una sola vez. Hasta mover el marco se puede volver a leer el mensaje en la radio. Comparar los dibujos de las dos fotos es opcional.
 
 **Continuación reservada para el sótano** 
 Reutilizar el audio de llegada hasta el corte. Esta vez la frase termina con «…no me contestes». No identificar a quien habla ni explicar el mecanismo de la señal.
@@ -42,7 +42,7 @@ Cada objetivo admite dos ayudas. La primera se activa tras 45 segundos de explor
 
 | Objetivo | Primera ayuda | Segunda ayuda |
 |---|---|---|
-| Encontrar el repuesto | `spare` | `spare_room` |
+| Encontrar el repuesto | `spare` | `spare_room` (texto del armario, pendiente de grabar) |
 | Instalar el fusible | `power_hint` | `kitchen` |
 | Encontrar el estudio | `sound` | `study` |
 | Investigar la señal | `notes` | `notebook` |
@@ -62,6 +62,8 @@ Cambiar de objetivo descarta las ayudas pendientes. La pausa, la inspección de 
 5. **Voces y pruebas.** Probar primero con texto, verificar referencias visuales, generar las voces definitivas y cotejar cada WAV con sus subtítulos. Probar de nuevo con sonido y en silencio.
 
 ## 5. Validación y cierre
+
+Los [dos recorridos automáticos](../tests/route_check.gd) comprueban que aparecen la advertencia y la pista del marco, incluso con el audio silenciado. Ambos pasan por el cuaderno. La prueba de comprensión sin audio y la primera partida sin guía siguen pendientes.
 
 - [x] Completar el recorrido directo sin pistas opcionales en la prueba automática del capítulo.
 - [x] Introducción salteada. Se recupera el motivo del viaje una sola vez.

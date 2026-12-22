@@ -28,7 +28,22 @@ La introducción de 20 segundos usa `assets/videos/intro.ogv`, convertido desde 
 
 La lista de compras, el cuaderno del estudio y la nota del pasaje se abren en grande cada vez que se leen. E, Enter o Esc cierran la hoja. Desactivar el movimiento de cámara reemplaza la animación por un fundido.
 
-Instalar el fusible activa la advertencia de la radio cuando se cierra cualquier inspección pendiente. Antes del aviso, Brian reconoce las dos letras en el cuaderno pero no distingue las cifras. Después, al terminar la animación de lectura, ve dos registros de 88,7 MHz y puede sintonizar. Con A/D o las flechas se mueve el dial en pasos de 0,1 MHz. Cada paso reproduce un clic y una ráfaga de interferencia que se atenúa al acercarse a la señal. La [única transmisión disponible](../resources/transmissions/chapter_one_call.tres) comienza al entrar en el margen de 88,7 MHz. El recurso de la transmisión indica qué audio reproducir y reúne tres fragmentos de texto con sus tiempos de inicio. Por ahora se muestran juntos. La espera de 0,4 s se aplicará en R2b y los subtítulos progresivos en R2d. Ver [plan de la radio](EPISODE_1_ROADMAP.md#r2).
+## Radio del estudio
+
+Instalar el fusible activa la advertencia de la radio cuando se cierra cualquier inspección pendiente. Antes del aviso, Brian reconoce las dos letras en el cuaderno pero no distingue las cifras. Después debe leerlo para ver los dos registros de 88,7 MHz y habilitar el dial.
+
+El [dial](../scripts/interactables/radio_tuner.gd) empieza en 87,5 MHz. A/D o las flechas lo mueven en pasos de 0,1 MHz. Enter o Esc cierran el panel y conservan la frecuencia durante la partida. Desde la posición inicial, doce pasos hacia la derecha activan la llamada de inmediato y cierran el dial.
+
+La [llamada de 88,7 MHz](../resources/transmissions/chapter_one_call.tres) es la única señal sintonizable. El [estado del capítulo](../scripts/world/chapter_state.gd) comprueba la corriente, la primera advertencia y la lectura del cuaderno. La voz se reproduce una vez. Si volvés a usar la radio antes de mover el marco, podés releer el mensaje sin repetir el audio.
+
+| Dato del recurso | Uso actual y trabajo pendiente |
+| --- | --- |
+| `frequency_mhz` y `tolerance_mhz` | El dial activa la llamada a 88,7 MHz con un margen de ±0,08 MHz. |
+| `reception_width_mhz` y `dwell_seconds` | El recurso guarda 0,5 MHz y 0,4 s para R2b. Hoy el indicador y los sonidos por paso usan una distancia fija de 0,75 MHz y la llamada empieza sin espera. |
+| `clip` y `caption_cues` | La radio reproduce el WAV y muestra el texto completo. R2d usará los [tiempos de cada frase](../VOICES.md#voz-de-la-radio). |
+| `source_notes` y `payoff_notes` | Documentan la procedencia y la función narrativa de la señal. Solo las ve el equipo. |
+
+## Fotografías y acceso oculto
 
 La voz indica revisar la foto familiar. Las dos fotos del pasillo se amplían con E. Al ver ambas, Brian reconoce la tinta azul. Después de la transmisión, E en la vista familiar desplaza el marco y Esc cancela. El botón abre el panel y revela la nota «Ya no podemos apagarla». La hoja queda en la pared del pasaje para volver a leerla. Las escaleras conducen al cierre y al menú de salida.
 
@@ -36,11 +51,13 @@ Cada objetivo tiene dos pensamientos de ayuda, separados por 45 segundos de expl
 
 ## Validación
 
-La [guía de voces](../VOICES.md) enumera los audios y sus textos. El primer comando ejecuta todas las pruebas con datos temporales. El segundo verifica solo el capítulo y ambos recorridos. La prueba de la intro corre en tiempo real.
+El primer comando ejecuta todas las pruebas con datos temporales. El segundo cubre el capítulo y ambos recorridos. La prueba de la intro corre en tiempo real.
 
 ```sh
 tools/test.sh
 tools/test.sh arrival house chapter_one notes reveal ux_regressions foundation route
 ```
+
+Para revisar la radio después de cambiar una toma, ejecutá `tools/test.sh foundation chapter_one route`. [Foundation](../tests/foundation_check.gd) comprueba el recurso, el texto y el orden de los tiempos. [Capítulo](../tests/chapter_one_check.gd) verifica la prioridad de la voz y el subtítulo. [Recorridos](../tests/route_check.gd) prueba los doce pasos del dial con audio y en silencio.
 
 Los [resultados de Foundation](FOUNDATION_VALIDATION.md) incluyen la comparación con el prototipo anterior. Queda por validar con una primera partida sin guía si se entienden el motivo del regreso y la investigación de los padres. Registrar tiempos y bloqueos en el checklist.

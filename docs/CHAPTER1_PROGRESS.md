@@ -4,11 +4,11 @@ Seguimiento de las cinco mejoras propuestas para el prototipo. Las casillas refl
 
 El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) detalla el orden de trabajo, las dependencias y las pruebas de cada entrega. Incluye también rendimiento, accesibilidad, partidas guardadas y controles para Android.
 
-## Punto de retomada · 22 de diciembre de 2026
+## Estado actual · 22 de diciembre de 2026
 
 - [x] **Foundation (F1–F3).** Pruebas aisladas, mediciones y separación de responsabilidades del capítulo. [Informe de validación](FOUNDATION_VALIDATION.md).
 - [x] **0.2 · R1.** Controles, audio, subtítulos y ayudas contextuales.
-- [x] **0.2 · R2a.** La transmisión de 88,7 MHz incluye el audio y los tiempos de sus tres frases.
+- [x] **0.2 · R2a.** La transmisión de 88,7 MHz incluye el audio y los [tiempos de sus tres fragmentos](../VOICES.md#voz-de-la-radio). El subtítulo se muestra completo.
 - [ ] **Siguiente commit · [R2b](EPISODE_1_ROADMAP.md#r2).** Representar el dial en décimas enteras de 875 a 900 antes de agregar la selección de estaciones. El cuaderno sigue siendo obligatorio hasta R3.
 
 Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren el cuaderno. Queda probar con una persona sin guía, escuchar las voces en contexto y [grabar la pista del armario](../VOICES.md).
@@ -42,16 +42,17 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 ## 2. Radio e investigación
 
 - [x] Completar [R1](EPISODE_1_ROADMAP.md#radio) con controles contextuales, mezcla de voces y ambiente, subtítulos independientes y ayudas que respetan la pausa y las inspecciones.
-- [x] Reproducir un clic y una ráfaga de interferencia por cada paso del dial. Variar el sonido y el indicador con la cercanía a la señal.
+- [x] Variar el sonido del dial y el indicador con la cercanía a la señal. Cortar la interferencia del dial cuando entra la voz.
+- [x] Conservar la frecuencia al cerrar y reabrir el dial. Empezar una partida nueva en 87,5 MHz.
 - [x] **R2a.** Asociar a cada transmisión su audio, subtítulos con tiempos, ancho de recepción, tiempo de espera y notas internas.
 - [ ] **R2b.** Seleccionar estaciones por cercanía y prioridad. Permitir pasar por 88,7 MHz sin activar la llamada de inmediato.
-- [ ] **R2c.** Acercar la cámara al receptor y sincronizar perilla, aguja, escala e indicador con el dial. Conservar la frecuencia al salir.
+- [ ] **R2c.** Acercar la cámara al receptor y sincronizar perilla, aguja, escala e indicador con el dial.
 - [ ] **R2d.** Mezclar estática continua, fragmentos de voz y señal limpia según la recepción.
 - [ ] Agregar transmisiones opcionales con pistas sobre los padres y subtítulos que reflejen la recepción.
 - [ ] **R3.** Permitir descubrir 88,7 MHz por experimentación o mediante las notas del estudio.
 - [ ] **R4.** Emitir tres golpes y el sonido de un vaso que se rompe antes de que ocurran en la casa. Coordinar la secuencia con la mejora 4.
 
-**Cierre.** Probar ambas rutas a 88.7 MHz. En las dos se puede avanzar sin perder pistas esenciales ni repetir eventos únicos.
+**Cierre.** Llegar a 88,7 MHz por experimentación y mediante el cuaderno. En ambas partidas se puede avanzar sin perder pistas esenciales ni repetir eventos únicos.
 
 ## 3. Objetos, documentos y puzzles
 

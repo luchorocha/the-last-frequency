@@ -62,9 +62,11 @@ house, open the front door to hear the yard or approach any window to hear
 individual drops. Rain and footsteps soften during speech. Turning off camera
 motion also dims lightning and replaces the page lift with a fade.
 
-Each turn of the dial produces a click and a burst of interference at the
-receiver. The tone and volume fall near the station. Locking onto the signal
-stops the tuning sound and starts the transmission. Run
+After the first warning, read the study notebook to unlock the dial. Each
+step toward the station softens the interference. The only tunable
+[call](resources/transmissions/chapter_one_call.tres) plays immediately
+at 88.7 MHz. The HUD shows the full transcript while the voice plays.
+The [voice guide](VOICES.md#voz-de-la-radio) lists the three cue times. Run
 `python3 tools/generate_control_audio.py` to regenerate the three control sounds.
 
 The original weather and footstep samples ship in `assets/audio/storm/`.
@@ -81,6 +83,7 @@ log directory. Pull requests and pushes to `main` run the same command.
 tools/test.sh
 tools/test.sh --help
 tools/test.sh chapter_one house notes reveal route
+tools/test.sh foundation chapter_one route  # Radio data, playback and both routes
 ```
 
 The 13 suites cover arrival, storm, house, chapter progression, notes, UX, the radio
@@ -180,6 +183,7 @@ scripts/
   world/         house construction, chapter state, hints, power and sequences
   settings.gd    persisted video and graphics settings
 materials/       shared PBR material library
+resources/transmissions/ station settings, voice clip references and caption cues
 assets/textures_pbr/ surface maps, flashlight projection and night sky
 assets/textures/ original generated maps
 shaders/         restrained screen-space finish
@@ -225,8 +229,11 @@ site/            promotional landing page deployed to GitHub Pages
   vignette/grain layer drawn below the HUD
 
 ## Next milestones
-The [episode roadmap](docs/EPISODE_1_ROADMAP.md) tracks the remaining work.
+Foundation, R1 and [R2a](docs/EPISODE_1_ROADMAP.md#r2) are complete.
+The [episode checklist](docs/CHAPTER1_PROGRESS.md) records validation and open playtests.
 
-1. **R2** — Build the physical receiver view and station catalog.
-2. **R3** — Let players discover the signal by ear or through the notebook.
-3. **R4** — Make the first radio prediction play out in the house.
+1. **R2b** — Store dial positions in integer tenths, then add station selection and a short dwell before playback.
+2. **R2c** — Let players tune the physical receiver in close-up.
+3. **R2d** — Blend continuous static and speech, and display captions progressively.
+4. **R3** — Let players discover the signal by ear or through the notebook.
+5. **R4** — Make the first radio prediction play out in the house.

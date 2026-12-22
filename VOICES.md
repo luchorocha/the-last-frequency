@@ -48,10 +48,20 @@ godot --headless --editor --path . --import --quit
 
 ### Voz de la radio
 
-- `radio_warning.wav` · «No deberías haber vuelto.»
-- `radio_call.wav` · «Brian... en el pasillo todavía está la foto de ustedes tres. Mirá detrás del marco.»
+Al volver la corriente, [la radio](scripts/interactables/radio.gd) reproduce `radio_warning.wav` con el subtítulo «No deberías haber vuelto.». Esta advertencia se activa antes de que Brian pueda usar el dial.
 
-El subtítulo de la segunda transmisión está en `resources/transmissions/chapter_one_call.tres`.
+La [llamada de 88,7 MHz](resources/transmissions/chapter_one_call.tres) usa una sola toma de 4,8 s, [`radio_call.wav`](assets/audio/radio_call.wav). Cada [fragmento de texto](scripts/interactables/radio_caption.gd) indica cuándo empieza dentro de la toma.
+
+| Inicio en el WAV | Texto |
+| ---: | --- |
+| 0,000 s | Brian... |
+| 0,958 s | en el pasillo todavía está la foto de ustedes tres. |
+| 3,617 s | Mirá detrás del marco. |
+
+En R2a, [`RadioTransmission.subtitles`](scripts/interactables/radio_transmission.gd) une los tres textos con espacios. El jugador ve la frase completa desde el comienzo de la llamada. [R2d](docs/EPISODE_1_ROADMAP.md#r2) usará los tiempos para mostrarla por partes.
+
+Si reemplazás la toma, revisá `clip` y `caption_cues` en el recurso. Ajustá cada `start_seconds` al audio nuevo, en orden creciente y dentro de la duración del WAV. Reservá `source_notes` y `payoff_notes` para el equipo. Ejecutá `tools/test.sh foundation chapter_one route` y escuchá la llamada con la tormenta de fondo para comprobar el ajuste.
+
 La toma de archivo `radio_under_voice.wav` dice «Debajo de ti... debajo de ti...». No se reproduce en la secuencia actual.
 
 ### Mensaje del celular

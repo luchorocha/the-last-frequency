@@ -14,7 +14,7 @@ Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior,
 
 The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
 
-All 13 Godot suites passed after a clean import at `23f1749`. The [Foundation report](FOUNDATION_VALIDATION.md) records the earlier baseline. Recheck performance before release with the current materials and presets.
+All 13 Godot suites passed after a clean import at `0ebb2ec` with R2a. The [Foundation report](FOUNDATION_VALIDATION.md) records the earlier baseline. Recheck performance before release with the current materials and presets.
 
 ## Delivery order
 
@@ -83,7 +83,7 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 ### R2 · Build the receiver and station catalog
 
-Keep each step playable and commit it separately. Run the [test harness](../tools/test.sh) after each step, including both routes.
+Keep each step playable and commit it separately. Run `tools/test.sh foundation chapter_one route` after changes to the dial. The first R2b commit should change only the frequency representation. Preserve the twelve steps from 87.5 to 88.7 MHz, reopening at the last position and starting a new game at 87.5 MHz. Add selection and dwell in subsequent commits.
 
 - [x] **R2a · Transmission data.** Extend [RadioTransmission](../scripts/interactables/radio_transmission.gd) with an audio clip, caption cues, reception width, dwell time and internal source/payoff notes. Reuse identifier, priority, prerequisites and one-shot behavior. Keep clip references and metadata in `resources/transmissions/`. Reuse the existing WAV in `assets/audio/`. Never expose internal speaker identities or source times in the UI. Migrate [the existing call](../resources/transmissions/chapter_one_call.tres) first. Test that it loads with the same ID, 88.7 MHz, prerequisites, caption and one-shot policy. Keep the dial and chapter progression unchanged. [Foundation checks](../tests/foundation_check.gd) verify the clip, cue order and full transcript.
 - [ ] **R2b · Station selection.** Represent the dial as integer tenths from 875 to 900 and convert for display. Use the closest eligible station, then priority and a stable ID to break ties. Smooth the strength curve. A brief dwell on a station starts its clip. Start with 0.4 seconds and tune by playtest. Sweeping through 88.7 must allow reaching the higher stations.
