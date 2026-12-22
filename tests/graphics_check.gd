@@ -13,11 +13,9 @@ extends SceneTree
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 const QUALITY_PROFILES := preload("res://scripts/graphics/quality_profiles.gd")
-const TEXTURE_BASES: Array[String] = [
-	"plaster_wall", "plaster_ceiling", "ceiling_boards", "floor_wood",
-	"furniture_wood", "painted_metal", "fabric", "brass",
-	"ground", "stone", "roof_shingle", "bark", "foliage", "outdoor_timber", "paper",
-]
+const PBR := "res://assets/textures_pbr/"
+const COOKIE := PBR + "special/flashlight_cookie.png"
+const BACKDROP := PBR + "special/night_backdrop.png"
 const MATERIAL_BASES: Array[String] = [
 	"plaster_wall", "plaster_ceiling", "ceiling_boards", "floor_wood",
 	"furniture_wood", "painted_metal", "fabric", "brass",
@@ -133,37 +131,46 @@ func _check_project_settings() -> void:
 	_expect(
 			int(ProjectSettings.get_setting("rendering/textures/default_filters/anisotropic_filtering_level", 0)) >= 2,
 			"default anisotropic filtering is below 4x")
-	_expect(
-			int(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter", 0)) == 1,
-			"canvas textures are not using linear filtering")
+
+func _check_canvas_images() -> void:
+	# These controls scale photographs and paper independently of the project's canvas default.
+	for pair in [["interactables/photo_view", "Print"], ["interactables/note_view", "Page"]]:
+		var view := (load("res://scenes/%s.tscn" % pair[0]) as PackedScene).instantiate()
+		var image := view.get_node(pair[1]) as Control
+		_expect(image.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS,
+				"%s is not linearly filtered with mipmaps" % pair[0])
+		if pair[1] == "Page":
+			_expect(image.PAPER == load(PBR + "paper/paper_albedo.png"), "Reading view uses old paper")
+		view.free()
+
+func _check_map(path: String, source_size: Vector2i, normal: bool) -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(path + ".import") != OK:
+		failures.append("Missing import settings for " + path)
+		return
+	var texture := load(path) as Texture2D
+	if texture == null:
+		failures.append("Missing PBR texture " + path)
+		return
+	var limit: int = cfg.get_value("params", "process/size_limit")
+	var size := source_size if limit == 0 else source_size * limit / source_size.x
+	_expect(Vector2i(texture.get_size()) == size, "Unexpected dimensions for " + path)
+	_expect(cfg.get_value("params", "mipmaps/generate"), "No mipmaps for " + path)
+	_expect(cfg.get_value("params", "compress/mode") == 2 and cfg.get_value("params", "detect_3d/compress_to") == 0,
+			"VRAM compression is not fixed for " + path)
+	_expect(cfg.get_value("params", "compress/normal_map") == int(normal)
+			and not cfg.get_value("params", "process/normal_map_invert_y"), "Wrong OpenGL normal settings for " + path)
 
 func _check_asset_files() -> void:
-	for base: String in TEXTURE_BASES:
-		for suffix: String in ["albedo", "roughness", "normal"]:
-			var path := "res://assets/textures/%s_%s.png" % [base, suffix]
-			var texture := load(path) as Texture2D
-			if texture == null:
-				failures.append("Missing generated texture: " + path)
-				continue
-			if texture.get_width() != 512 or texture.get_height() != 512:
-				failures.append("%s is not 512x512" % path)
-			var import_cfg := ConfigFile.new()
-			if import_cfg.load(path + ".import") != OK:
-				failures.append("Missing import settings for " + path)
-				continue
-			if not bool(import_cfg.get_value("params", "mipmaps/generate", false)):
-				failures.append("%s does not generate mipmaps" % path)
-			var expected_normal := 1 if suffix == "normal" else 0
-			if int(import_cfg.get_value("params", "compress/normal_map", -1)) != expected_normal:
-				failures.append("%s has the wrong normal-map import flag" % path)
-			_expect(int(import_cfg.get_value("params", "compress/mode", -1)) == 2,
-					"%s is not imported with VRAM compression" % path)
-	for extra: String in [
-			"res://assets/textures/flashlight_cookie.png",
-			"res://assets/textures/night_backdrop.png",
-	]:
-		_expect(load(extra) != null, "Missing generated texture: " + extra)
-	var ground_texture := load("res://assets/textures/ground_albedo.png") as Texture2D
+	_check_canvas_images()
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PBR + "manifest.json"))
+	for base in MATERIAL_BASES:
+		var size: Array = manifest[base]["size"]
+		for suffix: String in manifest[base]["maps"]:
+			_check_map(PBR + "%s/%s_%s.png" % [base, base, suffix], Vector2i(size[0], size[1]), suffix == "normal")
+	_check_map(COOKIE, Vector2i(2048, 2048), false)
+	_check_map(BACKDROP, Vector2i(4096, 2048), false)
+	var ground_texture := load(PBR + "ground/ground_albedo.png") as Texture2D
 	var ground_image := ground_texture.get_image() if ground_texture != null else null
 	if ground_image == null or ground_image.is_empty():
 		failures.append("generated ground albedo could not be read")
@@ -171,7 +178,7 @@ func _check_asset_files() -> void:
 		if ground_image.is_compressed() and ground_image.decompress() != OK:
 			failures.append("generated ground albedo could not be decompressed")
 		else:
-			var sample := ground_image.get_pixel(256, 256)
+			var sample := ground_image.get_pixelv(ground_image.get_size() / 2)
 			_expect(absf(sample.r - sample.g) + absf(sample.g - sample.b) > 0.02,
 					"generated albedo maps are still grayscale")
 	for background in ["main_menu_background.jpeg"]:
@@ -184,9 +191,9 @@ func _check_asset_files() -> void:
 				"%s is not VRAM compressed" % background)
 		_expect(int(background_cfg.get_value("params", "process/size_limit", 0)) == 1280,
 				"%s is not capped at 1280 pixels" % background)
-	var cookie_texture := load("res://assets/textures/flashlight_cookie.png") as Texture2D
+	var cookie_texture := load(COOKIE) as Texture2D
 	var cookie := cookie_texture.get_image() if cookie_texture != null else null
-	if cookie == null or cookie.is_empty():
+	if cookie == null or cookie.is_empty() or (cookie.is_compressed() and cookie.decompress() != OK):
 		failures.append("Flashlight cookie image could not be read")
 	else:
 		_expect(cookie.get_pixel(cookie.get_width() / 2, cookie.get_height() / 2).r > 0.8,
@@ -233,6 +240,7 @@ func _check_scene_structure() -> void:
 		failures.append("Main scene has no WorldEnvironment")
 	else:
 		env = world_env.environment
+		_expect(env.sky.sky_material.sky_cover == load(BACKDROP), "Missing night sky texture")
 		_expect(int(env.tonemap_mode) == 4, "environment does not use AgX tone mapping")
 		_expect(env.glow_enabled and env.glow_hdr_threshold > 1.0,
 				"glow is not enabled above the HDR threshold")
@@ -277,7 +285,7 @@ func _check_scene_structure() -> void:
 	if flash == null:
 		failures.append("Player flashlight missing")
 	else:
-		_expect(flash.light_projector != null, "flashlight has no soft cookie texture")
+		_expect(flash.light_projector == load(COOKIE), "flashlight has the wrong cookie texture")
 		_expect(flash.shadow_enabled, "flashlight does not cast shadows")
 		_expect(flash.light_energy >= 3.8, "flashlight beam energy is too low to read against the ceiling practical")
 		_expect(flash.spot_range >= 10.0, "flashlight range is too short")
@@ -391,26 +399,30 @@ func _check_scene_structure() -> void:
 	else:
 		_expect(not vignette_shader.code.contains("hint_screen_texture"),
 				"vignette-only shader still samples/copies the screen")
-	var night_import := ConfigFile.new()
-	if night_import.load("res://assets/textures/night_backdrop.png.import") == OK:
-		_expect(int(night_import.get_value("params", "compress/mode", -1)) == 2,
-				"night backdrop is not imported with VRAM compression")
-	else:
-		failures.append("night backdrop import settings are missing")
 
 func _check_materials() -> void:
-	for base: String in MATERIAL_BASES:
+	for base: String in MATERIAL_BASES + ["lamp_metal", "lamp_shade"]:
 		var path := "res://materials/%s.tres" % base
 		var material := load(path) as StandardMaterial3D
 		if material == null:
 			failures.append("Missing material: " + path)
 			continue
-		_expect(material.albedo_texture != null, "%s has no albedo texture" % path)
-		_expect(material.normal_enabled and material.normal_texture != null,
-				"%s has no normal map" % path)
-		_expect(material.roughness_texture != null, "%s has no roughness map" % path)
-		_expect(material.roughness_texture_channel == 0,
-				"%s does not read roughness from the red channel" % path)
+		var family := "painted_metal" if base.begins_with("lamp_") else base
+		var prefix := PBR + "%s/%s_" % [family, family]
+		_expect(material.albedo_texture == load(prefix + "albedo.png"), path + " albedo")
+		_expect(material.normal_enabled and material.normal_texture == load(prefix + "normal.png"),
+				path + " normal map")
+		_expect(material.roughness_texture == load(prefix + "roughness.png")
+				and material.roughness_texture_channel == 0, path + " roughness")
+		_expect(material.ao_texture == load(prefix + "ao.png") and material.ao_texture_channel == 0,
+				path + " ambient occlusion")
+		_expect(material.heightmap_texture == load(prefix + "height.png") and material.heightmap_scale > 0.0
+				and not material.heightmap_flip_texture and not material.heightmap_deep_parallax, path + " relief")
+		if family in ["brass", "painted_metal"]:
+			_expect(material.metallic_texture == load(prefix + "metallic.png")
+					and material.metallic_texture_channel == 0 and material.metallic == 1.0, path + " metal mask")
+		else:
+			_expect(material.metallic_texture == null and material.metallic == 0.0, path + " should be dielectric")
 		_expect(material.texture_filter >= 3,
 				"%s does not use linear filtering with mipmaps" % path)
 	var glass := load("res://materials/glass.tres") as StandardMaterial3D
@@ -492,8 +504,12 @@ func _check_quality_profiles() -> void:
 			"unknown quality id does not fall back to medium")
 
 func _check_quality_application() -> void:
+	var stone := load("res://materials/stone.tres") as StandardMaterial3D
+	var paving := stone.duplicate() as StandardMaterial3D
 	var overlay := main.get_node("PostFX/Overlay") as ColorRect
 	settings.call("set_quality", "low")
+	for surface in [stone, paving]:
+		_expect(not surface.ao_enabled and not surface.heightmap_enabled, "Low kept surface effects")
 	post_material = overlay.material as ShaderMaterial
 	_expect(graphics.get("profile") != null and str(graphics.get("profile").get("label", "")) == "Baja",
 			"Graphics profile did not switch to low")
@@ -515,6 +531,8 @@ func _check_quality_application() -> void:
 				"low profile removed the vignette")
 
 	settings.call("set_quality", "high")
+	for surface in [stone, paving]:
+		_expect(surface.ao_enabled and surface.heightmap_enabled, "High lost ambient occlusion or relief")
 	post_material = overlay.material as ShaderMaterial
 	_expect(root.msaa_3d == Viewport.MSAA_DISABLED, "high profile did not disable MSAA")
 	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA,
@@ -531,6 +549,8 @@ func _check_quality_application() -> void:
 				"high profile did not configure grain")
 
 	settings.call("set_quality", "medium")
+	for surface in [stone, paving]:
+		_expect(surface.ao_enabled and not surface.heightmap_enabled, "Medium did not restore surface detail")
 	post_material = overlay.material as ShaderMaterial
 	_expect(root.msaa_3d == Viewport.MSAA_DISABLED and root.positional_shadow_atlas_size == 1024,
 			"medium profile did not restore the default viewport settings")

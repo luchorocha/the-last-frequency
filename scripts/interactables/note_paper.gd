@@ -1,6 +1,6 @@
 extends Control
 ## Keep the writing on a separate layer so it comes into focus after the lift.
-const PAPER = preload("res://assets/textures/paper_albedo.png")
+const PAPER = preload("res://assets/textures_pbr/paper/paper_albedo.png")
 var single_sheet := false
 
 func use_single_sheet() -> void:

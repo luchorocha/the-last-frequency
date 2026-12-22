@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_camera.gd" id="2_cam"]
 [ext_resource type="Script" path="res://scripts/player/flashlight.gd" id="3_flash"]
 [ext_resource type="Script" path="res://scripts/player/hud.gd" id="4_hud"]
-[ext_resource type="Texture2D" path="res://assets/textures/flashlight_cookie.png" id="5_cookie"]
+[ext_resource type="Texture2D" path="res://assets/textures_pbr/special/flashlight_cookie.png" id="5_cookie"]
 [ext_resource type="Shader" path="res://shaders/flashlight_beam.gdshader" id="6_beam"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]

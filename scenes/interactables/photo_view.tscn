@@ -12,6 +12,7 @@ anchor_bottom = 1.0
 color = Color(0.018, 0.015, 0.012, 0.91)
 
 [node name="Print" type="TextureRect" parent="."]
+texture_filter = 4
 anchor_left = 0.05
 anchor_right = 0.95
 anchor_top = 0.04

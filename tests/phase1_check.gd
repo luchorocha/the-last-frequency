@@ -69,6 +69,8 @@ func _check_migration() -> void:
 func _check_menu() -> void:
 	_check(ProjectSettings.get_setting("application/run/main_scene") == MENU, "Wrong boot scene")
 	var menu := (load(MENU) as PackedScene).instantiate()
+	_check(menu.get_node("Background").texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR,
+			"Main menu background must keep linear filtering")
 	root.add_child(menu)
 	_check(menu.rain.playing and menu.rain.stream.loop and menu.rain.bus == &"Ambience",
 			"Missing menu rain loop")

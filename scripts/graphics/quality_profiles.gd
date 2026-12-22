@@ -10,6 +10,8 @@ const HIGH := "high"
 const PROFILES := {
 	LOW: {
 		"label": "Baja",
+		"material_ao": false,
+		"parallax": false,
 		"rain_streaks": 3000,
 		# Screen-space AA: 0 off, 1 FXAA, 2 SMAA. MSAA: 0 off, 1 2x.
 		"msaa_3d": 0,
@@ -34,6 +36,8 @@ const PROFILES := {
 	},
 	MEDIUM: {
 		"label": "Media",
+		"material_ao": true,
+		"parallax": false,
 		"rain_streaks": 5200,
 		"msaa_3d": 0,
 		"screen_space_aa": 1,
@@ -56,6 +60,8 @@ const PROFILES := {
 	},
 	HIGH: {
 		"label": "Alta",
+		"material_ao": true,
+		"parallax": true,
 		"rain_streaks": 7600,
 		"msaa_3d": 0,
 		"screen_space_aa": 2,

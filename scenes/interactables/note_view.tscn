@@ -13,6 +13,7 @@ anchor_bottom = 1.0
 color = Color(0.016, 0.014, 0.012, 0.86)
 
 [node name="Page" type="Control" parent="."]
+texture_filter = 4
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
