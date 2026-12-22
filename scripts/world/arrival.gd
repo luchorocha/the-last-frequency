@@ -97,7 +97,9 @@ func _build_roof() -> void:
 		_box(Vector3(side*1.8,4.08,3.04),Vector3(3.65/cos(pitch),.23,.12),MAT_TIMBER,angle)
 		_box(Vector3(side*3.57,3.13,-4.7),Vector3(.14,.25,15.5),MAT_TIMBER)
 		_box(Vector3(side*3.14,3.04,-4.7),Vector3(.24,.53,14.4),MAT_TIMBER)
-	_box(Vector3(5.58,3.02,-6.5),Vector3(5.24,.2,2.24),MAT_ROOF)
+	var landing := Layout.SERVICE_ROOF
+	_box(Vector3(landing.get_center().x,3.02,landing.get_center().y),
+			Vector3(landing.size.x,.2,landing.size.y),MAT_ROOF)
 	_box(Vector3(0,5.06,-4.7),Vector3(.24,.14,15.5),MAT_METAL)
 	for i in 16:
 		var y := 3.06 + i*.125

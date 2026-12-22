@@ -16,7 +16,7 @@ script = ExtResource("1_storm")
 [node name="Rain" type="MultiMeshInstance3D" parent="."]
 material_override = SubResource("Rain")
 cast_shadow = 0
-custom_aabb = AABB(-11.5, -0.3, -5.3, 24.5, 10.8, 29)
+custom_aabb = AABB(-18, -0.3, -26, 40, 10.8, 59)
 
 [node name="Lightning" type="DirectionalLight3D" parent="." groups=["graphics_quality_light"]]
 visible = false

@@ -2,6 +2,7 @@ extends Node3D
 ## One storm across the yard and house. All clocks inherit the scene's pause.
 const Layout = preload("res://scripts/world/house_layout.gd")
 const Quality = preload("res://scripts/graphics/quality_profiles.gd")
+const RAIN_TILE := Rect2(-11, -5, 22, 27)
 const THUNDER := [
 	preload("res://assets/audio/storm/thunder_0.ogg"),
 	preload("res://assets/audio/storm/thunder_1.ogg"),
@@ -16,8 +17,7 @@ const CREAKS := [
 @onready var door: Node3D = $"../FrontDoor"
 @onready var yard: AudioStreamPlayer = $Yard
 @onready var roof: AudioStreamPlayer = $Roof
-@onready var glass: AudioStreamPlayer3D = $"../Window/GlassRain"
-@onready var front_glass: AudioStreamPlayer3D = $"../FrontWindow/GlassRain"
+@onready var windows: Array[StaticBody3D] = [$"../Window", $"../FrontWindow"]
 @onready var creak: AudioStreamPlayer3D = $Creak
 @onready var thunder: AudioStreamPlayer = $Thunder
 @onready var lightning: DirectionalLight3D = $Lightning
@@ -25,10 +25,7 @@ const CREAKS := [
 @onready var sky_energy := environment.background_energy_multiplier
 @onready var fog_energy := environment.fog_light_energy
 @onready var rain: MultiMeshInstance3D = $Rain
-@onready var materials: Array[ShaderMaterial] = [
-	rain.material_override, $"../Window/Raindrops".material_override,
-	$"../FrontWindow/Raindrops".material_override,
-]
+@onready var materials: Array[ShaderMaterial] = [rain.material_override]
 
 var rain_seed := 317
 var elapsed := 0.0
@@ -37,10 +34,14 @@ var flash_left := 0.0
 var thunder_delay := 0.0
 var next_creak := randf_range(10.0, 18.0)
 
+func _set_roof(parameter: StringName, bounds: Rect2) -> void:
+	materials[0].set_shader_parameter(parameter, Vector4(bounds.position.x, bounds.position.y,
+			bounds.end.x, bounds.end.y))
+
 func _ready() -> void:
-	var roof_bounds := Layout.WORKSHOP.grow(Layout.WORKSHOP_OVERHANG)
-	materials[0].set_shader_parameter("workshop_bounds", Vector4(roof_bounds.position.x,
-			roof_bounds.position.y, roof_bounds.end.x, roof_bounds.end.y))
+	_set_roof(&"workshop_bounds", Layout.WORKSHOP.grow(Layout.WORKSHOP_OVERHANG))
+	_set_roof(&"service_bounds", Layout.SERVICE_ROOF)
+	materials[0].set_shader_parameter("rain_span", RAIN_TILE.size)
 	var drops := MultiMesh.new()
 	drops.transform_format = MultiMesh.TRANSFORM_3D
 	drops.mesh = QuadMesh.new()
@@ -48,24 +49,38 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rain_seed
 	for i in drops.instance_count:
-		var seed_point := Vector3(rng.randf_range(-11, 11), rng.randf(), rng.randf_range(-5, 22))
+		var seed_point := Vector3(rng.randf_range(RAIN_TILE.position.x, RAIN_TILE.end.x), rng.randf(),
+				rng.randf_range(RAIN_TILE.position.y, RAIN_TILE.end.y))
 		drops.set_instance_transform(i, Transform3D(Basis.IDENTITY, seed_point))
 	rain.multimesh = drops
 	Graphics.profile_applied.connect(_apply_quality)
 	_apply_quality()
-	glass.volume_db = -6.0
-	front_glass.volume_db = -9.0
+	_start_window_rain()
 	creak.volume_db = -7.0
 	_mix_rain()
 	yard.play()
 	roof.play()
-	glass.play()
-	front_glass.play(5.4)
+
+func _start_window_rain() -> void:
+	windows.append_array(chapter.house.windows)
+	for i in windows.size():
+		var window := windows[i]
+		var drops_on_glass := window.get_node("Raindrops") as MeshInstance3D
+		var size := (drops_on_glass.mesh as QuadMesh).size
+		var material := drops_on_glass.material_override as ShaderMaterial
+		material.set_shader_parameter("pane_aspect", size.y / size.x)
+		materials.append(material)
+		# Keep the smaller rooms local and stagger impacts on adjacent panes.
+		var sound := window.get_node("GlassRain") as AudioStreamPlayer3D
+		sound.volume_db = -6.0 if window == $"../Window" else -9.0
+		if window in chapter.house.windows:
+			sound.max_distance = 4.0
+		sound.play(fmod(i * 5.4, sound.stream.get_length()))
 
 func _apply_quality() -> void:
 	rain.multimesh.visible_instance_count = Graphics.profile.rain_streaks
 
-## Lock all three rain shaders before the first frame of a fixed-pose capture.
+## Lock the yard and every pane before the first frame of a fixed-pose capture.
 func freeze_weather(seconds: float) -> void:
 	set_process(false)
 	elapsed = seconds
@@ -124,13 +139,24 @@ func _update_lightning(delta: float, quiet: bool) -> void:
 		materials[i].set_shader_parameter("flash", flash)
 
 func _lightning_exposure() -> float:
-	# On Low the walls cannot cast shadows. Fade direct light away from
-	# openings so a flash outside doesn't light the kitchen or the study.
+	# On Low, walls cannot cast shadows. Only admit light from openings
+	# in the player's room, even beside a window on an adjoining wall.
 	if lightning.shadow_enabled or not Layout.inside(player.position):
 		return 1.0
+	var room := Layout.ground_room(Vector2(player.position.x, player.position.z))
+	if not room.has_area():
+		return 0.0
 	var eye := player.camera.global_position
-	var distance := minf(eye.distance_to(glass.global_position), eye.distance_to(front_glass.global_position))
-	var window_light := 1.0 - smoothstep(0.5, 3.6, distance)
+	var reach := 3.6 if room == Layout.ENTRY else 3.0
+	var walls := room.grow(.13)
+	var distance := reach
+	for window in windows:
+		var center := window.global_position
+		if walls.has_point(Vector2(center.x, center.z)):
+			distance = minf(distance, eye.distance_to(center))
+	var window_light := 1.0 - smoothstep(0.5, reach, distance)
+	if room != Layout.ENTRY:
+		return window_light * 0.45
 	var door_light := absf(sin(door.rotation.y)) * (1.0 - smoothstep(0.0, 3.0,
 			player.global_position.distance_to(door.global_position)))
 	return maxf(window_light * 0.45, door_light)

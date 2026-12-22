@@ -48,18 +48,38 @@ func _run() -> void:
 		_check(speech.bus == &"Dialogue", "Wrong voice bus for " + speech.name)
 	for effect in [steps, storm.creak, receiver.static_player]:
 		_check(effect.bus == &"Effects", "Wrong effects bus for " + effect.name)
-	for sound in [storm.yard, storm.roof, storm.thunder, storm.glass, storm.front_glass]:
+	for sound in [storm.yard, storm.roof, storm.thunder]:
 		_check(sound.bus == &"Ambience", "Wrong ambience bus for " + sound.name)
 	var settings := root.get_node("Settings")
 	var quality: String = settings.quality
 	await _frames(5)
-	for sound in [storm.yard, storm.roof, storm.glass, storm.front_glass]:
+	for sound in [storm.yard, storm.roof]:
 		_check(sound.playing and sound.stream.loop, "Missing continuous rain on " + sound.name)
-	_check(storm.glass.max_distance < 7 and storm.front_glass.max_distance < 7, "Glass carries too far")
-	for window in ["FrontWindow", "Window"]:
-		var pane := scene.get_node(window)
-		_check(pane.get_node("GlassRain").global_position == pane.global_position, "Detached glass audio")
-		_check(pane.has_node("Raindrops"), "Missing drops on " + window)
+	var panes: Array[ShaderMaterial] = []
+	var glass: Array[AudioStreamPlayer3D] = []
+	var clocks: Array[float] = []
+	_check(storm.windows.size() == 6, "Storm did not reach all six windows")
+	var rain_bounds: AABB = storm.rain.custom_aabb
+	var rain_span: Vector2 = storm.rain.material_override.get_shader_parameter("rain_span")
+	_check(rain_span.x > 0 and rain_span.y > 0, "Rain has no area around the player")
+	for window: StaticBody3D in storm.windows:
+		_check(rain_bounds.has_point(window.global_position + window.global_basis.x * 6),
+				"Rain culled outside " + window.name)
+		var sound := window.get_node("GlassRain") as AudioStreamPlayer3D
+		glass.append(sound)
+		_check(sound.bus == &"Ambience" and sound.playing and sound.stream.loop,
+				"Missing glass ambience on " + window.name)
+		_check(sound.max_distance < 7 and sound.global_position == window.global_position,
+				"Detached or distant glass audio on " + window.name)
+		var drops := window.get_node("Raindrops") as MeshInstance3D
+		var material := drops.material_override as ShaderMaterial
+		var size := (drops.mesh as QuadMesh).size
+		_check(is_equal_approx(material.get_shader_parameter("pane_aspect"), size.y / size.x),
+				"Distorted raindrops on " + window.name)
+		var clock: float = material.get_shader_parameter("elapsed")
+		_check(material not in panes and clock not in clocks, "Identical drops on " + window.name)
+		panes.append(material)
+		clocks.append(clock)
 	settings.set_quality("low")
 	var low: int = storm.rain.multimesh.visible_instance_count
 	settings.set_quality("high")
@@ -129,9 +149,16 @@ func _run() -> void:
 	_check(not scene.get_node("Exterior/PorchLight").visible, "Lightning restored power")
 	scene.get_node("PauseMenu").open()
 	var time: float = storm.elapsed
+	for i in panes.size():
+		var clock: float = panes[i].get_shader_parameter("elapsed")
+		_check(clock > clocks[i] and panes[i].get_shader_parameter("flash") > 0.0,
+				"Window did not follow moving rain and lightning")
+		clocks[i] = clock
 	await _frames(25)
-	_check(time == storm.elapsed and storm.yard.stream_paused and storm.glass.stream_paused,
-			"Paused storm advanced")
+	_check(time == storm.elapsed and storm.yard.stream_paused, "Paused storm advanced")
+	for i in panes.size():
+		_check(glass[i].stream_paused and panes[i].get_shader_parameter("elapsed") == clocks[i],
+				"Glass rain advanced while paused")
 	scene.get_node("PauseMenu").close()
 	await _frames(215)
 	_check(not storm.lightning.visible and storm.thunder.playing and storm.next_flash > 18,
@@ -139,6 +166,9 @@ func _run() -> void:
 	_check(is_equal_approx(storm.environment.background_energy_multiplier, storm.sky_energy)
 			and is_equal_approx(storm.environment.fog_light_energy, storm.fog_energy), "Night did not return")
 	_check(not storm.yard.stream_paused and storm.yard.playing, "Failed to resume rain")
+	for i in panes.size():
+		_check(not glass[i].stream_paused and panes[i].get_shader_parameter("elapsed") > clocks[i],
+				"Glass rain failed to resume")
 
 	settings.set_quality("low")
 	player.position = Vector3(1.8, 0.0, -9.0)
@@ -146,6 +176,12 @@ func _run() -> void:
 	await _frames(8)
 	_check(not storm.lightning.visible and storm.environment.background_energy_multiplier > storm.sky_energy,
 			"Unshadowed lightning leaked into the study")
+	player.position = Layout.DESK + Vector3.BACK * 1.1
+	await _frames(3)
+	_check(storm.lightning.visible, "No lightning near the study window")
+	player.position = Vector3(3.8, 0.0, -6.5)
+	await _frames(3)
+	_check(not storm.lightning.visible, "Hall window lit the enclosed stairwell")
 	settings.set_quality(quality)
 	if not await AudioTeardown.drain(self, scene):
 		errors.append("Audio did not finish")
