@@ -33,9 +33,41 @@ func _ready() -> void:
 	rain_fade = create_tween()
 	rain_fade.tween_property(rain, "volume_db", -14.0, .85).set_trans(Tween.TRANS_SINE)
 
+# Running the project directly can skip the editor's import pass. Godot can
+# still instantiate the house with broken script preloads in that case.
+func _missing_surface_import() -> String:
+	const LIBRARY := "res://assets/textures_pbr/"
+	var key := "path.s3tc" if OS.has_feature("s3tc") else "path.etc2"
+	for folder in DirAccess.get_directories_at(LIBRARY):
+		var directory := LIBRARY + folder + "/"
+		for file in DirAccess.get_files_at(directory):
+			if not file.ends_with(".png"):
+				continue
+			var settings := ConfigFile.new()
+			if settings.load(directory + file + ".import") != OK:
+				return file
+			var target: String = settings.get_value("remap", key, "")
+			if target.is_empty() or not FileAccess.file_exists(target):
+				return file
+	return ""
+
 func _on_play_pressed() -> void:
 	if SceneTransition.transitioning:
 		return
+	if OS.has_feature("editor"):
+		var missing := _missing_surface_import()
+		if not missing.is_empty():
+			var notice := AcceptDialog.new()
+			notice.title = "Faltan texturas por importar"
+			notice.dialog_text = ("Falta importar %s.\nAbrí el proyecto en el editor o ejecutá " % missing
+					+ "godot --headless --import y volvé a intentar.")
+			add_child(notice)
+			notice.visibility_changed.connect(func():
+				if not notice.visible:
+					notice.queue_free()
+					play_button.grab_focus())
+			notice.popup_centered()
+			return
 	rain_fade.kill()
 	create_tween().tween_property(rain, "volume_db", -55.0, SceneTransition.FADE_SECONDS)
 	SceneTransition.change_scene(INTRO_SCENE)
