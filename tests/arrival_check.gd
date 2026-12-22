@@ -100,8 +100,7 @@ func _run() -> void:
 		guard.collision_mask = 1
 	chapter.safeguards = true
 	await _walk("move_forward",20)
-	_check(not hud.prompt_label.text.contains("W A S D") and hud.prompt_label.text.contains("linterna"),
-			"Did not replace movement tip with flashlight location")
+	_check(hud.prompt_label.text.is_empty(), "Flashlight hint shown before entering the house")
 	await _walk("move_forward",170)
 	_check(player.position.z > 2.65 and player.position.z < 2.8,"Closed front door")
 	_check(hud.prompt_label.text == "[E] " + door.interaction_text, "Missing door prompt on path")
@@ -111,6 +110,10 @@ func _run() -> void:
 	_check(player.get_node("UI").caption_label.text.contains("mujer"),"Missing intro recap")
 	_check(not hud.message_label.visible and not hud.prompt_label.text.contains("linterna"),
 			"Controls lingered over first entry")
+	await _frames(520)
+	_check(not hud.caption_label.visible, "Recap did not finish")
+	_check(hud.prompt_label.text.contains("No hay luz") and hud.prompt_label.text.contains("linterna"),
+			"Missing flashlight suggestion after entering the dark house")
 	await _use_door("Cerrar")
 	await _walk("move_backward",60)
 	_check(player.position.z < 2.1,"Closed from inside")
@@ -123,10 +126,13 @@ func _run() -> void:
 	await _frames(210)
 	_check_porch(true)
 	_check(chapter.flags.first_warning_heard,"Missing radio warning")
+	player.hud.set_interaction_prompt("")
+	_check(not hud.prompt_label.text.contains("linterna"), "Flashlight hint lingered after power returned")
 	chapter.handle_prop("research_note_read","","")
 	var flash := player.get_node("CameraPivot/Camera3D/Flashlight")
 	chapter.get_node("Workshop flashlight").interact(player)
 	_check(not flash.visible, "Pickup turned the flashlight on")
+	_check(not hud.prompt_label.text.contains("linterna"), "Flashlight hint lingered after pickup")
 	flash.toggle()
 	_check(flash.visible, "Toggle did not turn the flashlight on")
 	await _walk("move_backward",80)

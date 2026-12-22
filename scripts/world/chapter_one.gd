@@ -102,7 +102,10 @@ func _process(delta: float) -> void:
 	if not entered_house:
 		hints.arrival_guidance(delta)
 		return
-	if state.chapter_completed or not Layout.inside(player_body.position):
+	if state.chapter_completed:
+		return
+	if not Layout.inside(player_body.position):
+		hints.clear_house_guidance()
 		return
 	if Layout.STUDY.has_point(Vector2(player_body.position.x, player_body.position.z)):
 		state.visit_study()

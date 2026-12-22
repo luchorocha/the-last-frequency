@@ -34,12 +34,14 @@ const HINTS := {
 	"button": ["switch", "button_hint"],
 	"stairs": ["stairs", "descend"],
 }
+const POWER_OUT_TIP := "No hay luz. Buscá una linterna por la casa."
 var hint_objective := ""
 var hint_elapsed := 0.0
 var hint_level := 0
 var _yard_elapsed := 0.0
 var _moved := false
 var _looked := false
+var _house_tip_ready := false
 
 var player_body: PlayerController
 var hud: PlayerHud
@@ -65,19 +67,26 @@ func arrival_guidance(delta: float) -> void:
 	var tips := PackedStringArray()
 	if not _moved and _yard_elapsed >= 3.5:
 		tips.append("[%s] Seguí el sendero hasta la puerta" % InputLabels.movement())
-	if _moved and player_body.position.z > Layout.PORCH.end.y:
-		tips.append("Al entrar, buscá la linterna en el armario de la izquierda")
 	if not _looked and _yard_elapsed >= 3.5 and player_body.position.z > Layout.PORCH.end.y:
 		tips.append("Mouse para mirar")
 	hud.set_guidance("  ·  ".join(tips))
 
 func on_entry() -> void:
 	hud.set_guidance("")
+	_house_tip_ready = false
 	if Intro.recap_pending:
 		Intro.recap_pending = false
 		_think("recap", PlayerHud.Caption.RECAP)
 
+func clear_house_guidance() -> void:
+	if not _house_tip_ready:
+		return
+	_house_tip_ready = false
+	hud.set_guidance("")
+
 func teach_flashlight(flashlight: PlayerFlashlight) -> void:
+	_house_tip_ready = false
+	hud.set_guidance("")
 	var tip := "Linterna. [%s] Encender o apagar." % InputLabels.for_action(flashlight.toggle_action)
 	hud.show_message(tip)
 	flashlight.toggled.connect(func():
@@ -97,7 +106,20 @@ func read_research() -> void:
 	_think("parents")
 	hud.show_message("Apuntes de papá y mamá\n«03:17 — 88,7 MHz» · «Otra vez a las 03:17 — 88,7 MHz»", 9.0)
 
+func _update_house_guidance() -> void:
+	if state.flashlight_found or state.powered:
+		clear_house_guidance()
+		return
+	if _house_tip_ready:
+		return
+	if hud.caption_label.visible or get_tree().has_group("modal_interaction") \
+			or SceneTransition.transitioning:
+		return
+	_house_tip_ready = true
+	hud.set_guidance(POWER_OUT_TIP)
+
 func advance(delta: float) -> void:
+	_update_house_guidance()
 	var objective := state.objective()
 	if objective != hint_objective:
 		hint_objective = objective
