@@ -43,12 +43,21 @@ var fullscreen: bool = DEFAULT_FULLSCREEN
 var vsync: bool = DEFAULT_VSYNC
 var camera_motion := true
 var show_fps: bool = DEFAULT_SHOW_FPS
-var rain_level := 1
-var shadows_enabled := true
-var ssao_enabled := true
-var glow_enabled := true
-var volumetric_fog_enabled := false
-const RAIN_COUNTS := [0, 500, 1500, 3000]
+const Profiles = preload("res://scripts/graphics/quality_profiles.gd")
+# Values are profile entries, not indices into the menu.
+const ADVANCED_VALUES := {
+	"rain_streaks": [0, 500, 1500, 3000, 5200, 7600],
+	"screen_space_aa": [0, 1, 2],
+	"anisotropic_filtering_level": [0, 1, 2, 3, 4],
+	"relief": [0, 1, 2],
+	"shadows": [false, true],
+	"ssao": [false, true],
+	"glow": [false, true],
+	"volumetric_fog": [false, true],
+	"material_ao": [false, true],
+	"reflection_probe": [false, true],
+}
+var advanced_overrides := {}
 
 func _init() -> void:
 	# Script entry points (tests, captures and benchmarks) can call setters in
@@ -111,6 +120,7 @@ func set_render_scale(value: float) -> void:
 
 func set_quality(value: String) -> void:
 	quality = _sanitize_quality(value)
+	advanced_overrides.clear()
 	_save()
 	changed.emit()
 
@@ -136,12 +146,18 @@ func set_show_fps(value: bool) -> void:
 	_save()
 	changed.emit()
 
-func set_performance_options(rain: int, shadows: bool, ssao: bool, glow: bool, fog: bool) -> void:
-	rain_level = clampi(rain, 0, RAIN_COUNTS.size() - 1)
-	shadows_enabled = shadows
-	ssao_enabled = ssao
-	glow_enabled = glow
-	volumetric_fog_enabled = fog
+func graphics_profile() -> Dictionary:
+	var profile := Profiles.get_profile(quality)
+	profile.merge(advanced_overrides, true)
+	return profile
+
+func set_graphics_option(key: String, value: Variant) -> void:
+	if not ADVANCED_VALUES.has(key) or not ADVANCED_VALUES[key].has(value):
+		return
+	if value == Profiles.PROFILES[quality][key]:
+		advanced_overrides.erase(key)
+	else:
+		advanced_overrides[key] = value
 	_save()
 	changed.emit()
 
@@ -151,10 +167,12 @@ func reset_to_defaults() -> void:
 	window_size = DEFAULT_WINDOW_SIZE
 	render_scale = DEFAULT_RENDER_SCALE
 	quality = DEFAULT_QUALITY
+	advanced_overrides.clear()
 	fullscreen = DEFAULT_FULLSCREEN
 	vsync = DEFAULT_VSYNC
 	camera_motion = true
 	show_fps = DEFAULT_SHOW_FPS
+	_refresh_window_sizes()
 	_apply_display()
 	_save()
 	changed.emit()
@@ -197,11 +215,7 @@ func _save() -> void:
 	cfg.set_value(SECTION, "vsync", vsync)
 	cfg.set_value(SECTION, "camera_motion", camera_motion)
 	cfg.set_value(SECTION, "show_fps", show_fps)
-	cfg.set_value(SECTION, "rain_level", rain_level)
-	cfg.set_value(SECTION, "shadows_enabled", shadows_enabled)
-	cfg.set_value(SECTION, "ssao_enabled", ssao_enabled)
-	cfg.set_value(SECTION, "glow_enabled", glow_enabled)
-	cfg.set_value(SECTION, "volumetric_fog_enabled", volumetric_fog_enabled)
+	cfg.set_value(SECTION, "advanced", advanced_overrides)
 	if cfg.save(config_path) != OK:
 		push_error("Could not save settings to " + config_path)
 
@@ -224,11 +238,7 @@ func _load() -> void:
 	vsync = bool(cfg.get_value(SECTION, "vsync", DEFAULT_VSYNC))
 	camera_motion = bool(cfg.get_value(SECTION, "camera_motion", true))
 	show_fps = bool(cfg.get_value(SECTION, "show_fps", DEFAULT_SHOW_FPS))
-	rain_level = clampi(int(cfg.get_value(SECTION, "rain_level", 3)), 0, RAIN_COUNTS.size() - 1)
-	shadows_enabled = bool(cfg.get_value(SECTION, "shadows_enabled", true))
-	ssao_enabled = bool(cfg.get_value(SECTION, "ssao_enabled", true))
-	glow_enabled = bool(cfg.get_value(SECTION, "glow_enabled", true))
-	volumetric_fog_enabled = bool(cfg.get_value(SECTION, "volumetric_fog_enabled", false))
+	advanced_overrides.clear()
 	if version < CONFIG_VERSION or cfg.has_section_key(SECTION, "internal_size"):
 		# Version 1 stored a fixed low internal resolution (for example
 		# 426x240). Migrate to native rendering; never reuse the old key.
@@ -240,6 +250,23 @@ func _load() -> void:
 				cfg.get_value(SECTION, "render_scale", DEFAULT_RENDER_SCALE))
 		quality = _sanitize_quality(
 				str(cfg.get_value(SECTION, "quality", DEFAULT_QUALITY)))
+
+		var saved: Variant = cfg.get_value(SECTION, "advanced", {})
+		if saved is Dictionary:
+			for key: String in ADVANCED_VALUES:
+				if saved.has(key) and ADVANCED_VALUES[key].has(saved[key]):
+					advanced_overrides[key] = saved[key]
+		# Older saves stored absolute switches and four rain levels.
+		if not cfg.has_section_key(SECTION, "advanced"):
+			for key in ["shadows", "ssao", "glow", "volumetric_fog"]:
+				if cfg.has_section_key(SECTION, key + "_enabled"):
+					advanced_overrides[key] = bool(cfg.get_value(SECTION, key + "_enabled"))
+			if cfg.has_section_key(SECTION, "rain_level"):
+				var level := clampi(int(cfg.get_value(SECTION, "rain_level")), 0, 3)
+				advanced_overrides.rain_streaks = ADVANCED_VALUES.rain_streaks[level]
+			for key in advanced_overrides.keys():
+				if advanced_overrides[key] == Profiles.PROFILES[quality][key]:
+					advanced_overrides.erase(key)
 
 func _sanitize_render_scale(value: Variant) -> float:
 	var candidate := float(value)

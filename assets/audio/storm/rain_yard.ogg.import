@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/rain_yard.ogg-4b65a0bb0df24ae114187ac6148b18f
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

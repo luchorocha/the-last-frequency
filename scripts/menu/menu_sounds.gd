@@ -10,13 +10,13 @@ var _selected_frame := -1
 func _ready() -> void:
 	bus = &"Effects"
 	volume_db = -5.0
-	for button: BaseButton in get_parent().find_children("*", "BaseButton"):
+	for button: BaseButton in get_parent().find_children("*", "BaseButton", true, false):
 		_watch(button)
 		button.pressed.connect(confirm)
 		if button is OptionButton:
 			button.item_focused.connect(_tick.unbind(1))
 			button.item_selected.connect(confirm.unbind(1))
-	for slider: Slider in get_parent().find_children("*", "Slider"):
+	for slider: Slider in get_parent().find_children("*", "Slider", true, false):
 		_watch(slider)
 		slider.value_changed.connect(_tick.unbind(1))
 

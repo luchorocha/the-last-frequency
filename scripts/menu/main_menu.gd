@@ -23,12 +23,11 @@ var sounds := MenuSounds.new()
 @onready var motion_toggle: CheckButton = $ConfigPanel/ConfigBox/MotionRow/MotionToggle
 @onready var fps_toggle: CheckButton = $ConfigPanel/ConfigBox/FpsRow/FpsToggle
 @onready var back_button: Button = $ConfigPanel/ConfigBox/BackButton
-var rain_option: OptionButton
-var performance_toggles: Array[CheckButton] = []
+var graphics_controls := preload("res://scripts/menu/graphics_controls.gd").new()
 
 func _ready() -> void:
 	_populate_options()
-	_add_performance_controls($ConfigPanel/ConfigBox)
+	graphics_controls.setup($ConfigPanel/ConfigBox, quality_option)
 	_sync_controls_from_settings()
 	Settings.changed.connect(_sync_controls_from_settings)
 	play_button.grab_focus()
@@ -49,7 +48,8 @@ func _missing_surface_import() -> String:
 			var settings := ConfigFile.new()
 			if settings.load(directory + file + ".import") != OK:
 				return file
-			var target: String = settings.get_value("remap", key, "")
+			# Lossless imports share one file across platforms.
+			var target: String = settings.get_value("remap", key, settings.get_value("remap", "path", ""))
 			if target.is_empty() or not FileAccess.file_exists(target):
 				return file
 	return ""
@@ -79,6 +79,12 @@ func _on_settings_pressed() -> void:
 	menu_panel.visible = false
 	config_panel.visible = true
 	quality_option.grab_focus()
+
+func _input(event: InputEvent) -> void:
+	if config_panel.visible and (event.is_action_pressed("cancel") or event.is_action_pressed("pause")):
+		sounds.confirm()
+		_on_back_pressed()
+		get_viewport().set_input_as_handled()
 
 func _on_back_pressed() -> void:
 	config_panel.visible = false
@@ -113,37 +119,6 @@ func _on_vsync_toggled(toggled_on: bool) -> void:
 func _on_fps_toggled(toggled_on: bool) -> void:
 	Settings.set_show_fps(toggled_on)
 
-func _on_performance_changed(_value: Variant = null) -> void:
-	Settings.set_performance_options(rain_option.selected, performance_toggles[0].button_pressed, performance_toggles[1].button_pressed, performance_toggles[2].button_pressed, performance_toggles[3].button_pressed)
-
-func _add_performance_controls(parent: VBoxContainer) -> void:
-	var row := HBoxContainer.new()
-	row.add_child(_setting_label("Lluvia"))
-	rain_option = OptionButton.new()
-	rain_option.name = "PerformanceRainOption"
-	for label in ["Desactivada", "Mínima", "Media", "Completa"]: rain_option.add_item(label)
-	rain_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rain_option.item_selected.connect(_on_performance_changed)
-	row.add_child(rain_option)
-	parent.add_child(row)
-	var effects := HBoxContainer.new()
-	effects.name = "PerformanceEffects"
-	for data in [["Sombras", Settings.shadows_enabled], ["SSAO", Settings.ssao_enabled], ["Resplandor", Settings.glow_enabled], ["Niebla volumétrica", Settings.volumetric_fog_enabled]]:
-		var toggle := CheckButton.new()
-		toggle.text = data[0]
-		toggle.name = data[0]
-		toggle.button_pressed = data[1]
-		toggle.toggled.connect(_on_performance_changed)
-		performance_toggles.append(toggle)
-		effects.add_child(toggle)
-	parent.add_child(effects)
-
-func _setting_label(text_value: String) -> Label:
-	var label := Label.new()
-	label.text = text_value
-	label.custom_minimum_size.x = 260
-	return label
-
 func _populate_options() -> void:
 	quality_option.clear()
 	for id: String in Settings.QUALITY_IDS:
@@ -165,10 +140,6 @@ func _sync_controls_from_settings() -> void:
 	vsync_toggle.set_pressed_no_signal(Settings.vsync)
 	motion_toggle.set_pressed_no_signal(Settings.camera_motion)
 	fps_toggle.set_pressed_no_signal(Settings.show_fps)
-	if rain_option != null:
-		rain_option.select(Settings.rain_level)
-		var values := [Settings.shadows_enabled, Settings.ssao_enabled, Settings.glow_enabled, Settings.volumetric_fog_enabled]
-		for i in performance_toggles.size(): performance_toggles[i].set_pressed_no_signal(values[i])
 
 func _render_scale_index(value: float) -> int:
 	for i in Settings.RENDER_SCALES.size():

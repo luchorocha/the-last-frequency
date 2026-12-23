@@ -107,7 +107,7 @@ theme_override_constants/separation = 14
 [node name="ConfigTitle" type="Label" parent="ConfigPanel/ConfigBox" unique_id=451351492]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
-theme_override_fonts/font = ExtResource("3_title_font")
+theme_override_fonts/font = ExtResource("4_body_font")
 theme_override_font_sizes/font_size = 36
 text = "Configuración"
 horizontal_alignment = 1

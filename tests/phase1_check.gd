@@ -115,9 +115,10 @@ func _check_menu() -> void:
 			and menu.quality_option.selected == settings.QUALITY_IDS.find(settings.quality)
 			and menu.render_scale_option.item_count == settings.RENDER_SCALES.size()
 			and menu.render_scale_option.selected == settings.RENDER_SCALES.find(settings.render_scale)
-			and menu.window_size_option.item_count == settings.WINDOW_SIZES.size()
-			and menu.window_size_option.selected == settings.WINDOW_SIZES.find(settings.window_size),
+			and menu.window_size_option.item_count == settings.window_sizes.size()
+			and menu.window_size_option.selected == settings.window_sizes.find(settings.window_size),
 			"Configuration did not reflect the available settings and defaults")
+	await process_frame
 	sounds.stop()
 	menu.brightness_slider.value = 1.3
 	_check(sounds.playing and sounds.stream == sounds.MOVE, "Slider did not tick")
@@ -135,18 +136,36 @@ func _check_menu() -> void:
 	settings.reload()
 	_check(is_equal_approx(settings.brightness, 1.3) and menu.brightness_value.text == "1.30"
 			and settings.quality == "high" and settings.render_scale == 0.75
-			and settings.window_size == Vector2i(960, 540) and settings.fullscreen,
+			and settings.window_size == settings.window_sizes[0] and settings.fullscreen,
 			"Configuration controls did not persist display preferences")
 	_check(root.scaling_3d_scale == 0.75 and root.content_scale_size == Vector2i(1280, 720),
 			"3D scale changed the UI reference size")
 	_check(root.positional_shadow_atlas_size == 4096 and root.msaa_3d == Viewport.MSAA_DISABLED
 			and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA,
 			"Menu selection did not reach the viewport")
-	menu.back_button.pressed.emit()
+	var advanced: Dictionary = menu.graphics_controls.controls
+	_check(advanced.volumetric_fog.button_pressed and advanced.relief.selected == 2
+			and advanced.rain_streaks.selected == 5, "High preset did not update advanced controls")
+	advanced.volumetric_fog.button_pressed = false
+	advanced.relief.item_selected.emit(0)
+	settings.reload()
+	var graphics := root.get_node("Graphics")
+	_check(not graphics.profile.volumetric_fog and graphics.profile.relief == 0,
+			"Manual overrides did not persist")
+	menu.quality_option.item_selected.emit(2)
+	_check(graphics.profile.volumetric_fog and graphics.profile.relief == 2,
+			"Reselecting High did not clear overrides")
+	_check_layout(menu.graphics_controls, menu.back_button)
+	_tap(KEY_ESCAPE)
 	_check(menu.rain.playing, "Rain interrupted by settings")
 	_check(menu.menu_panel.visible and menu.settings_button.has_focus(), "Returning to settings button")
 	settings.reset_to_defaults()
 	menu.queue_free()
+
+func _check_layout(columns: Control, back: Button) -> void:
+	_check(back.get_parent().get_child(-1) == back and back.global_position.y >= columns.get_global_rect().end.y,
+			"Volver must follow both settings columns")
+	_check(root.get_visible_rect().encloses(back.get_global_rect()), "Volver is outside the viewport")
 
 func _check_controls(scene: Node) -> void:
 	for action in ACTIONS:
@@ -192,6 +211,18 @@ func _check_controls(scene: Node) -> void:
 	await process_frame
 	_check(pause.settings_button.has_focus() and pause.sounds.playing
 			and pause.sounds.stream == pause.sounds.MOVE, "Silent pause menu navigation")
+	pause.settings_button.pressed.emit()
+	await process_frame
+	await process_frame
+	_check_layout(pause.graphics_controls, pause.settings_content.get_node("SettingsBox/SettingsBackButton"))
+	pause.quality_option.item_selected.emit(0)
+	_check(not pause.graphics_controls.controls.shadows.button_pressed and not root.get_node("Graphics").profile.shadows,
+			"Paused preset did not update controls and renderer")
+	pause.quality_option.item_selected.emit(1)
+	_tap(KEY_ESCAPE)
+	_check(paused and pause.settings_button.has_focus() and not pause.settings_content.visible,
+			"Esc should return to the pause menu")
+	settings.set_fullscreen(false)
 	_tap(KEY_F11)
 	_tap(KEY_F3)
 	_check(settings.fullscreen and settings.show_fps and player.hud.fps_label.visible,

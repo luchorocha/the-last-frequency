@@ -202,7 +202,12 @@ site/            promotional landing page deployed to GitHub Pages
 - Low, Medium and High graphics profiles. They scale shadow-map budget,
   antialiasing, anisotropic filtering, SSAO, glow, reflection probes,
   volumetric fog and film grain independently of the window resolution.
-  Medium and High enable material occlusion. High adds parallax.
+  Medium enables material occlusion and simple parallax. High uses deep
+  parallax with 8–24 layers. Low retains normal maps without height sampling.
+  Both settings menus let you override these effects, reflections, shadows,
+  rain density, SSAO, glow, fog, edge smoothing and anisotropic filtering.
+  Selecting a preset again clears custom graphics overrides. Esc returns
+  to the previous menu without resuming a paused game.
 - Pause menu on Esc: Continuar, Menú principal (back to the boot menu) and
   Salir; the world freezes while it is open
 - Walk between the yard and house without loading or resetting the chapter

@@ -417,6 +417,7 @@ func _check_materials() -> void:
 		_expect(material.ao_texture == load(prefix + "ao.png") and material.ao_texture_channel == 0,
 				path + " ambient occlusion")
 		_expect(material.heightmap_texture == load(prefix + "height.png") and material.heightmap_scale > 0.0
+				and material.heightmap_texture.get_size() == material.normal_texture.get_size()
 				and not material.heightmap_flip_texture and not material.heightmap_deep_parallax, path + " relief")
 		if family in ["brass", "painted_metal"]:
 			_expect(material.metallic_texture == load(prefix + "metallic.png")
@@ -532,7 +533,7 @@ func _check_quality_application() -> void:
 
 	settings.call("set_quality", "high")
 	for surface in [stone, paving]:
-		_expect(surface.ao_enabled and surface.heightmap_enabled, "High lost ambient occlusion or relief")
+		_expect(surface.ao_enabled and surface.heightmap_enabled and surface.heightmap_deep_parallax, "High lost ambient occlusion or relief")
 	post_material = overlay.material as ShaderMaterial
 	_expect(root.msaa_3d == Viewport.MSAA_DISABLED, "high profile did not disable MSAA")
 	_expect(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA,
@@ -550,7 +551,7 @@ func _check_quality_application() -> void:
 
 	settings.call("set_quality", "medium")
 	for surface in [stone, paving]:
-		_expect(surface.ao_enabled and not surface.heightmap_enabled, "Medium did not restore surface detail")
+		_expect(surface.ao_enabled and surface.heightmap_enabled and not surface.heightmap_deep_parallax, "Medium did not restore surface detail")
 	post_material = overlay.material as ShaderMaterial
 	_expect(root.msaa_3d == Viewport.MSAA_DISABLED and root.positional_shadow_atlas_size == 1024,
 			"medium profile did not restore the default viewport settings")
