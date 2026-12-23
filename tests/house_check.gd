@@ -64,7 +64,7 @@ func _check_entry_desk(scene: Node) -> void:
 		errors.append("Entry desk crowds the workshop door (%.2f m clear)" % gap)
 	var wall_gap := shape.global_position.x - half.x - Layout.ENTRY.position.x
 	var front_gap := Layout.ENTRY.end.y - (shape.global_position.z + half.z)
-	if wall_gap < 0 or wall_gap > .08 or front_gap < 0 or front_gap > .08:
+	if not is_zero_approx(wall_gap) or front_gap < 0 or front_gap > .08:
 		errors.append("Entry desk is not tucked into the southwest corner")
 	for path in ["Chair", "ChapterOne/Clock"]:
 		var prop := scene.get_node(path) as Node3D
