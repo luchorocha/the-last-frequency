@@ -83,7 +83,6 @@ func handle_input(event: InputEvent) -> bool:
 func refresh(adjusted := false) -> void:
 	if not visible:
 		return
-	radio.set_frequency(frequency)
 	station = _catalog.nearest(dial_tenths, _eligible)
 	var strength := 0.0
 	var in_range := false
@@ -91,6 +90,7 @@ func refresh(adjusted := false) -> void:
 		var distance := station.distance_mhz(dial_tenths)
 		strength = 1.0 - smoothstep(0.0, station.reception_width_mhz, distance)
 		in_range = distance <= station.tolerance_mhz
+	radio.set_frequency(frequency, strength)
 	meter.value = strength * 100.0
 	_track(station if in_range else null)
 	var reception := "INTERFERENCIA" if strength > 0.15 else "ESTÁTICA"

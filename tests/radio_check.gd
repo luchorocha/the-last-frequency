@@ -59,21 +59,29 @@ func _run() -> void:
 	await scene_changed
 	var chapter := current_scene.get_node("ChapterOne")
 	var player := current_scene.get_node("Player")
-	var radio := chapter.hidden_radio as Node
+	var radio := chapter.hidden_radio as Radio
 	var played: Array[StringName] = []
 	chapter.tuner.locked.connect(func(station): played.append(station.identifier))
 	chapter.state.take_fuse()
 	chapter.state.restore_power()
 	chapter.state.hear_warning()
+	radio.finish_start()
 	radio.interact(player)
 	_check(not chapter.radio_open, "Dial opened without reading the notebook")
 	chapter.state.read_notebook()
 	radio.interact(player)
 	_check(chapter.tuner.station == null and chapter.tuner.meter.value == 0, "No static at 87.5")
+	var index := radio.knob.get_node("Index") as Node3D
+	var dim := radio.display_material.emission_energy_multiplier
+	_check(radio.knob.is_in_group("no_batch") and index.global_position.x < radio.knob.global_position.x,
+			"Tuning knob was batched or does not point to the low end")
 	for step in 9:
 		_press(KEY_D)
 	var strength: float = chapter.tuner.meter.value
 	_check(absf(strength - 100 * (1 - smoothstep(0, .35, .1))) < 1, "Wrong reception curve")
+	var near_signal := radio.display_material.emission_energy_multiplier
+	_check(near_signal > dim and is_equal_approx(radio.needle.position.x, .035 + 9 * .0034),
+			"Backlight or needle did not follow the dial")
 	_press(KEY_D)
 	await create_timer(.2).timeout
 	paused = true
@@ -84,6 +92,8 @@ func _run() -> void:
 	await create_timer(.24).timeout
 	_check(chapter.radio_open and radio.voice_player.playing and chapter.hud.caption_label.text == "Brian...",
 			"Name fragment closed the dial or lost its caption")
+	_check(radio.display_material.emission_energy_multiplier > near_signal and chapter.tuner.meter.value == 100,
+			"Playback reset the tuned backlight or meter")
 	chapter.tuner.refresh()
 	await create_timer(.45).timeout
 	_check(played == [&"name_fragment"], "A stationary dial replayed a fragment")
@@ -98,6 +108,7 @@ func _run() -> void:
 	_check(chapter.radio_open and chapter.hud.caption_label.text == "Nunca supe..."
 			and played == [&"name_fragment", &"future_echo"]
 			and not chapter.state.correct_frequency_found, "Sweep failed to reach the echo")
+	_check(index.global_position.x > radio.knob.global_position.x, "Knob did not turn clockwise")
 	_press(KEY_ESCAPE)
 	_check(not radio.voice_player.playing and not chapter.hud.caption_label.visible and not paused,
 			"Dismissal left the fragment active")

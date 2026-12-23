@@ -5,11 +5,17 @@ extends Interactable
 
 static var _cached_static_stream: AudioStreamWAV
 
+const SCALE_LEFT := .035
+const SCALE_RIGHT := .12
+const BACKLIGHT := .55
+
 @onready var static_player: AudioStreamPlayer3D = $StaticPlayer
 @onready var dial_player: AudioStreamPlayer3D = $DialPlayer
 @onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
 @onready var power_indicator: MeshInstance3D = $UVCorrection/PowerIndicator
 @onready var tuning_window: MeshInstance3D = $UVCorrection/TuningWindow
+@onready var needle: MeshInstance3D = $UVCorrection/ScaleNeedle
+@onready var knob: MeshInstance3D = $UVCorrection/TuningKnob
 
 ## Times interact() has run; lets tests prove a held key does not re-trigger.
 var activation_count := 0
@@ -24,18 +30,19 @@ func _ready() -> void:
 	display_material = tuning_window.get_surface_override_material(0).duplicate() as StandardMaterial3D
 	power_indicator.set_surface_override_material(0, indicator_material)
 	tuning_window.set_surface_override_material(0, display_material)
+	_position_dial(0.0)
 
 func interact(_actor: Node3D) -> void:
 	activation_count += 1
 	get_tree().call_group("chapter_progression", "on_hidden_radio_interacted")
 
 func play_first_warning() -> void:
-	_set_powered(true)
 	play_transmission("No deberías haber vuelto.", preload("res://assets/audio/radio_warning.wav"))
 	get_tree().call_group("chapter_progression", "on_first_warning")
 
 func play_transmission(subtitles: String, voice: AudioStream, fragment := false) -> void:
-	_set_powered(true)
+	if not display_material.emission_enabled:
+		_set_powered(true)
 	dial_player.stop()
 	get_tree().call_group("player_voice", "stop_thought", true)
 	_fragment_active = fragment
@@ -53,11 +60,12 @@ func stop_fragment() -> void:
 	get_tree().call_group("message_ui", "clear_caption")
 
 func _set_powered(powered: bool) -> void:
+	needle.get_surface_override_material(0).emission_enabled = powered
 	indicator_material.emission_enabled = powered
 	indicator_material.emission_energy_multiplier = 1.8 if powered else 0.0
 	display_material.emission_enabled = powered
 	display_material.emission = Color(0.18, 0.58, 0.32)
-	display_material.emission_energy_multiplier = 0.55 if powered else 0.0
+	display_material.emission_energy_multiplier = BACKLIGHT if powered else 0.0
 
 ## Short static and a 120 Hz hum under the spoken transmission.
 func _build_static() -> AudioStreamWAV:
@@ -84,7 +92,6 @@ func _build_static() -> AudioStreamWAV:
 	_cached_static_stream = stream
 	return _cached_static_stream
 
-@onready var needle: MeshInstance3D = $UVCorrection/ScaleNeedle
 var warmup: Tween
 
 func animate_start() -> void:
@@ -92,9 +99,9 @@ func animate_start() -> void:
 	indicator_material.emission_energy_multiplier = 0
 	warmup = create_tween().set_parallel()
 	warmup.tween_property(indicator_material, "emission_energy_multiplier", 1.8, .25)
-	warmup.tween_property(display_material, "emission_energy_multiplier", .55, .6)
-	warmup.tween_property(needle, "position:x", .117, .35)
-	warmup.chain().tween_property(needle, "position:x", .035, .75).set_trans(Tween.TRANS_SINE)
+	warmup.tween_property(display_material, "emission_energy_multiplier", BACKLIGHT, .6)
+	warmup.tween_method(_position_dial, 0.0, 1.0, .35)
+	warmup.chain().tween_method(_position_dial, 1.0, 0.0, .75).set_trans(Tween.TRANS_SINE)
 
 func finish_start() -> void:
 	if warmup:
@@ -102,8 +109,15 @@ func finish_start() -> void:
 	_set_powered(true)
 	set_frequency(87.5)
 
-func set_frequency(mhz: float) -> void:
-	needle.position.x = remap(mhz, 87.5, 90.0, .035, .12)
+func set_frequency(mhz: float, strength := 0.0) -> void:
+	_position_dial(inverse_lerp(87.5, 90.0, mhz))
+	display_material.emission_energy_multiplier = lerpf(BACKLIGHT, 1.35, strength)
+
+func _position_dial(ratio: float) -> void:
+	needle.position.x = lerpf(SCALE_LEFT, SCALE_RIGHT, ratio)
+	# Sweep the index clockwise around the shaft facing out of the cabinet.
+	var angle := deg_to_rad(lerpf(135.0, -135.0, ratio))
+	knob.basis = Basis(Vector3.BACK, angle) * Basis(Vector3.RIGHT, PI / 2)
 
 func play_dial_step(mhz: float, strength: float) -> void:
 	if voice_player.playing:
