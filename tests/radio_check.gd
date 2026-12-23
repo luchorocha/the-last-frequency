@@ -13,14 +13,49 @@ func _check(ok: bool, message: String) -> void:
 	if not ok:
 		failures.append(message)
 
-func _press(code: Key) -> void:
+func _key(code: Key, pressed: bool, echo := false) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.physical_keycode = code
-	event.pressed = true
+	event.pressed = pressed
+	event.echo = echo
 	root.push_input(event)
-	event.pressed = false
-	root.push_input(event)
+
+func _press(code: Key) -> void:
+	_key(code, true)
+	_key(code, false)
+
+func _check_held_input(chapter: Node, player: Node) -> void:
+	var tuner := chapter.tuner as CanvasLayer
+	_key(KEY_D, true)
+	_key(KEY_D, true, true)
+	await create_timer(.2).timeout
+	_check(tuner.dial_tenths == 876, "Key echo or early repeat moved the dial")
+	await create_timer(.45).timeout
+	_check(tuner.dial_tenths in [880, 881], "Held input did not repeat at the expected rate")
+	_key(KEY_LEFT, true)
+	_key(KEY_D, false)
+	await create_timer(.34).timeout
+	_key(KEY_LEFT, false)
+	var stopped: int = tuner.dial_tenths
+	await create_timer(.35).timeout
+	_check(stopped in [878, 879] and tuner.dial_tenths == stopped, "Reverse or release failed")
+	_key(KEY_RIGHT, true)
+	await create_timer(2.8).timeout
+	_check(tuner.dial_tenths == 900 and chapter.state.heard_stations.is_empty(),
+			"Held sweep missed the upper stop or locked a station")
+	_key(KEY_RIGHT, false)
+	_key(KEY_A, true)
+	_press(KEY_ESCAPE)
+	chapter.hidden_radio.interact(player)
+	await create_timer(.45).timeout
+	_check(tuner.dial_tenths == 899, "Reopening inherited a held key")
+	_key(KEY_A, false)
+	_key(KEY_A, true)
+	await create_timer(2.9).timeout
+	_key(KEY_A, false)
+	_check(tuner.dial_tenths == 875 and chapter.state.heard_stations.is_empty(),
+			"Reverse sweep missed the lower stop or locked a station")
 
 func _check_catalog() -> void:
 	var run := ChapterState.new()
@@ -75,6 +110,7 @@ func _run() -> void:
 	var fov := camera.fov
 	radio.interact(player)
 	_check(chapter.tuner.station == null and chapter.tuner.meter.value == 0, "No static at 87.5")
+	await _check_held_input(chapter, player)
 	var index := radio.knob.get_node("Index") as Node3D
 	var dim := radio.display_material.emission_energy_multiplier
 	_check(radio.knob.is_in_group("no_batch") and index.global_position.x < radio.knob.global_position.x,
