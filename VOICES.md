@@ -58,7 +58,7 @@ La [llamada de 88,7 MHz](resources/transmissions/chapter_one_call.tres) usa una 
 | 0,958 s | en el pasillo todavía está la foto de ustedes tres. |
 | 3,617 s | Mirá detrás del marco. |
 
-En R2a, [`RadioTransmission.subtitles`](scripts/interactables/radio_transmission.gd) une los tres textos con espacios. El jugador ve la frase completa desde el comienzo de la llamada. [R2d](docs/EPISODE_1_ROADMAP.md#r2) usará los tiempos para mostrarla por partes.
+[`RadioTransmission.subtitles`](scripts/interactables/radio_transmission.gd) une los tres textos con espacios. El jugador ve la frase completa desde el comienzo de la llamada. [R2d](docs/EPISODE_1_ROADMAP.md#r2) usará los tiempos para mostrarla por partes.
 
 El [catálogo](resources/transmissions/chapter_one.tres) suma dos recortes de las voces existentes, filtrados en mono a 24 kHz. Ambos se pueden volver a sintonizar. El jugador solo ve las palabras que escucha.
 

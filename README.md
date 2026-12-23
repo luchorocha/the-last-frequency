@@ -64,7 +64,10 @@ motion also dims lightning and replaces the page lift with a fade.
 
 After the first warning, read the study notebook to unlock the dial. The
 [station catalog](resources/transmissions/chapter_one.tres) includes short
-fragments at 88.5 and 89.8 MHz. Only the 88.7 MHz call unlocks the photo. The HUD shows the full transcript while the voice plays.
+fragments at 88.5 and 89.8 MHz. Stay on a signal for 0.4 seconds to hear it.
+Retuning or closing the dial cancels the wait. The optional fragments leave
+the dial open. Only the 88.7 MHz call lets you move the family photo.
+The HUD shows the full transcript while the voice plays.
 The [voice guide](VOICES.md#voz-de-la-radio) lists the three cue times. Run
 `python3 tools/generate_control_audio.py` to regenerate the three control sounds.
 
@@ -87,8 +90,8 @@ tools/test.sh radio foundation chapter_one route  # Radio data, playback and bot
 
 The 15 suites cover arrival, storm, house, chapter progression, notes, UX,
 touch controls, the radio reveal, tuning, graphics, controls and settings
-(`phase1`), the direct and muted routes,
-benchmark settings, chapter state and the intro. Only `intro_voice` runs in
+(`phase1`), the direct and muted routes, benchmark settings, chapter state
+and the intro. Only `intro_voice` runs in
 real time. The others use a fixed 60 FPS. Each suite must finish within
 60 seconds, print a pass result and exit successfully without Godot errors.
 
@@ -163,7 +166,7 @@ To run the deployment manually from GitHub Actions web:
 | Flashlight | Pick it up in the workshop with E. It starts switched off. Press F to toggle it. |
 | Reading | E opens a note. E, Enter or Esc puts it back. |
 | Photos | Inspect with E. Press E again to put the photo back or move the frame when offered. Esc cancels. |
-| Radio | Space, Enter or Esc skips the first close-up. Tune with A/D or the left/right arrows. Enter or Esc exits the dial. |
+| Radio | Space, Enter or Esc skips the first close-up. Tune with A/D or the left/right arrows. Stay on the frequency for 0.4 s. Enter or Esc exits the dial. |
 | Pause | Esc pauses exploration or returns from the active menu. |
 | Display | F11 toggles fullscreen and F3 toggles the frame counter. |
 
@@ -241,11 +244,10 @@ site/            promotional landing page deployed to GitHub Pages
   vignette/grain layer drawn below the HUD
 
 ## Next milestones
-Foundation, R1 and [R2a](docs/EPISODE_1_ROADMAP.md#r2) are complete.
+Foundation, R1, R2a and [R2b](docs/EPISODE_1_ROADMAP.md#r2b) are complete.
 The [episode checklist](docs/CHAPTER1_PROGRESS.md) records validation and open playtests.
 
-1. **R2b** — Add a short dwell before playback.
-2. **R2c** — Let players tune the physical receiver in close-up.
-3. **R2d** — Blend continuous static and speech, and display captions progressively.
-4. **R3** — Let players discover the signal by ear or through the notebook.
-5. **R4** — Make the first radio prediction play out in the house.
+1. **R2c** — Let players tune the physical receiver in close-up.
+2. **R2d** — Blend continuous static and speech, and display captions progressively.
+3. **R3** — Let players discover the signal by ear or through the notebook.
+4. **R4** — Make the first radio prediction play out in the house.

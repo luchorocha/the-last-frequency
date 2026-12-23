@@ -34,16 +34,18 @@ La lista de compras, el cuaderno del estudio y la nota del pasaje se abren en gr
 
 Instalar el fusible activa la advertencia de la radio cuando se cierra cualquier inspección pendiente. Antes del aviso, Brian reconoce las dos letras en el cuaderno pero no distingue las cifras. Después debe leerlo para ver los dos registros de 88,7 MHz y habilitar el dial.
 
-El [dial](../scripts/interactables/radio_tuner.gd) empieza en 87,5 MHz. A/D o las flechas lo mueven en pasos de 0,1 MHz. Enter o Esc cierran el panel y conservan la frecuencia durante la partida. Desde la posición inicial, doce pasos hacia la derecha activan la llamada de inmediato y cierran el dial.
+El [dial](../scripts/interactables/radio_tuner.gd) usa décimas enteras de 875 a 900. A/D o las flechas lo mueven de a 0,1 MHz. Desde 87,5 MHz, doce pasos hacia la derecha llevan a 88,7 MHz. Cuando aparece «SINTONIZANDO…», dejá el dial en esa posición durante 0,4 s para escuchar la señal. Podés seguir de largo y volver.
+
+La pausa suspende la espera. Salir del margen de la señal o cerrar el dial con Enter o Esc la cancela. Al reabrirlo, la frecuencia se conserva y la espera empieza de cero.
 
 El [catálogo](../resources/transmissions/chapter_one.tres) contiene dos fragmentos opcionales y la [llamada de 88,7 MHz](../resources/transmissions/chapter_one_call.tres). Los fragmentos de 88,5 y 89,8 MHz dejan el dial abierto y se pueden repetir. Cambiar de frecuencia o salir corta el fragmento y retira el subtítulo. Solo la llamada permite mover la foto.
 
-El [estado del capítulo](../scripts/world/chapter_state.gd) comprueba la corriente, la primera advertencia y la lectura del cuaderno. La voz se reproduce una vez. Si volvés a usar la radio antes de mover el marco, podés releer el mensaje sin repetir el audio.
+El [estado del capítulo](../scripts/world/chapter_state.gd) comprueba la corriente, la primera advertencia y la lectura del cuaderno. La llamada principal cierra el dial y se reproduce una vez. Si volvés a usar la radio antes de mover el marco, podés releer el mensaje sin repetir el audio.
 
 | Dato del recurso | Uso actual y trabajo pendiente |
 | --- | --- |
-| `frequency_mhz` y `tolerance_mhz` | El dial activa la llamada a 88,7 MHz con un margen de ±0,08 MHz. |
-| `reception_width_mhz` y `dwell_seconds` | El indicador y la interferencia usan el ancho de cada estación. El dial elige la señal habilitada más cercana y desempata por prioridad e identificador. La espera de 0,4 s sigue pendiente. |
+| `frequency_mhz` y `tolerance_mhz` | La llamada de 88,7 MHz admite un margen de ±0,08 MHz. |
+| `reception_width_mhz` y `dwell_seconds` | El indicador y la interferencia usan el ancho de cada estación. El dial elige la señal habilitada más cercana y desempata por prioridad e identificador. Cada señal define su tiempo de espera. Las tres usan 0,4 s. |
 | `clip` y `caption_cues` | La radio reproduce el WAV y muestra el texto completo. R2d usará los [tiempos de cada frase](../VOICES.md#voz-de-la-radio). |
 | `source_notes` y `payoff_notes` | Documentan la procedencia y la función narrativa de la señal. Solo las ve el equipo. |
 
@@ -62,6 +64,6 @@ tools/test.sh
 tools/test.sh arrival house chapter_one notes reveal ux_regressions foundation route
 ```
 
-Para revisar la radio después de cambiar una toma, ejecutá `tools/test.sh radio foundation chapter_one route`. [Foundation](../tests/foundation_check.gd) comprueba el recurso, el texto y el orden de los tiempos. [Capítulo](../tests/chapter_one_check.gd) verifica la prioridad de la voz y el subtítulo. [Recorridos](../tests/route_check.gd) prueba los doce pasos del dial con audio y en silencio.
+Para revisar la radio después de cambiar una toma, ejecutá `tools/test.sh radio foundation chapter_one route`. [Radio](../tests/radio_check.gd) verifica los desempates, el barrido, la pausa, la cancelación y la reapertura. [Foundation](../tests/foundation_check.gd) comprueba el recurso, el texto y el orden de los tiempos. [Capítulo](../tests/chapter_one_check.gd) verifica la prioridad de la voz y el subtítulo. [Recorridos](../tests/route_check.gd) prueba los doce pasos del dial con audio y en silencio.
 
 Los [resultados de Foundation](FOUNDATION_VALIDATION.md) incluyen la comparación con el prototipo anterior. Queda por validar con una primera partida sin guía si se entienden el motivo del regreso y la investigación de los padres. Registrar tiempos y bloqueos en el checklist.

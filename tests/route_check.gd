@@ -93,6 +93,12 @@ func _play(shortcut: bool) -> void:
 		_check(chapter.radio_open, "Tuner closed before 88.7 MHz")
 		_press(KEY_D)
 		await physics_frame
+	_check(chapter.radio_open and chapter.tuner.dial_tenths == 887 and chapter.state.heard_stations.is_empty(),
+			"Sweeping past 88.5 started playback or skipped the wait at 88.7")
+	for frame in 30:
+		if not chapter.radio_open:
+			break
+		await physics_frame
 	_check(not chapter.radio_open, "Tuner stayed open at 88.7 MHz")
 	_check(not chapter.hidden_radio.dial_player.playing, "Tuning sound overlapped transmission")
 	_caption("marco")

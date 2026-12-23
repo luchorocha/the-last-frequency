@@ -10,11 +10,11 @@ Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior,
 
 ## Current handoff · 23 December 2026
 
-**Next commit — [R2b · Dwell](#r2b).** The [chapter catalog](../resources/transmissions/chapter_one.tres) has two optional fragments and one required call. Give the player time to sweep past a station. Keep the notebook requirement until R3.
+**Next step — [R2c · Physical receiver](#r2c).** R2b is complete. The [chapter catalog](../resources/transmissions/chapter_one.tres) has two optional fragments and one required call. Holding a station for 0.4 s starts playback. Keep the notebook requirement until R3.
 
 The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
 
-All 14 Godot suites passed from a clean import at `697a99f`. [U1 and U2](#release) have partial implementations for graphics settings and Android exploration. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) distinguishes simulated touches from device testing. Recheck performance against the [Foundation baseline](FOUNDATION_VALIDATION.md) with the current materials and presets.
+All 15 Godot suites passed from a clean import with R2b. The [radio suite](../tests/radio_check.gd) also passed at 30, 60, 120 and 144 fixed FPS. [U1 and U2](#release) have partial implementations for graphics settings and Android exploration. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) distinguishes simulated touches from device testing. Recheck performance against the [Foundation baseline](FOUNDATION_VALIDATION.md) with the current materials and presets.
 
 ## Delivery order
 
@@ -90,10 +90,13 @@ Keep each step playable and commit it separately. Run `tools/test.sh radio found
 
 <a id="r2b"></a>
 
-- [ ] **R2b · Station selection.** Deliver in three commits.
+- [x] **R2b · Station selection.**
   - [x] **Integer dial.** Store the [tuner](../scripts/interactables/radio_tuner.gd) position as 875–900 in tenths of MHz. Keep the readout and needle in sync. Verify both limits, 12 steps from 87.5 to 88.7, reopening at the last position and restarting at 87.5.
   - [x] **Catalog.** Choose the closest eligible station. Break ties by priority, then stable ID. Use each station's `reception_width_mhz` for a smooth strength curve and `tolerance_mhz` for lock eligibility.
-  - [ ] **Dwell.** Start playback after `dwell_seconds` in range, initially 0.4 s for the call. Test sweeping through 88.7 to a higher frequency, reversing and closing the tuner before playback. Update the [route test](../tests/route_check.gd) to wait for the lock in this commit.
+  - [x] **Dwell.** Start playback after `dwell_seconds` in range. Pause freezes the wait. Retuning away or closing the tuner cancels it. [Radio checks](../tests/radio_check.gd) sweep past 88.7 to 89.8 MHz, reverse and reopen. Both [routes](../tests/route_check.gd) wait for the call.
+
+<a id="r2c"></a>
+
 - [ ] **R2c · Physical receiver.** Replace the static panel with a close view of [radio.tscn](../scenes/interactables/radio.tscn). Give `TuningKnob` the same `no_batch` group as `ScaleNeedle` so it survives mesh assembly. Drive both parts, the backlit scale, signal meter, readout and captions from the same dial value. Keep the close-up readable with motion disabled. Support a single step, held input with bounded repeat and pointer dragging. Reopening preserves the last frequency.
 - [ ] **R2d · Continuous reception.** In [radio.gd](../scripts/interactables/radio.gd), generate or import a seamless noise loop once. Crossfade static, hum, filtered fragments and clean speech with reception. Keep the existing one-second burst for powering on. Fade on retune, exit and power loss. Stop old clips before starting new ones. Caption audible fragments progressively and provide a visual strength cue throughout.
 
@@ -107,7 +110,7 @@ Keep each step playable and commit it separately. Run `tools/test.sh radio found
 | 89.1 MHz | Father's recording | Short excerpt of the later tape, with the same room tone |
 | 89.8 MHz | Brian speaks before he says the line | Playable excerpt from `stairs.wav` until the B2 recording |
 
-These values describe this receiver's scale. Each voice belongs to a real speaker. Prepare temporary takes of the father and Brian now, then reuse the final B2 recordings for the excerpts.
+Only 88.5, 88.7 and 89.8 MHz have playable clips in R2b. The other rows describe planned content. Use the matching recordings for the R4 prediction and B2 voices.
 
 ### R3 · Make both discovery routes work
 

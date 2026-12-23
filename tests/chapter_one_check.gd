@@ -97,6 +97,8 @@ func _run() -> void:
 		_check(chapter.radio_open, "tuner unlocked")
 		chapter.tuned_frequency = 88.7
 		chapter._update_radio_feedback()
+		_check(chapter.radio_open and not chapter.state.correct_frequency_found, "Dial skipped the wait")
+		await create_timer(.45).timeout
 		_check(not voice.playing and hud.caption_label.text.contains("marco"), "transmission interrupts thoughts")
 		_check(chapter.hidden_radio.voice_player.stream.resource_path.ends_with("radio_call.wav"), "second audio")
 		chapter.get_node("Hidden panel").interact(null)

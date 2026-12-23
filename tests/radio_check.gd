@@ -60,9 +60,13 @@ func _run() -> void:
 	var chapter := current_scene.get_node("ChapterOne")
 	var player := current_scene.get_node("Player")
 	var radio := chapter.hidden_radio as Node
+	var played: Array[StringName] = []
+	chapter.tuner.locked.connect(func(station): played.append(station.identifier))
 	chapter.state.take_fuse()
 	chapter.state.restore_power()
 	chapter.state.hear_warning()
+	radio.interact(player)
+	_check(not chapter.radio_open, "Dial opened without reading the notebook")
 	chapter.state.read_notebook()
 	radio.interact(player)
 	_check(chapter.tuner.station == null and chapter.tuner.meter.value == 0, "No static at 87.5")
@@ -71,18 +75,55 @@ func _run() -> void:
 	var strength: float = chapter.tuner.meter.value
 	_check(absf(strength - 100 * (1 - smoothstep(0, .35, .1))) < 1, "Wrong reception curve")
 	_press(KEY_D)
+	await create_timer(.2).timeout
+	paused = true
+	await create_timer(.5).timeout
+	_check(played.is_empty(), "Dwell advanced while paused")
+	paused = false
+	chapter.tuner.refresh()
+	await create_timer(.24).timeout
 	_check(chapter.radio_open and radio.voice_player.playing and chapter.hud.caption_label.text == "Brian...",
 			"Name fragment closed the dial or lost its caption")
+	chapter.tuner.refresh()
+	await create_timer(.45).timeout
+	_check(played == [&"name_fragment"], "A stationary dial replayed a fragment")
 	_press(KEY_D)
 	_check(not radio.voice_player.playing and not chapter.hud.caption_label.visible,
 			"Retuning left the fragment active")
-	chapter.tuned_frequency = 89.7
-	_press(KEY_D)
+	# Sweep past the required station without unlocking the photo.
+	for step in 12:
+		_press(KEY_D)
+		await physics_frame
+	await create_timer(.45).timeout
 	_check(chapter.radio_open and chapter.hud.caption_label.text == "Nunca supe..."
-			and not chapter.state.correct_frequency_found, "Echo revealed the photo")
+			and played == [&"name_fragment", &"future_echo"]
+			and not chapter.state.correct_frequency_found, "Sweep failed to reach the echo")
 	_press(KEY_ESCAPE)
 	_check(not radio.voice_player.playing and not chapter.hud.caption_label.visible and not paused,
 			"Dismissal left the fragment active")
+
+	radio.interact(player)
+	for step in 11:
+		_press(KEY_A)
+		await physics_frame
+	await create_timer(.2).timeout
+	_press(KEY_LEFT)
+	await create_timer(.3).timeout
+	_check(chapter.radio_open and played.size() == 2, "Retuning left a pending lock")
+	_press(KEY_RIGHT)
+	await create_timer(.25).timeout
+	_press(KEY_ENTER)
+	await create_timer(.45).timeout
+	_check(not chapter.radio_open and played.size() == 2, "Closing the dial left a pending lock")
+
+	radio.interact(player)
+	_check(chapter.tuner.dial_tenths == 887, "Reopening changed the frequency")
+	await create_timer(.36).timeout
+	_check(chapter.radio_open and played.size() == 2, "Reopening inherited dwell time")
+	await create_timer(.09).timeout
+	_check(not chapter.radio_open and chapter.state.correct_frequency_found
+			and played == [&"name_fragment", &"future_echo", &"chapter_one_call"],
+			"Stable reception did not deliver the call exactly once")
 	if not await AudioTeardown.drain(self, current_scene):
 		failures.append("Audio did not drain")
 	for failure in failures:

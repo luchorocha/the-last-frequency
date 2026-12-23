@@ -22,7 +22,7 @@ Antes de implementar, registrar en la sección del capítulo de la biblia los ca
 | Llegada | Escucha el mensaje y entra. | Una desconocida sabe su nombre y le pidió buscar algo en la casa de sus padres. | En la entrada siguen colgadas las dos llaves de uso diario. |
 | Casa a oscuras | Busca el repuesto y restablece la corriente en la cocina. | Nadie lo recibe. Alguien le dice «No deberías haber vuelto» desde el fondo. | Dos platos servidos y una silla apartada sugieren una interrupción. |
 | Estudio | Examina el cuaderno y prueba 88,7 MHz. | Brian reconoce la letra de ambos padres junto a varias mediciones de la misma señal. | Dos anotaciones con distintas fechas registran la misma hora. |
-| Pasillo | Relaciona la segunda transmisión con la foto, desplaza el marco y pulsa el botón. | La voz sabe dónde está la foto familiar. Sus padres ocultaron un acceso en la casa. | Si ya miró la foto, Brian recuerda dónde está. |
+| Pasillo | Relaciona la llamada de 88,7 MHz con la foto, desplaza el marco y pulsa el botón. | La voz sabe dónde está la foto familiar. Sus padres ocultaron un acceso en la casa. | Si ya miró la foto, Brian recuerda dónde está. |
 | Escalera | Lee la nota al abrirse el panel y se acerca a los escalones. | Alguien intentó apagar algo sin éxito. Desde abajo lo llaman por su nombre. | Dejar un silencio antes de que se repita la advertencia del estudio. |
 
 Las llaves, los platos y las anotaciones adicionales se pueden examinar en cualquier orden. Ninguno debe habilitar el siguiente paso. Si el jugador llega temprano al estudio, permitir reconocer la letra y consultar otra vez la frecuencia al volver la luz.
@@ -31,7 +31,7 @@ Las llaves, los platos y las anotaciones adicionales se pueden examinar en cualq
 
 El [mensaje del celular](../VOICES.md#mensaje-del-celular) se interrumpe antes de completar la advertencia. Si se omite la cinemática, Brian recuerda el pedido al entrar en la casa (`recap.wav`). Al leer el cuaderno reconoce la letra de ambos padres (`parents.wav`).
 
-La [segunda transmisión](../VOICES.md#voz-de-la-radio) menciona la foto de los tres y pide mirar detrás del marco. En [R2a](CHAPTER1_IMPLEMENTATION.md#radio-del-estudio) Brian todavía debe leer el cuaderno después de la advertencia. La llamada se oye una sola vez. Hasta mover el marco se puede volver a leer el mensaje en la radio. Comparar los dibujos de las dos fotos es opcional.
+La [llamada de 88,7 MHz](../VOICES.md#voz-de-la-radio) menciona la foto de los tres y pide mirar detrás del marco. En [R2b](CHAPTER1_IMPLEMENTATION.md#radio-del-estudio) Brian todavía debe leer el cuaderno después de la advertencia. Los fragmentos de 88,5 y 89,8 MHz son opcionales y mantienen en secreto la identidad de quien habla. La llamada se oye una sola vez. Hasta mover el marco se puede volver a leer el mensaje en la radio. Comparar los dibujos de las dos fotos es opcional.
 
 **Continuación reservada para el sótano** 
 Reutilizar el audio de llegada hasta el corte. Esta vez la frase termina con «…no me contestes». No identificar a quien habla ni explicar el mecanismo de la señal.

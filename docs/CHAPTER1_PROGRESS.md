@@ -9,7 +9,8 @@ El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) de
 - [x] **Foundation (F1–F3).** Pruebas aisladas, mediciones y separación de responsabilidades del capítulo. [Informe de validación](FOUNDATION_VALIDATION.md).
 - [x] **0.2 · R1.** Controles, audio y ayudas contextuales. Subtítulos centrados al pie de la pantalla en la intro y durante la partida. [Pruebas de pantalla](#registro-de-pruebas).
 - [x] **0.2 · R2a.** La transmisión de 88,7 MHz incluye el audio y los [tiempos de sus tres fragmentos](../VOICES.md#voz-de-la-radio). El subtítulo se muestra completo.
-- [ ] **Siguiente commit · [R2b](EPISODE_1_ROADMAP.md#r2b).** Esperar 0,4 s antes de reproducir una señal y cancelar la espera al salir o cambiar el dial. El cuaderno sigue siendo obligatorio hasta R3.
+- [x] **0.2 · [R2b](EPISODE_1_ROADMAP.md#r2b).** Dial en décimas, tres señales y espera de 0,4 s. Solo 88,7 MHz permite mover el marco.
+- [ ] **Siguiente paso · [R2c](EPISODE_1_ROADMAP.md#r2c).** Usar el receptor físico en primer plano y sincronizar la perilla, la aguja y el indicador. El cuaderno sigue siendo obligatorio hasta R3.
 
 Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren el cuaderno. Queda probar con una persona sin guía, escuchar las voces en contexto y [grabar la pista del armario](../VOICES.md).
 
@@ -52,11 +53,11 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
 - [x] Variar el sonido del dial y el indicador con la cercanía a la señal. Cortar la interferencia del dial cuando entra la voz.
 - [x] Conservar la frecuencia al cerrar y reabrir el dial. Empezar una partida nueva en 87,5 MHz.
 - [x] **R2a.** Asociar a cada transmisión su audio, subtítulos con tiempos, ancho de recepción, tiempo de espera y notas internas.
-- [ ] **R2b · Dial y selección de estaciones.** Verificar cada cambio con `tools/test.sh radio foundation chapter_one route`.
+- [x] **R2b · Dial y selección de estaciones.** Verificar cada cambio con `tools/test.sh radio foundation chapter_one route`.
   - [x] **Dial en décimas enteras.** Comprobar los límites de 875 a 900 y los doce pasos de 87,5 a 88,7 MHz. Conservar la frecuencia al reabrir y reiniciarla al comenzar otra partida.
   - [x] **Catálogo.** Elegir la estación habilitada más cercana. Desempatar por prioridad y luego por identificador. Ajustar la intensidad según el ancho de recepción de cada señal.
-  - [ ] **Espera de sintonía.** Comprobar que se puede pasar de largo por 88,7 MHz, volver y escuchar la llamada al permanecer 0,4 s en la señal. Cerrar el dial antes debe cancelar la espera.
-- [x] Sintonizar los [fragmentos opcionales](../VOICES.md#voz-de-la-radio) de 88,5 y 89,8 MHz sin habilitar la foto. La toma de 89,8 es provisional.
+  - [x] **Espera de sintonía.** Comprobar que se puede pasar de largo por 88,7 MHz, volver y escuchar la llamada al permanecer 0,4 s en la señal. Cerrar el dial antes debe cancelar la espera.
+- [x] Sintonizar los [fragmentos opcionales](../VOICES.md#voz-de-la-radio) de 88,5 y 89,8 MHz sin habilitar el movimiento del marco. La toma de 89,8 es provisional.
 - [ ] **R2c.** Acercar la cámara al receptor y sincronizar perilla, aguja, escala e indicador con el dial.
 - [ ] **R2d.** Mezclar estática continua, fragmentos de voz y señal limpia según la recepción.
 - [ ] Agregar transmisiones opcionales con pistas sobre los padres y subtítulos que reflejen la recepción.
@@ -110,6 +111,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-23 | R2b · Sintonía | Pasaron las 15 suites con una importación limpia. La prueba de radio pasó a 30, 60, 120 y 144 FPS. En Vulkan se verificó el barrido hasta 89,8 MHz y la vuelta a 88,7 MHz. Los recorridos a 60 Hz terminaron sin recuperaciones, en 2844 cuadros con audio (47,40 s) y 2641 en silencio (44,02 s). | [Radio](../tests/radio_check.gd) · [Recorridos](../tests/route_check.gd) |
 | 2026-12-23 | Gráficos y Android | Pasaron las 14 suites de Godot con una importación limpia de `697a99f`. La prueba de Android simula los toques. Queda verificar el APK en un teléfono. | [Controles](../tests/mobile_controls_check.gd) · [Menús](../tests/phase1_check.gd) · [Gráficos](../tests/graphics_check.gd) |
 | 2026-12-22 | Subtítulos | Pasaron las 13 suites tras los cambios de interfaz. Se revisaron la intro, el resumen, la lectura y la llamada. Se comprobó la foto con el subtítulo de la radio en seis resoluciones, de 960 × 540 a 1920 × 1080, incluidas 4:3 y 21:9. | `1cdde84` · `85d68df` · [Notas](../tests/notes_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Intro](../tests/intro_voice_check.gd) |
 | 2026-12-22 | R2a · Llamada de 88,7 MHz | Pasaron las 13 suites tras `71500b4`. Se conservaron el texto completo, la grabación, los requisitos y la reproducción única. Ambos recorridos terminaron en 2821 y 2618 cuadros, sin recuperaciones. | [Datos](../tests/foundation_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Recorridos](../tests/route_check.gd) |

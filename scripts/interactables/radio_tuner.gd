@@ -20,12 +20,15 @@ var radio: Radio
 var _catalog: RadioCatalog
 var _eligible: Callable
 var station: RadioTransmission
+var _target: RadioTransmission
+var _elapsed := 0.0
 var readout := Label.new()
 var meter := ProgressBar.new()
 var instructions := Label.new()
 
 func _ready() -> void:
 	layer = 20
+	set_process(false)
 	hide()
 	var panel := PanelContainer.new()
 	add_child(panel)
@@ -59,7 +62,7 @@ func open(receiver: Radio, catalog: RadioCatalog, eligible: Callable) -> void:
 func close() -> void:
 	hide()
 	radio.dial_player.stop()
-	radio.stop_fragment()
+	_track(null)
 	station = null
 
 func handle_input(event: InputEvent) -> bool:
@@ -81,10 +84,7 @@ func refresh(adjusted := false) -> void:
 	if not visible:
 		return
 	radio.set_frequency(frequency)
-	var selected := _catalog.nearest(dial_tenths, _eligible)
-	if adjusted or station != selected:
-		radio.stop_fragment()
-	station = selected
+	station = _catalog.nearest(dial_tenths, _eligible)
 	var strength := 0.0
 	var in_range := false
 	if station:
@@ -92,9 +92,37 @@ func refresh(adjusted := false) -> void:
 		strength = 1.0 - smoothstep(0.0, station.reception_width_mhz, distance)
 		in_range = distance <= station.tolerance_mhz
 	meter.value = strength * 100.0
+	_track(station if in_range else null)
 	var reception := "INTERFERENCIA" if strength > 0.15 else "ESTÁTICA"
-	readout.text = "%.1f MHz   •   %s" % [frequency, "SEÑAL" if in_range else reception]
 	if in_range:
-		locked.emit(station)
-	elif adjusted:
+		reception = "SINTONIZANDO…" if is_processing() else "SEÑAL"
+	readout.text = "%.1f MHz   •   %s" % [frequency, reception]
+	if adjusted:
 		radio.play_dial_step(frequency, strength)
+	if is_processing() and _target.dwell_seconds == 0.0:
+		_confirm()
+
+## Keep a confirmed target until the dial leaves its lock range. Refreshing
+## the readout cannot restart the wait or replay a fragment.
+func _track(target: RadioTransmission) -> void:
+	if _target == target:
+		return
+	radio.stop_fragment()
+	_target = target
+	_elapsed = 0.0
+	set_process(_target != null)
+
+func _process(delta: float) -> void:
+	if not _eligible.call(_target) or _target.distance_mhz(dial_tenths) > _target.tolerance_mhz:
+		refresh()
+		return
+	_elapsed += delta
+	if _elapsed >= _target.dwell_seconds or is_equal_approx(_elapsed, _target.dwell_seconds):
+		_confirm()
+
+func _confirm() -> void:
+	set_process(false)
+	readout.text = "%.1f MHz   •   SEÑAL" % frequency
+	# The chapter can close the tuner before other listeners receive the signal.
+	var confirmed := _target
+	locked.emit(confirmed)
