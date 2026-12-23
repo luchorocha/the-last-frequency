@@ -14,11 +14,18 @@ const MAT_METAL := preload("res://materials/painted_metal.tres")
 const MAT_BARK := preload("res://materials/bark.tres")
 const MAT_FOLIAGE := preload("res://materials/foliage.tres")
 
+var wind_materials: Array[ShaderMaterial] = []
+var _wet := true
+var _wind_enabled := true
 var _static: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	if Engine.is_editor_hint() and has_node("PineTrunks"):
 		return  # A tool script can re-run _ready; the yard is already there.
+	if not Engine.is_editor_hint():
+		var profile: Dictionary = get_node("/root/Graphics").profile
+		_wet = profile.wet_surfaces
+		_wind_enabled = profile.wind
 	_build_ground_and_path()
 	_build_roof()
 	_build_porch()
@@ -73,11 +80,39 @@ func _build_ground_and_path() -> void:
 		for side in [-1,1]:
 			var edge: float = side*path.size.x/2
 			_box(Vector3(Layout.DOOR+(edge+seam)/2,-.036,path.position.y+(i+.5)*.75),
-					Vector3(absf(seam-edge)-.018,.078,.729),wet_stone)
+					Vector3(absf(seam-edge)-.018,.078,.729),wet_stone if _wet else MAT_STONE)
+	# Thin, irregular patches of standing water on the paving. No collision.
+	var water := StandardMaterial3D.new()
+	water.albedo_color = Color(.11,.15,.19)
+	water.roughness = .085
+	water.metallic = .48
+	water.roughness_texture = MAT_STONE.roughness_texture
+	var puddles := SurfaceTool.new()
+	puddles.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for spot: Vector3 in [Vector3(-.39,.35,5.95),Vector3(.23,.51,8.46),Vector3(-.28,.43,11.8),Vector3(.24,.24,14.7)]:
+		var pool_center := Vector3(Layout.DOOR + spot.x,.005,spot.z)
+		for i in 24:
+			for j in [-1,i,i+1]:
+				var a: float = j * TAU / 24
+				var r := spot.y * (1 + .16*sin(5*a)+.09*cos(7*a))
+				var pt: Vector3 = pool_center if j < 0 else pool_center + r * Vector3(cos(a),0,sin(a)*.58)
+				puddles.set_normal(Vector3.UP)
+				puddles.set_uv(Vector2(pt.x,pt.z))
+				puddles.add_vertex(pt)
+	var patch := MeshInstance3D.new()
+	patch.name = "Puddles"
+	patch.visible = _wet
+	patch.mesh = puddles.commit()
+	patch.material_override = water
+	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(patch)
+	var wet_timber := MAT_TIMBER.duplicate() as StandardMaterial3D
+	wet_timber.roughness = .39
+	wet_timber.albedo_color = Color(.62,.67,.72)
 	var porch := Layout.PORCH
 	_box(Vector3(0,-.05,porch.get_center().y),Vector3(porch.size.x,.09,porch.size.y),MAT_TIMBER)
 	for i in 13:
-		_box(Vector3(0,-.018,porch.position.y+(i+.5)*porch.size.y/13),Vector3(porch.size.x,.04,.148),MAT_TIMBER)
+		_box(Vector3(0,-.018,porch.position.y+(i+.5)*porch.size.y/13),Vector3(porch.size.x,.04,.148),wet_timber if _wet else MAT_TIMBER)
 
 func _build_roof() -> void:
 	# Both pitches extend past the ridge and the eaves. Tapered siding
@@ -93,14 +128,20 @@ func _build_roof() -> void:
 	var pitch := atan(slope)
 	for side in [-1,1]:
 		var angle := Vector3(0,0,-side*pitch)
-		_box(Vector3(side*1.8,4.1,-4.7),Vector3(3.65/cos(pitch),.17,15.4),MAT_ROOF,angle)
+		_box(Vector3(side*1.8,4.1,-2.3),Vector3(3.65/cos(pitch),.17,10.6),MAT_ROOF,angle)
 		_box(Vector3(side*1.8,4.08,3.04),Vector3(3.65/cos(pitch),.23,.12),MAT_TIMBER,angle)
-		_box(Vector3(side*3.57,3.13,-4.7),Vector3(.14,.25,15.5),MAT_TIMBER)
-		_box(Vector3(side*3.14,3.04,-4.7),Vector3(.24,.53,14.4),MAT_TIMBER)
+		_box(Vector3(side*3.57,3.13,-2.3),Vector3(.14,.25,10.6),MAT_TIMBER)
+		_box(Vector3(side*3.14,3.04,-2.5),Vector3(.24,.53,10.0),MAT_TIMBER)
+	# Back wing and stairwell sit above the original ridge.
+	_box(Vector3(.45,6.12,-13), Vector3(6.35,.22,11.8), MAT_ROOF, Vector3(.025,0,0))
+	_box(Vector3(.45,4.38,-7.77), Vector3(5.48,3.22,.16), MAT_TIMBER)
+	_box(Vector3(.45,1.45,-16.15),Vector3(5.45,2.9,4.45),MAT_STONE)
+	for x in [-2.2,3.1]:
+		_box(Vector3(x,2.97,-10.9),Vector3(.16,5.95,6.4),MAT_TIMBER)
 	var landing := Layout.SERVICE_ROOF
 	_box(Vector3(landing.get_center().x,3.02,landing.get_center().y),
 			Vector3(landing.size.x,.2,landing.size.y),MAT_ROOF)
-	_box(Vector3(0,5.06,-4.7),Vector3(.24,.14,15.5),MAT_METAL)
+	_box(Vector3(0,5.06,-2.3),Vector3(.24,.14,10.6),MAT_METAL)
 	for i in 16:
 		var y := 3.06 + i*.125
 		_box(Vector3(0,y,2.46),Vector3(minf(6.5,(5.07-y)*4),.13,.12),MAT_TIMBER)
@@ -182,6 +223,17 @@ func _fence(start: Vector3, end: Vector3) -> void:
 	for y in [.28,.79,1.28]:
 		_box(center+Vector3.UP*y,span+Vector3(.08,.12,.08),MAT_TIMBER)
 
+func _wind(bend: float) -> Material:
+	if not _wind_enabled:
+		return MAT_FOLIAGE
+	var leaves := ShaderMaterial.new()
+	leaves.shader = preload("res://shaders/foliage_wind.gdshader")
+	leaves.set_shader_parameter("needles", MAT_FOLIAGE.albedo_texture)
+	leaves.set_shader_parameter("normals", MAT_FOLIAGE.normal_texture)
+	leaves.set_shader_parameter("bend", bend)
+	wind_materials.append(leaves)
+	return leaves
+
 func _build_forest() -> void:
 	# Keep the immediate yard open while surrounding the house and the approach
 	# with uneven rows of low-poly pines.
@@ -191,14 +243,14 @@ func _build_forest() -> void:
 	for i in 180:
 		var x := rng.randf_range(-36,36)
 		var z := rng.randf_range(-26,43)
-		if absf(x) > 9.5 or z > 20 or z < -15:
+		if absf(x) > 9.5 or z > 20 or z < -21:
 			trees.append(Vector3(x,0,z))
 	for side in [-1,1]:
 		for i in 10:
 			trees.append(Vector3(side*rng.randf_range(7.8,10.3),0,1.2+i*2.3+rng.randf_range(-.65,.65)))
 	# Near silhouettes beyond the workshop, kitchen and study windows.
 	trees.append_array([Vector3(-8.6, 0, -8.2), Vector3(-5.4, 0, -12.7),
-			Vector3(-2.1, 0, -17.3), Vector3(3.4, 0, -15.9)])
+			Vector3(-2.1, 0, -21.3), Vector3(4.9, 0, -20.9)])
 	var workshop_clearance := Layout.WORKSHOP.grow(1.0)
 	var trunk_transforms: Array = []
 	var crown_transforms: Array = []
@@ -219,7 +271,7 @@ func _build_forest() -> void:
 	trunk.radial_segments = 7
 	trunk.rings = 1
 	_add_chunked_multimesh("PineTrunks", trunk, MAT_BARK, trunk_transforms)
-	_add_chunked_multimesh("PineCrowns",_pine_mesh(rng),MAT_FOLIAGE,crown_transforms,
+	_add_chunked_multimesh("PineCrowns",_pine_mesh(rng),_wind(.024),crown_transforms,
 			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 # A shared crown of irregular, overlapping boughs. Model at unit height,
@@ -289,6 +341,8 @@ func _add_multimesh(mesh_name: String, mesh: Mesh, material: Material,
 	var instance := MultiMeshInstance3D.new()
 	instance.name = mesh_name
 	instance.multimesh = multimesh
+	if material is ShaderMaterial:
+		instance.extra_cull_margin = .55
 	instance.material_override = material
 	instance.cast_shadow = cast_shadow
 	add_child(instance)
@@ -331,7 +385,7 @@ func _build_understory() -> void:
 			grass.append(Transform3D(Basis(Vector3.UP,i).scaled(Vector3.ONE*radius), p))
 			if i % 5 == 0:
 				leaves.append(Transform3D(Basis(Vector3.UP,i).scaled(Vector3(radius*2,radius,radius*2)), p))
-	_add_chunked_multimesh("Grass",_grass_mesh(),MAT_FOLIAGE,grass,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,28.0)
+	_add_chunked_multimesh("Grass",_grass_mesh(),_wind(.23),grass,GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,28.0)
 	var mesh := SphereMesh.new()
 	mesh.radius = 1
 	mesh.height = 2

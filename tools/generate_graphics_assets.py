@@ -398,6 +398,33 @@ def make_paper(name: str, seed: int) -> None:
               ((116, 98, 72), (211, 194, 157)), 225, 255, 0.55)
 
 
+def make_wear_masks() -> None:
+    """Small transparent decals leave the original tiling and normal maps intact."""
+    size = 128
+    rng = random.Random(1327)
+    grain = normalize(fbm(size, 13, 4, 1327, .72))
+    drips = normalize(fbm(size, 18, 3, 1329, .45, cells_y=3))
+    moisture = Image.new("RGBA", (size, size))
+    chips = Image.new("RGBA", (size, size))
+    for y in range(size):
+        for x in range(size):
+            v = y / size
+            edge = clamp01(min(x, size - 1 - x) / 16)
+            depth = drips[y][x] * .75 + grain[y][x] * .25 - v
+            opacity = int(140 * edge * smoothstep(clamp01(depth * 2)))
+            moisture.putpixel((x, y), (59, 49, 31, opacity))
+            if grain[y][x] > .60 + v * .28:
+                chips.putpixel((x, y), (186, 141, 86, int(205 * edge * (1 - v))))
+    scratches = Image.new("RGBA", (size, size))
+    pen = ImageDraw.Draw(scratches)
+    for _ in range(34):
+        x, y = rng.randrange(25, 91), rng.randrange(25, 94)
+        pen.line((x, y, x + rng.randrange(6, 32), y - rng.randrange(-5, 20)),
+                 (197, 182, 152, rng.randrange(65, 205)))
+    for name, mask in (("moisture", moisture), ("chips", chips), ("scratches", scratches)):
+        mask.save(OUT / f"wear_{name}.png", optimize=True)
+
+
 def make_flashlight_cookie() -> None:
     size = 256
     buf = bytearray(size * size * 3)
@@ -525,6 +552,7 @@ def main() -> None:
     make_bark("bark", 1009)
     make_foliage("foliage", 1103)
     make_paper("paper", 1201)
+    make_wear_masks()
     make_flashlight_cookie()
     make_night_backdrop()
     print("Done.")
