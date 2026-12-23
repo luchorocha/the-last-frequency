@@ -151,6 +151,39 @@ func _check_held_input(chapter: Node, player: Node) -> void:
 	_check(tuner.dial_tenths == 875 and chapter.state.heard_stations.is_empty(),
 			"Reverse sweep missed the lower stop or locked a station")
 
+func _check_reception(chapter: Node, player: Node) -> void:
+	var radio := chapter.hidden_radio as Radio
+	var noise := radio.reception.noise
+	var hum := radio.reception.hum
+	var burst := radio.static_player.stream as AudioStreamWAV
+	_check(burst.loop_mode == AudioStreamWAV.LOOP_DISABLED and is_equal_approx(burst.get_length(), 1.0),
+			"Power-on burst was replaced by a loop")
+	await create_timer(.18).timeout
+	for layer in [noise, hum]:
+		var loop := layer.stream as AudioStreamWAV
+		_check(layer.playing and layer.bus == &"Effects" and loop.loop_mode == AudioStreamWAV.LOOP_FORWARD
+				and loop.loop_begin == 0 and loop.loop_end * 2 == loop.data.size(), "Missing continuous reception")
+	var playing := noise.get_stream_playback()
+	var initial := noise.volume_linear
+	var buzz := hum.volume_linear
+	for step in 9:
+		_press(KEY_D)
+	_check(is_equal_approx(initial, noise.volume_linear), "A dial step changed gain abruptly")
+	await create_timer(.18).timeout
+	_check(noise.volume_linear < initial and hum.volume_linear < buzz
+			and noise.get_stream_playback() == playing, "Tuning restarted or failed to soften the loops")
+	_press(KEY_ESCAPE)
+	_check(noise.playing and hum.playing, "Closing the dial skipped the fade")
+	radio.interact(player)
+	await create_timer(.18).timeout
+	_check(noise.playing and hum.playing, "Old fade stopped a reopened receiver")
+	_press(KEY_ESCAPE)
+	await create_timer(.18).timeout
+	_check(not noise.playing and not hum.playing, "Reception continued outside the dial")
+	radio.interact(player)
+	for step in 9:
+		_press(KEY_A)
+
 func _check_catalog() -> void:
 	var run := ChapterState.new()
 	run.take_fuse()
@@ -204,6 +237,7 @@ func _run() -> void:
 	var fov := camera.fov
 	radio.interact(player)
 	_check(chapter.tuner.station == null and chapter.tuner.meter.value == 0, "No static at 87.5")
+	await _check_reception(chapter, player)
 	await _check_held_input(chapter, player)
 	await _check_mouse(chapter, player)
 	_check_touch(chapter, player)
@@ -276,6 +310,9 @@ func _run() -> void:
 	_check(not chapter.radio_open and player.camera.current and chapter.state.correct_frequency_found
 			and played == [&"name_fragment", &"future_echo", &"chapter_one_call"],
 			"Stable reception did not deliver the call exactly once")
+	await create_timer(.18).timeout
+	_check(not radio.static_player.playing and not radio.reception.noise.playing
+			and not radio.reception.hum.playing, "Clean call replayed the burst or retained noise")
 	if not await AudioTeardown.drain(self, current_scene):
 		failures.append("Audio did not drain")
 	for failure in failures:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactables/radio.gd" id="1_radio"]
 [ext_resource type="Script" path="res://scripts/world/uv_box_auto.gd" id="2_uv"]
@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/radio_call.wav" id="6_voice"]
 [ext_resource type="AudioStream" path="res://assets/audio/controls/dial.wav" id="7_dial"]
 [ext_resource type="Texture2D" path="res://assets/textures/radio_scale.svg" id="8_scale"]
+[ext_resource type="Script" path="res://scripts/interactables/radio_reception.gd" id="9_reception"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.36, 0.22, 0.14)
@@ -245,6 +246,18 @@ fov = 34.0
 bus = &"Effects"
 position = Vector3(0, 0.15, 0.1)
 unit_size = 6.0
+
+[node name="Reception" type="Node3D" parent="."]
+position = Vector3(0, 0.15, 0.1)
+script = ExtResource("9_reception")
+
+[node name="Noise" type="AudioStreamPlayer3D" parent="Reception"]
+bus = &"Effects"
+unit_size = 0.5
+
+[node name="Hum" type="AudioStreamPlayer3D" parent="Reception"]
+bus = &"Effects"
+unit_size = 0.5
 
 [node name="DialPlayer" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("7_dial")

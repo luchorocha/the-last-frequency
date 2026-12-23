@@ -85,6 +85,7 @@ func close() -> void:
 		_zoom.kill()
 		_zoom = null
 		radio.tuning_camera.fov = _close_fov
+	radio.reception.fade_out()
 	radio.dial_player.stop()
 	_track(null)
 	station = null
@@ -185,6 +186,7 @@ func refresh(adjusted := false) -> void:
 		strength = 1.0 - smoothstep(0.0, station.reception_width_mhz, distance)
 		in_range = distance <= station.tolerance_mhz
 	radio.set_frequency(frequency, strength)
+	radio.reception.tune(strength)
 	meter.value = strength * 100.0
 	_track(station if in_range else null)
 	readout.text = "%.1f MHz" % frequency

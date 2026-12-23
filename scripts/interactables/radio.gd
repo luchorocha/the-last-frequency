@@ -3,12 +3,14 @@ extends Interactable
 ## Hidden shortwave receiver. Its first warning plays automatically when power
 ## returns; player interaction is then routed to Chapter One's tuner.
 
+const RadioReception = preload("res://scripts/interactables/radio_reception.gd")
 static var _cached_static_stream: AudioStreamWAV
 
 const SCALE_LEFT := .035
 const SCALE_RIGHT := .12
 const BACKLIGHT := .55
 
+@onready var reception: RadioReception = $Reception
 @onready var static_player: AudioStreamPlayer3D = $StaticPlayer
 @onready var dial_player: AudioStreamPlayer3D = $DialPlayer
 @onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
@@ -38,6 +40,7 @@ func interact(_actor: Node3D) -> void:
 	get_tree().call_group("chapter_progression", "on_hidden_radio_interacted")
 
 func play_first_warning() -> void:
+	static_player.play()
 	play_transmission("No deberías haber vuelto.", preload("res://assets/audio/radio_warning.wav"))
 	get_tree().call_group("chapter_progression", "on_first_warning")
 
@@ -47,8 +50,6 @@ func play_transmission(subtitles: String, voice: AudioStream, fragment := false)
 	dial_player.stop()
 	get_tree().call_group("player_voice", "stop_thought", true)
 	_fragment_active = fragment
-	if not fragment:
-		static_player.play()
 	voice_player.stream = voice
 	voice_player.play()
 	get_tree().call_group("message_ui", "show_caption", subtitles, maxf(3.0, voice.get_length() + 1.0))
@@ -68,7 +69,7 @@ func _set_powered(powered: bool) -> void:
 	display_material.emission = Color.WHITE
 	display_material.emission_energy_multiplier = BACKLIGHT if powered else 0.0
 
-## Short static and a 120 Hz hum under the spoken transmission.
+## The original one-second power-on burst stays separate from the tuning loops.
 func _build_static() -> AudioStreamWAV:
 	if _cached_static_stream != null:
 		return _cached_static_stream
