@@ -93,15 +93,15 @@ func start_reveal() -> void:
 		reveal_tween.tween_property(reveal, "position", Vector3(.12,.257,.60), 2).set_trans(Tween.TRANS_SINE)
 	else:
 		reveal_tween.tween_interval(2)
-	reveal_tween.tween_callback(_finish_reveal)
+	reveal_tween.tween_callback(finish_reveal)
 
 func _handle_reveal_input(event: InputEvent) -> bool:
 	if event.is_action_pressed("skip") or event.is_action_pressed("cancel"):
-		_finish_reveal()
+		finish_reveal()
 		return true
 	return false
 
-func _finish_reveal() -> void:
+func finish_reveal() -> void:
 	if not is_instance_valid(reveal):
 		return
 	reveal_tween.kill()

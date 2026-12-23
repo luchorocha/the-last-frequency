@@ -184,6 +184,30 @@ func _check_reception(chapter: Node, player: Node) -> void:
 	for step in 9:
 		_press(KEY_A)
 
+func _check_power_loss(chapter: Node, player: Node) -> void:
+	var radio := chapter.hidden_radio as Radio
+	chapter.tuned_frequency = 88.7
+	chapter._update_radio_feedback()
+	await create_timer(.2).timeout
+	chapter.state.powered = false
+	_check(not chapter.radio_open and player.camera.current and not radio.display_material.emission_enabled,
+			"Power loss left the dial lit or the player trapped")
+	await create_timer(.45).timeout
+	_check(chapter.state.heard_stations.is_empty() and not radio.reception.hum.playing,
+			"Power loss left a pending lock or a hum")
+	chapter.state.restore_power()
+	radio.interact(player)
+	_press(KEY_RIGHT)
+	await create_timer(.55).timeout
+	_check(radio.voice_player.playing and chapter.hud.caption_label.visible, "No interference after restoring power")
+	chapter.state.powered = false
+	_check(not chapter.hud.caption_label.visible and radio.voice_player.playing, "Skipped voice fade on power loss")
+	await create_timer(.17).timeout
+	_check(not radio.voice_player.playing and not radio.reception.noise.playing, "Powered-off receiver still audible")
+	chapter.state.restore_power()
+	chapter.tuned_frequency = 87.5
+	radio.interact(player)
+
 func _check_catalog() -> void:
 	var run := ChapterState.new()
 	run.take_fuse()
@@ -238,6 +262,7 @@ func _run() -> void:
 	radio.interact(player)
 	_check(chapter.tuner.station == null and chapter.tuner.meter.value == 0, "No static at 87.5")
 	await _check_reception(chapter, player)
+	await _check_power_loss(chapter, player)
 	await _check_held_input(chapter, player)
 	await _check_mouse(chapter, player)
 	_check_touch(chapter, player)
@@ -321,6 +346,10 @@ func _run() -> void:
 	await create_timer(.18).timeout
 	_check(not radio.static_player.playing and not radio.reception.noise.playing
 			and not radio.reception.hum.playing, "Clean call replayed the burst or retained noise")
+	chapter.state.powered = false
+	await create_timer(.2).timeout
+	_check(not radio.voice_player.playing and not radio.voice_player.is_processing()
+			and not chapter.hud.caption_label.visible, "Interrupted call kept audio or pending captions")
 	if not await AudioTeardown.drain(self, current_scene):
 		failures.append("Audio did not drain")
 	for failure in failures:

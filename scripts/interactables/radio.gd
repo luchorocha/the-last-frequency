@@ -25,6 +25,7 @@ const BACKLIGHT := .55
 var activation_count := 0
 var indicator_material: StandardMaterial3D
 var display_material: StandardMaterial3D
+var _burst_fade: Tween
 
 func _ready() -> void:
 	interaction_text = "Sintonizar la radio"
@@ -40,14 +41,17 @@ func interact(_actor: Node3D) -> void:
 	get_tree().call_group("chapter_progression", "on_hidden_radio_interacted")
 
 func play_first_warning() -> void:
-	_set_powered(true)
+	set_powered(true)
+	if _burst_fade:
+		_burst_fade.kill()
+	static_player.volume_db = 0.0
 	static_player.play()
 	voice_player.play_warning()
 	get_tree().call_group("chapter_progression", "on_first_warning")
 
 func play_transmission(station: RadioTransmission, fragment := false) -> void:
 	if not display_material.emission_enabled:
-		_set_powered(true)
+		set_powered(true)
 	dial_player.stop()
 	voice_player.play_clip(station.clip, station.caption_cues, fragment)
 
@@ -56,7 +60,15 @@ func play_interference(station: RadioTransmission, strength: float) -> void:
 	dial_player.stop()
 	voice_player.play_clip(station.filtered_clip, station.caption_cues, true, .5 * strength)
 
-func _set_powered(powered: bool) -> void:
+func set_powered(powered: bool) -> void:
+	if not powered:
+		reception.fade_out()
+		voice_player.fade_out()
+		dial_player.stop()
+		if static_player.playing:
+			_burst_fade = create_tween()
+			_burst_fade.tween_property(static_player, "volume_linear", 0.0, RadioReception.FADE)
+			_burst_fade.tween_callback(static_player.stop)
 	needle.get_surface_override_material(0).emission_enabled = powered
 	indicator_material.emission_enabled = powered
 	indicator_material.emission_energy_multiplier = 1.8 if powered else 0.0
@@ -103,7 +115,7 @@ func animate_start() -> void:
 func finish_start() -> void:
 	if warmup:
 		warmup.kill()
-	_set_powered(true)
+	set_powered(true)
 	set_frequency(87.5)
 
 func set_frequency(mhz: float, strength := 0.0) -> void:

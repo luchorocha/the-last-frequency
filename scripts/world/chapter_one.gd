@@ -77,6 +77,7 @@ func _ready() -> void:
 	board = FuseBoard.new(house, get_parent())
 	add_child(board)
 	board.warning_due.connect(_play_first_warning_after_power)
+	state.power_changed.connect(_on_power_changed)
 	hints = ChapterHints.new(player_body, state, hidden_radio)
 	add_child(hints)
 	_set_scene_lighting(false)
@@ -118,6 +119,16 @@ func _process(delta: float) -> void:
 func on_first_warning() -> void:
 	if state.hear_warning():
 		board.flicker()
+
+func _on_power_changed(powered: bool) -> void:
+	if not powered:
+		if radio_open:
+			_close_radio()
+		if is_instance_valid(reveal):
+			sequences.finish_reveal()
+	# On the first restoration the delayed warning owns the warm-up.
+	if not powered or state.first_warning_heard:
+		hidden_radio.set_powered(powered)
 
 func _play_first_warning_after_power() -> void:
 	if interactions.active:

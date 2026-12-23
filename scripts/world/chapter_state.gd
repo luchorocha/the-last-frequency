@@ -1,6 +1,8 @@
 extends RefCounted
 ## One instance per playthrough. Only successful transitions produce world effects.
 
+signal power_changed(powered: bool)
+
 # Discoveries survive returning to rooms or inspecting the same prop again.
 var entered_house := false
 var hall_explored := false
@@ -19,7 +21,14 @@ var hidden_access_revealed := false
 var chapter_completed := false
 
 # The prototype has a single power feed and one delayed event.
-var powered := false
+var powered := false:
+	set(value):
+		if powered == value:
+			return
+		powered = value
+		if not powered:
+			warning_pending = false
+		power_changed.emit(powered)
 var warning_pending := false
 
 func enter_house() -> void:
@@ -43,8 +52,8 @@ func take_fuse() -> bool:
 func restore_power() -> bool:
 	if not fuse_found or powered:
 		return false
-	powered = true
 	warning_pending = not first_warning_heard
+	powered = true
 	return true
 
 func hear_warning() -> bool:

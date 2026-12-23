@@ -57,6 +57,17 @@ func _run() -> void:
 		await process_frame
 		assert(camera.current and not has_group("modal_interaction"))
 		assert(is_equal_approx(chapter.hidden_radio.needle.position.x, .035))
+		if skip:
+			# Interrupt the power-on burst and moving needle together.
+			chapter.hidden_radio.play_first_warning()
+			chapter.sequences.start_reveal()
+			await create_timer(.12).timeout
+			assert(chapter.hidden_radio.static_player.playing and chapter.reveal.current)
+			chapter.state.powered = false
+			await create_timer(.2).timeout
+			assert(camera.current and not has_group("modal_interaction"))
+			assert(not chapter.hidden_radio.static_player.playing and not chapter.hidden_radio.voice_player.playing)
+			assert(not chapter.hidden_radio.display_material.emission_enabled and not hud.caption_label.visible)
 		scene.queue_free()
 		await process_frame
 	settings.set_camera_motion(original)
