@@ -22,6 +22,7 @@ Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren
 - [x] **U2.** Agregar controles táctiles de movimiento, cámara, interacción y linterna en Android.
 - [x] **U2.** Ocultar los controles de exploración durante los primeros planos. Permitir el arrastre de la perilla y la escala y el cierre táctil del receptor.
 - [ ] **U2.** Agregar botones de ±0,1 MHz y completar los controles de carrera, pausa e inspección. Probar una partida solo con la pantalla táctil en un dispositivo real.
+- [x] **U3.** Verificar el paquete ARM64 y la firma de los APK de depuración y de lanzamiento. Queda probar la instalación y la actualización en un teléfono.
 
 ## Progreso general
 
@@ -121,6 +122,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-23 | U3 · Android | Godot 4.8 generó ambos APK para `arm64-v8a`. Se conservó `com.luchorocha.thelastfrequenct`, versión 1.0.0 (1). `apksigner` validó ambas firmas. El certificado de lanzamiento coincide con la nueva clave y el APK pasó `zipalign`. La prueba de actualización requiere dos versiones con la misma firma. | `e5ac5dd` · [Firma de Android](../README.md#android-release-signing) |
 | 2026-12-23 | R2d · Recepción continua | Pasaron las 16 suites con una importación limpia. La prueba del dial pasó a 30, 60, 120 y 144 FPS. Con y sin sonido, las frases aparecieron dentro de 0,1 s de sus marcas. Los dos recorridos terminaron sin recuperaciones. Se simularon cortes de corriente durante el encendido, la espera, el recorte y la llamada. La recuperación de una llamada incompleta queda para R3. | [Mezcla y subtítulos](../tests/radio_audio_check.gd) · [Dial](../tests/radio_check.gd) · [Encendido](../tests/reveal_check.gd) |
 | 2026-12-23 | R2c · Receptor físico | Pasaron las 15 suites con una importación limpia y la de radio a 30, 60, 120 y 144 FPS. En Vulkan se verificaron las 26 posiciones, el arrastre y el cierre en cinco resoluciones entre 960 × 540 y 1920 × 1080, incluidas 4:3 y 21:9. Los dos recorridos terminaron sin recuperaciones. Los gestos táctiles se simularon. Falta la prueba en un teléfono. | `03306a7` · `46dec2c` · `b518082` · `95b38d8` · `c1423a8` · `1fb20d4` · [Radio](../tests/radio_check.gd) · [Cámara](../tests/foundation_check.gd) |
 | 2026-12-23 | R2b · Sintonía | Pasaron las 15 suites con una importación limpia. La prueba de radio pasó a 30, 60, 120 y 144 FPS. En Vulkan se verificó el barrido hasta 89,8 MHz y la vuelta a 88,7 MHz. Los recorridos a 60 Hz terminaron sin recuperaciones, en 2844 cuadros con audio (47,40 s) y 2641 en silencio (44,02 s). | [Radio](../tests/radio_check.gd) · [Recorridos](../tests/route_check.gd) |
