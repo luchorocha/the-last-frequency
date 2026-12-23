@@ -58,7 +58,7 @@ La [llamada de 88,7 MHz](resources/transmissions/chapter_one_call.tres) usa una 
 | 0,958 s | en el pasillo todavía está la foto de ustedes tres. |
 | 3,617 s | Mirá detrás del marco. |
 
-[`RadioTransmission.subtitles`](scripts/interactables/radio_transmission.gd) une los tres textos con espacios. El jugador ve la frase completa desde el comienzo de la llamada. [R2d](docs/EPISODE_1_ROADMAP.md#r2d) usará los tiempos para mostrarla por partes.
+El [reproductor de la radio](scripts/interactables/radio_voice.gd) muestra una frase por vez según la posición del WAV, también con el volumen silenciado. La pausa detiene la voz y el subtítulo. Al terminar la llamada, [`RadioTransmission.subtitles`](scripts/interactables/radio_transmission.gd) une los tres textos para que el jugador pueda releerlos antes de mover la foto.
 
 El [catálogo](resources/transmissions/chapter_one.tres) suma dos recortes de las voces existentes, filtrados en mono a 24 kHz. Ambos se pueden volver a sintonizar. El jugador solo ve las palabras que escucha.
 
@@ -67,7 +67,9 @@ El [catálogo](resources/transmissions/chapter_one.tres) suma dos recortes de la
 | 88,5 MHz | [`name_fragment.wav`](resources/transmissions/name_fragment.wav) | Primeros 0,820 s de `radio_call.wav`. «Brian...» |
 | 89,8 MHz | [`future_echo.wav`](resources/transmissions/future_echo.wav) | De 0,320 a 1,114 s de `thoughts/stairs.wav`. «Nunca supe...» Se reemplazará por la toma del sótano en B2. |
 
-Si reemplazás la toma, revisá `clip` y `caption_cues` en el recurso. Ajustá cada `start_seconds` al audio nuevo, en orden creciente y dentro de la duración del WAV. Reservá `source_notes` y `payoff_notes` para el equipo. Ejecutá `tools/test.sh radio foundation chapter_one route` y escuchá la llamada con la tormenta de fondo para comprobar el ajuste.
+Entre estaciones, `filtered_clip` deja pasar solo el comienzo de la toma. La llamada comparte «Brian...» con 88,5 MHz. Los dos fragmentos opcionales ya están filtrados y se oyen a menor volumen cuando la recepción es débil. El recorte debe empezar en el mismo punto que `clip` porque comparte los tiempos de los subtítulos.
+
+Si reemplazás una toma, revisá `clip`, `filtered_clip` y `caption_cues` en el recurso. Ajustá cada `start_seconds` al audio nuevo, en orden creciente y dentro de la duración del WAV. Reservá `source_notes` y `payoff_notes` para el equipo. Ejecutá `tools/test.sh radio radio_audio foundation chapter_one route` y escuchá la llamada con la tormenta de fondo para comprobar el ajuste.
 
 La toma de archivo `radio_under_voice.wav` dice «Debajo de ti... debajo de ti...». No se reproduce en la secuencia actual.
 
@@ -174,5 +176,7 @@ sintetizado; si cambia la frase, regenerá el WAV. Una transmisión de radio
 detiene el pensamiento activo para evitar que se encimen las voces. La radio usa
 su propio `AudioStreamPlayer3D` en `scenes/interactables/radio.tscn`.
 
-La estática de fondo de la radio se crea en tiempo de ejecución mediante
-`Radio._build_static()` en `scripts/interactables/radio.gd`; no es un audio TTS.
+La [ráfaga de encendido](scripts/interactables/radio.gd) dura un segundo.
+Durante la sintonía, [RadioReception](scripts/interactables/radio_reception.gd)
+mezcla dos bucles independientes de estática y zumbido de 120 Hz. El juego genera
+las muestras una sola vez y las reutiliza en las partidas siguientes.

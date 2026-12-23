@@ -66,10 +66,14 @@ After the first warning, read the study notebook to unlock the dial. Use the
 receiver on the desk to see its backlit scale and tuning knob up close.
 Turning off camera motion gives you the close-up immediately. The
 [station catalog](resources/transmissions/chapter_one.tres) includes short
-fragments at 88.5 and 89.8 MHz. Stay on a signal for 0.4 seconds to hear it.
-Retuning or closing the dial cancels the wait. The optional fragments leave
-the dial open. Only the 88.7 MHz call lets you move the family photo.
-The HUD shows the full transcript while the voice plays.
+fragments at 88.5 and 89.8 MHz. As the meter rises, static and hum recede.
+Hold a frequency for 0.4 seconds to hear it. Between stations you can
+catch filtered words. Only the clear call at 88.7 MHz unlocks the family
+photo. Retuning, closing the dial or losing power cancels the wait.
+
+Captions follow the recording phrase by phrase, including when muted.
+Use the receiver again after the call to review the full transcript
+before moving the frame.
 The [voice guide](VOICES.md#voz-de-la-radio) lists the three cue times. Run
 `python3 tools/generate_control_audio.py` to regenerate the three control sounds.
 
@@ -87,13 +91,13 @@ log directory. Pull requests and pushes to `main` run the same command.
 tools/test.sh
 tools/test.sh --help
 tools/test.sh chapter_one house notes reveal route
-tools/test.sh radio foundation chapter_one route  # Radio data, playback and both routes
+tools/test.sh radio radio_audio foundation chapter_one route  # Reception, timed captions and both routes
 ```
 
-The 15 suites cover arrival, storm, house, chapter progression, notes, UX,
-touch controls, the radio reveal, tuning, graphics, controls and settings
+The 16 suites cover arrival, storm, house, chapter progression, notes, UX,
+touch controls, the radio reveal, tuning, reception audio, graphics, controls and settings
 (`phase1`), the direct and muted routes, benchmark settings, chapter state
-and the intro. Only `intro_voice` runs in
+and the intro. The `radio_audio` and `intro_voice` suites run in
 real time. The others use a fixed 60 FPS. Each suite must finish within
 60 seconds, print a pass result and exit successfully without Godot errors.
 
@@ -248,9 +252,8 @@ site/            promotional landing page deployed to GitHub Pages
   vignette/grain layer drawn below the HUD
 
 ## Next milestones
-Foundation, R1 and R2a through [R2c](docs/EPISODE_1_ROADMAP.md#r2c) are complete.
+Foundation, R1 and [R2](docs/EPISODE_1_ROADMAP.md#r2) are complete.
 The [episode checklist](docs/CHAPTER1_PROGRESS.md) records validation and open playtests.
 
-1. **[R2d](docs/EPISODE_1_ROADMAP.md#r2d)** — Blend continuous static and speech, and display captions progressively.
-2. **R3** — Let players discover the signal by ear or through the notebook.
-3. **R4** — Make the first radio prediction play out in the house.
+1. **[R3](docs/EPISODE_1_ROADMAP.md#r3)** — Let players discover the signal by ear or through the notebook.
+2. **R4** — Make the first radio prediction play out in the house.

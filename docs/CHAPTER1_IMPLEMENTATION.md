@@ -40,17 +40,19 @@ La cámara muestra el [receptor del escritorio](../scenes/interactables/radio.ts
 - **Mouse o pantalla táctil.** Elegí una marca en la escala iluminada o arrastrá sobre ella. Para afinar, arrastrá la perilla grande hacia la izquierda o la derecha. Al tomar la perilla se conserva la frecuencia actual.
 - **Salida.** Usá **Cerrar**, Enter o Esc para volver a la vista del jugador. Al reabrir la radio, la frecuencia se conserva y la espera empieza de cero.
 
-Cuando aparece «SINTONIZANDO…», dejá el dial en esa posición durante 0,4 s para escuchar la señal. Podés seguir de largo y volver. La pausa suspende la espera. Salir del margen de la señal o cerrar el dial la cancela.
+La ráfaga de estática de un segundo se reserva para el encendido. Con el dial abierto, la [mezcla de recepción](../scripts/interactables/radio_reception.gd) mantiene dos bucles de ruido y zumbido. Cada paso reajusta el volumen de ambos durante 120 ms sin reiniciarlos. La escala y el medidor responden a la misma intensidad.
 
-El [catálogo](../resources/transmissions/chapter_one.tres) contiene dos fragmentos opcionales y la [llamada de 88,7 MHz](../resources/transmissions/chapter_one_call.tres). Los fragmentos de 88,5 y 89,8 MHz dejan el dial abierto y se pueden repetir. Cambiar de frecuencia o salir corta el fragmento y retira el subtítulo. Solo la llamada permite mover la foto.
+Con «INTERFERENCIA», dejá el dial quieto durante 0,4 s para escuchar unas palabras filtradas. Por ejemplo, en 88,8 MHz se oye «Brian...» entre el ruido. El recorte no cuenta como una estación escuchada. Cuando aparece «SINTONIZANDO…», la misma espera permite recibir la transmisión. Cada paso reinicia la espera y la pausa la suspende.
 
-El [estado del capítulo](../scripts/world/chapter_state.gd) comprueba la corriente, la primera advertencia y la lectura del cuaderno. La llamada principal cierra el dial y se reproduce una vez. Si volvés a usar la radio antes de mover el marco, podés releer el mensaje sin repetir el audio.
+El [catálogo](../resources/transmissions/chapter_one.tres) contiene dos fragmentos opcionales y la [llamada de 88,7 MHz](../resources/transmissions/chapter_one_call.tres). Los fragmentos de 88,5 y 89,8 MHz dejan el dial abierto y se pueden repetir. Cambiar de frecuencia o salir retira el subtítulo y baja la voz hasta apagarla en 90 ms. Un corte de corriente cancela también el primer plano y las frases pendientes. El tablero actual todavía tiene una sola alimentación. Las pruebas simulan la pérdida de corriente mediante el estado del capítulo.
+
+El [estado del capítulo](../scripts/world/chapter_state.gd) comprueba la corriente, la primera advertencia y la lectura del cuaderno. Solo la llamada principal habilita el marco. Al recibirla, el dial se cierra y la voz se reproduce una vez. La [radio](../scripts/interactables/radio_voice.gd) muestra cada frase cuando el WAV alcanza su marca, incluso en silencio. Al terminar, podés releer el mensaje completo en el receptor hasta mover el marco.
 
 | Dato del recurso | Uso actual y trabajo pendiente |
 | --- | --- |
 | `frequency_mhz` y `tolerance_mhz` | La llamada de 88,7 MHz admite un margen de ±0,08 MHz. |
 | `reception_width_mhz` y `dwell_seconds` | El indicador y la interferencia usan el ancho de cada estación. El dial elige la señal habilitada más cercana y desempata por prioridad e identificador. Cada señal define su tiempo de espera. Las tres usan 0,4 s. |
-| `clip` y `caption_cues` | La radio reproduce el WAV y muestra el texto completo. R2d usará los [tiempos de cada frase](../VOICES.md#voz-de-la-radio). |
+| `clip`, `filtered_clip` y `caption_cues` | La transmisión y su recorte comparten los [tiempos de cada frase](../VOICES.md#voz-de-la-radio). Fuera del margen de sintonía, una intensidad mayor al 15 % permite reproducir el recorte si existe. |
 | `source_notes` y `payoff_notes` | Documentan la procedencia y la función narrativa de la señal. Solo las ve el equipo. |
 
 ## Fotografías y acceso oculto
@@ -61,13 +63,13 @@ Cada objetivo tiene dos pensamientos de ayuda, separados por 45 segundos de expl
 
 ## Validación
 
-El primer comando ejecuta todas las pruebas con datos temporales. El segundo cubre el capítulo y ambos recorridos. La prueba de la intro corre en tiempo real.
+El primer comando ejecuta todas las pruebas con datos temporales. El segundo cubre el capítulo y ambos recorridos. Las pruebas de audio de la radio y de la intro corren en tiempo real.
 
 ```sh
 tools/test.sh
 tools/test.sh arrival house chapter_one notes reveal ux_regressions foundation route
 ```
 
-Para revisar la radio, ejecutá `tools/test.sh radio foundation chapter_one route`. [Radio](../tests/radio_check.gd) verifica la selección, las teclas mantenidas, el arrastre con mouse y toques simulados, la pausa, la cancelación y la reapertura. [Foundation](../tests/foundation_check.gd) comprueba el encuadre, la devolución del control al jugador, el texto y el orden de los tiempos. [Capítulo](../tests/chapter_one_check.gd) verifica la prioridad de la voz y el subtítulo. [Recorridos](../tests/route_check.gd) prueba los doce pasos del dial con audio y en silencio.
+Para revisar la radio, ejecutá `tools/test.sh radio radio_audio foundation chapter_one route`. [Radio](../tests/radio_check.gd) verifica los controles, los fundidos, la cancelación, la reapertura y la pérdida de corriente. [Audio](../tests/radio_audio_check.gd) compara los subtítulos con la posición del WAV, con sonido y en silencio. [Foundation](../tests/foundation_check.gd) comprueba el encuadre y la devolución del control al jugador. [Capítulo](../tests/chapter_one_check.gd) verifica la prioridad de la voz y el subtítulo. [Recorridos](../tests/route_check.gd) prueba los doce pasos del dial en ambas rutas.
 
 Los [resultados de Foundation](FOUNDATION_VALIDATION.md) incluyen la comparación con el prototipo anterior. Queda por validar con una primera partida sin guía si se entienden el motivo del regreso y la investigación de los padres. Registrar tiempos y bloqueos en el checklist.

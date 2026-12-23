@@ -10,11 +10,11 @@ Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior,
 
 ## Current handoff · 23 December 2026
 
-**Next step — [R2d · Continuous reception](#r2d).** The physical receiver supports keyboard, mouse and touch. Use the existing signal strength to mix static and speech from the [chapter catalog](../resources/transmissions/chapter_one.tres). The two optional fragments and the required call still use a 0.4 s wait. Keep the notebook requirement until R3.
+**Next step — [R3 · Two discovery routes](#r3).** R2 is complete. The [receiver](#r2d) mixes static, hum and filtered speech and follows each caption cue on the audio clock. Reading the study notebook is still required. Start R3 by reviewing the free-tuning proposal against the story bible and the narrative plan.
 
 The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
 
-All 15 Godot suites passed from a clean import with R2c. The [radio suite](../tests/radio_check.gd) also passed at 30, 60, 120 and 144 fixed FPS. [U1 and U2](#release) cover graphics settings and some Android controls. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) distinguishes simulated touches from device testing. Recheck performance against the [Foundation baseline](FOUNDATION_VALIDATION.md) with the current materials and presets.
+All 16 Godot suites passed from a clean import with R2d. The [dial checks](../tests/radio_check.gd) also passed at 30, 60, 120 and 144 fixed FPS. [Radio audio](../tests/radio_audio_check.gd) checks cue timing and pause in real time with Master audible and muted. [U1 and U2](#release) cover graphics settings and some Android controls. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) distinguishes simulated touches from device testing. Recheck performance against the [Foundation baseline](FOUNDATION_VALIDATION.md) with the current materials and presets.
 
 ## Delivery order
 
@@ -78,13 +78,13 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 **Pass when** the first door is discoverable from a stationary start, a close-up never moves the player, Esc closes only the active layer and a radio line cannot lose its caption to a prop or hint.
 
-**Verified 22 December 2026.** [Arrival](../tests/arrival_check.gd) covers hesitation, the front door and the recap. [Notes](../tests/notes_check.gd) and [chapter progression](../tests/chapter_one_check.gd) cover input locks, interruptions and caption priority. Both [automated routes](../tests/route_check.gd) finish. Dial steps now have local feedback. Continuous reception, station selection and the physical receiver view remain in R2.
+**Verified 22 December 2026.** [Arrival](../tests/arrival_check.gd) covers hesitation, the front door and the recap. [Notes](../tests/notes_check.gd) and [chapter progression](../tests/chapter_one_check.gd) cover input locks, interruptions and caption priority. Both [automated routes](../tests/route_check.gd) finish. Dial steps now have local feedback. See [R2](#r2) for station selection, the physical receiver and continuous reception.
 
 <a id="r2"></a>
 
 ### R2 · Build the receiver and station catalog
 
-Keep each step playable and commit it separately. Run `tools/test.sh radio foundation chapter_one route` after changes to the dial.
+Keep each step playable and commit it separately. Run `tools/test.sh radio radio_audio foundation chapter_one route` after changes to the dial.
 
 - [x] **R2a · Transmission data.** Extend [RadioTransmission](../scripts/interactables/radio_transmission.gd) with an audio clip, caption cues, reception width, dwell time and internal source/payoff notes. Reuse identifier, priority, prerequisites and one-shot behavior. Keep clip references and metadata in `resources/transmissions/`. Reuse the existing WAV in `assets/audio/`. Never expose internal speaker identities or source times in the UI. Migrate [the existing call](../resources/transmissions/chapter_one_call.tres) first. Test that it loads with the same ID, 88.7 MHz, prerequisites, caption and one-shot policy. Keep the dial and chapter progression unchanged. [Foundation checks](../tests/foundation_check.gd) verify the clip, cue order and full transcript.
 
@@ -104,7 +104,10 @@ Keep each step playable and commit it separately. Run `tools/test.sh radio found
 
 <a id="r2d"></a>
 
-- [ ] **R2d · Continuous reception.** In [radio.gd](../scripts/interactables/radio.gd), generate or import a seamless noise loop once. Crossfade static, hum, filtered fragments and clean speech with reception. Keep the existing one-second burst for powering on. Fade on retune, exit and power loss. Stop old clips before starting new ones. Caption audible fragments progressively and provide a visual strength cue throughout.
+- [x] **R2d · Continuous reception.**
+  - [x] Generate and cache [seamless hiss and hum](../scripts/interactables/radio_reception.gd). Keep the one-second power-on burst separate. Drive the blend, meter and backlight with the same strength curve.
+  - [x] After 0.4 s of interference, play only the filtered opening words if available. Keep progression and station history unchanged until the dial locks. Fade on retune, exit and power loss. Stop the old voice before starting a new clip.
+  - [x] Advance [captions](../scripts/interactables/radio_voice.gd) with the recording, including when muted. Allow transcript review after the call. Test interruption during warm-up, tuning, filtered speech and the call.
 
 | Dial reading | Proposed content | Source and purpose |
 |---|---|---|
@@ -117,6 +120,8 @@ Keep each step playable and commit it separately. Run `tools/test.sh radio found
 | 89.8 MHz | Brian speaks before he says the line | Playable excerpt from `stairs.wav` until the B2 recording |
 
 Only 88.5, 88.7 and 89.8 MHz have playable clips today. The other rows describe planned content. Use the matching recordings for the R4 prediction and B2 voices.
+
+<a id="r3"></a>
 
 ### R3 · Make both discovery routes work
 
