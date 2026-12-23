@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="RecordedMessage" format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/recorded_message.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/interactables/radio_caption.gd" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/v3/order.wav" id="3"]
+
+[sub_resource type="Resource" id="cue0"]
+script = ExtResource("2")
+start_seconds = 0.0
+text = "[Radio · 88,7 MHz] No llames a la policía todavía."
+
+[sub_resource type="Resource" id="cue1"]
+script = ExtResource("2")
+start_seconds = 3.049
+text = "No van a llegar a tiempo."
+
+[sub_resource type="Resource" id="cue2"]
+script = ExtResource("2")
+start_seconds = 4.640
+text = "En el pasillo, detrás del retrato de ustedes tres,"
+
+[sub_resource type="Resource" id="cue3"]
+script = ExtResource("2")
+start_seconds = 7.089
+text = "está el botón del panel."
+
+[sub_resource type="Resource" id="cue4"]
+script = ExtResource("2")
+start_seconds = 9.037
+text = "Apurate, Brian."
+
+[resource]
+script = ExtResource("1")
+identifier = &"msg_02"
+clip = ExtResource("3")
+caption_cues = Array[ExtResource("2")]([SubResource("cue0"), SubResource("cue1"), SubResource("cue2"), SubResource("cue3"), SubResource("cue4")])
+source_notes = "Transmisor del laboratorio, grabado antes de la llegada. Receptor del estudio, 88,7 MHz."

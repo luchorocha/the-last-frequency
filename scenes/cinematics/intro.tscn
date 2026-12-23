@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/menu/intro_cinematic.gd" id="1_intro"]
 [ext_resource type="VideoStreamTheora" path="res://assets/videos/intro.ogv" id="2_video"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/intro.wav" id="3_message"]
+[ext_resource type="AudioStream" path="res://assets/audio/v3/phone.wav" id="3_message"]
 
 [node name="IntroCinematic" type="Control"]
 layout_mode = 3

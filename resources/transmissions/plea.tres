@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="RecordedMessage" format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/recorded_message.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/interactables/radio_caption.gd" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/v3/plea.wav" id="3"]
+
+[sub_resource type="Resource" id="cue0"]
+script = ExtResource("2")
+start_seconds = 0.0
+text = "[Radio · 88,7 MHz] Brian... estoy abajo."
+
+[sub_resource type="Resource" id="cue1"]
+script = ExtResource("2")
+start_seconds = 2.295
+text = "Pasó algo horrible con tus viejos."
+
+[sub_resource type="Resource" id="cue2"]
+script = ExtResource("2")
+start_seconds = 4.042
+text = "Me duele mucho, perdí sangre."
+
+[sub_resource type="Resource" id="cue3"]
+script = ExtResource("2")
+start_seconds = 5.996
+text = "Por favor, bajá antes de que vuelva."
+
+[resource]
+script = ExtResource("1")
+identifier = &"msg_01"
+clip = ExtResource("3")
+caption_cues = Array[ExtResource("2")]([SubResource("cue0"), SubResource("cue1"), SubResource("cue2"), SubResource("cue3")])
+source_notes = "Transmisor del laboratorio, grabado antes de la llegada. Receptor del estudio, 88,7 MHz."

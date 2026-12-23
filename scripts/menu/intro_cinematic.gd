@@ -4,10 +4,10 @@ extends Control
 const GAME_SCENE := "res://scenes/main/arrival.tscn"
 # Cue against the movie clock so decoding delays don't desynchronize the message.
 const CUES := [
-	[9.0, "Brian... necesito que vuelvas a la casa de tus padres."],
-	[12.5, "Algo pasó ahí."],
-	[13.9, "Hay algo que tenés que encontrar."],
-	[15.7, "Y si escuchás mi voz ahí adentro..."],
+	[9.0, "[Llamada · Taller] Brian... ¿me escuchás?"],
+	[11.609, "Necesito ayuda."],
+	[12.944, "Estoy en la casa de tus viejos."],
+	[14.647, "Por favor, volvé."],
 ]
 var next_cue := 0
 
@@ -47,7 +47,7 @@ func _process(_delta: float) -> void:
 		subtitle.text = CUES[next_cue][1]
 		subtitle.show()
 		next_cue += 1
-	if subtitle.visible and video_player.stream_position >= 18.2:
+	if subtitle.visible and video_player.stream_position >= 16.6:
 		subtitle.hide()
 
 func _on_video_finished() -> void:
