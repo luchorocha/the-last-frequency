@@ -109,7 +109,22 @@ func _run() -> void:
 			"Tuner must be fully visible and centered")
 	var dial := chapter.hidden_radio.dial_player as AudioStreamPlayer3D
 	_press(KEY_LEFT)
-	_check(not dial.playing and dial.bus == &"Effects", "Sound on open or blocked dial step")
+	_check(chapter.tuner.dial_tenths == 875 and not dial.playing and dial.bus == &"Effects",
+			"Lower dial limit moved or played a sound")
+	chapter.tuned_frequency = 89.86
+	_check(chapter.tuner.dial_tenths == 899, "MHz input was not rounded to a dial step")
+	_press(KEY_RIGHT)
+	dial.stop()
+	_press(KEY_RIGHT)
+	_check(chapter.tuner.dial_tenths == 900 and not dial.playing
+			and chapter.tuner.readout.text.begins_with("90.0 MHz")
+			and is_equal_approx(chapter.hidden_radio.needle.position.x, .12),
+			"Upper dial limit, readout or needle drifted")
+	chapter.tuned_frequency = 80.0
+	chapter._update_radio_feedback()
+	_check(chapter.tuner.readout.text.begins_with("87.5 MHz")
+			and is_equal_approx(chapter.hidden_radio.needle.position.x, .035),
+			"Lower dial limit lost its readout or needle")
 	_press(KEY_RIGHT)
 	_check(is_equal_approx(chapter.tuned_frequency, 87.6) and dial.playing, "Right arrow did not tune audibly")
 	var pitch := dial.pitch_scale

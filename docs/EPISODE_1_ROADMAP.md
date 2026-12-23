@@ -10,7 +10,7 @@ Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior,
 
 ## Current handoff · 23 December 2026
 
-**Next commit — [R2b · Integer dial](#r2b).** Foundation F1–F3, R1 and R2a are complete. Change only how the dial stores its position. The notebook still unlocks the tuner and the single 88.7 MHz call starts immediately. Later R2b commits add station selection and dwell. R3 opens the second discovery route and R4 stages the prediction.
+**Next commit — [R2b · Catalog](#r2b).** The dial now stores integer tenths from 875 to 900. The notebook still unlocks the tuner and the single 88.7 MHz call starts immediately. Add station selection first, then dwell. R3 opens the second discovery route and R4 stages the prediction.
 
 The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
 
@@ -91,7 +91,7 @@ Keep each step playable and commit it separately. Run `tools/test.sh foundation 
 <a id="r2b"></a>
 
 - [ ] **R2b · Station selection.** Deliver in three commits.
-  - [ ] **Integer dial.** Store the [tuner](../scripts/interactables/radio_tuner.gd) position as 875–900 in tenths of MHz. Keep the readout and needle in sync. Verify both limits, 12 steps from 87.5 to 88.7, reopening at the last position and restarting at 87.5.
+  - [x] **Integer dial.** Store the [tuner](../scripts/interactables/radio_tuner.gd) position as 875–900 in tenths of MHz. Keep the readout and needle in sync. Verify both limits, 12 steps from 87.5 to 88.7, reopening at the last position and restarting at 87.5.
   - [ ] **Catalog.** Choose the closest eligible station. Break ties by priority, then stable ID. Use each station's `reception_width_mhz` for a smooth strength curve and `tolerance_mhz` for lock eligibility.
   - [ ] **Dwell.** Start playback after `dwell_seconds` in range, initially 0.4 s for the call. Test sweeping through 88.7 to a higher frequency, reversing and closing the tuner before playback. Update the [route test](../tests/route_check.gd) to wait for the lock in this commit.
 - [ ] **R2c · Physical receiver.** Replace the static panel with a close view of [radio.tscn](../scenes/interactables/radio.tscn). Give `TuningKnob` the same `no_batch` group as `ScaleNeedle` so it survives mesh assembly. Drive both parts, the backlit scale, signal meter, readout and captions from the same dial value. Keep the close-up readable with motion disabled. Support a single step, held input with bounded repeat and pointer dragging. Reopening preserves the last frequency.

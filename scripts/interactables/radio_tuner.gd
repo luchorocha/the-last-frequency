@@ -4,7 +4,18 @@ extends CanvasLayer
 signal locked
 signal dismissed
 
-var frequency := 87.5
+const MIN_TENTHS := 875
+const MAX_TENTHS := 900
+
+var dial_tenths := MIN_TENTHS:
+	set(value):
+		dial_tenths = clampi(value, MIN_TENTHS, MAX_TENTHS)
+
+## The needle, readout and chapter tools use MHz.
+var frequency: float:
+	get: return dial_tenths / 10.0
+	set(value): dial_tenths = roundi(value * 10.0)
+
 var radio: Radio
 var station: RadioTransmission
 var readout := Label.new()
@@ -43,17 +54,17 @@ func open(receiver: Radio, transmission: RadioTransmission) -> void:
 	refresh()
 
 func handle_input(event: InputEvent) -> bool:
-	var previous := frequency
+	var previous := dial_tenths
 	if event.is_action_pressed("tune_left"):
-		frequency = maxf(87.5, frequency - 0.1)
+		dial_tenths -= 1
 	elif event.is_action_pressed("tune_right"):
-		frequency = minf(90.0, frequency + 0.1)
+		dial_tenths += 1
 	elif event.is_action_pressed("cancel") or event.is_action_pressed("confirm"):
 		dismissed.emit()
 		return true
 	else:
 		return false
-	if not is_equal_approx(frequency, previous):
+	if dial_tenths != previous:
 		refresh(true)
 	return true
 
