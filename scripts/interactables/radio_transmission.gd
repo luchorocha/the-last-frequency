@@ -14,6 +14,8 @@ class_name RadioTransmission
 @export_range(0.01, 2.0, 0.01, "suffix:MHz") var reception_width_mhz := 0.5
 @export_range(0.0, 5.0, 0.05, "suffix:s") var dwell_seconds := 0.4
 @export var clip: AudioStream
+## Optional band-limited opening words. Uses the same cue times as the full clip.
+@export var filtered_clip: AudioStream
 @export var caption_cues: Array[RadioCaption] = []
 
 @export_group("Authoring only")

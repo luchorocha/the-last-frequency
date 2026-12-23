@@ -8,6 +8,7 @@ enum Drag { NONE, SCALE, KNOB }
 
 const MIN_TENTHS := 875
 const MAX_TENTHS := 900
+const INTERFERENCE_THRESHOLD := .15
 const REPEAT_DELAY := .28
 const REPEAT_INTERVAL := .1
 const KNOB_STEP_METRES := .0065
@@ -27,6 +28,8 @@ var _catalog: RadioCatalog
 var _eligible: Callable
 var station: RadioTransmission
 var _target: RadioTransmission
+var _target_tenths := MIN_TENTHS
+var _strength := 0.0
 var _elapsed := 0.0
 var _waiting := false
 var _held_direction := 0
@@ -179,32 +182,35 @@ func refresh(adjusted := false) -> void:
 	if not visible:
 		return
 	station = _catalog.nearest(dial_tenths, _eligible)
-	var strength := 0.0
+	_strength = 0.0
 	var in_range := false
 	if station:
 		var distance := station.distance_mhz(dial_tenths)
-		strength = 1.0 - smoothstep(0.0, station.reception_width_mhz, distance)
+		_strength = 1.0 - smoothstep(0.0, station.reception_width_mhz, distance)
 		in_range = distance <= station.tolerance_mhz
-	radio.set_frequency(frequency, strength)
-	radio.reception.tune(strength)
-	meter.value = strength * 100.0
-	_track(station if in_range else null)
+	radio.set_frequency(frequency, _strength)
+	radio.reception.tune(_strength)
+	meter.value = _strength * 100.0
+	var interference := _strength > INTERFERENCE_THRESHOLD
+	var preview := interference and station.filtered_clip != null
+	_track(station if in_range or preview else null)
 	readout.text = "%.1f MHz" % frequency
-	reception.text = "INTERFERENCIA" if strength > 0.15 else "ESTÁTICA"
+	reception.text = "INTERFERENCIA" if interference else "ESTÁTICA"
 	if in_range:
 		reception.text = "SINTONIZANDO…" if _waiting else "SEÑAL"
 	if adjusted:
-		radio.play_dial_step(frequency, strength)
+		radio.play_dial_step(frequency, _strength)
 	if _waiting and _target.dwell_seconds == 0.0:
 		_confirm()
 
-## Keep a confirmed target until the dial leaves its lock range. Refreshing
-## the readout cannot restart the wait or replay a fragment.
+## A new step restarts the wait even if the same station is still closest.
+## Refreshing a stationary dial cannot replay a fragment.
 func _track(target: RadioTransmission) -> void:
-	if _target == target:
+	if _target == target and _target_tenths == dial_tenths:
 		return
 	radio.voice_player.stop_fragment()
 	_target = target
+	_target_tenths = dial_tenths
 	_elapsed = 0.0
 	_waiting = _target != null
 
@@ -218,7 +224,7 @@ func _process(delta: float) -> void:
 			return
 	if not _waiting:
 		return
-	if not _eligible.call(_target) or _target.distance_mhz(dial_tenths) > _target.tolerance_mhz:
+	if dial_tenths != _target_tenths or not _eligible.call(_target):
 		refresh()
 		return
 	_elapsed += delta
@@ -227,6 +233,9 @@ func _process(delta: float) -> void:
 
 func _confirm() -> void:
 	_waiting = false
+	if _target.distance_mhz(dial_tenths) > _target.tolerance_mhz:
+		radio.play_interference(_target, _strength)
+		return
 	reception.text = "SEÑAL"
 	# The chapter can close the tuner before other listeners receive the signal.
 	var confirmed := _target

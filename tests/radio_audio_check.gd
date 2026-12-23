@@ -31,6 +31,33 @@ func _run() -> void:
 		print("[radio-audio] PASS")
 	quit(int(not failures.is_empty()))
 
+func _check_interference(chapter: Node) -> void:
+	var radio := chapter.hidden_radio as Radio
+	var voice := radio.voice_player
+	var label := chapter.hud.caption_label as Label
+	chapter.tuned_frequency = 89.0
+	radio.interact(chapter.player_body)
+	await create_timer(.55).timeout
+	_check(voice.playing and voice.stream == Call.filtered_clip and voice.stream != Call.clip
+			and label.text == "Brian...", "Weak reception exposed the full call or lost the filtered words")
+	var weak := voice.volume_linear
+	var hiss := radio.reception.noise.volume_linear
+	var signal_level: float = chapter.tuner.meter.value
+	chapter.tuned_frequency = 88.9
+	chapter._update_radio_feedback()
+	await create_timer(.22).timeout
+	chapter.tuned_frequency = 88.8
+	chapter._update_radio_feedback()
+	await create_timer(.25).timeout
+	_check(not voice.playing and not label.visible, "Moving within a station inherited the previous wait")
+	await create_timer(.3).timeout
+	_check(voice.playing and voice.volume_linear > weak and radio.reception.noise.volume_linear < hiss
+			and chapter.tuner.meter.value > signal_level and chapter.tuner.reception.text == "INTERFERENCIA",
+			"Strength meter and mix did not follow the same station")
+	await create_timer(1.0).timeout
+	_check(not voice.playing and label.text == "Brian..." and chapter.state.heard_stations.is_empty(),
+			"Filtered audio repeated, advanced the story or showed a later cue")
+
 func _check_call(chapter: Node, muted: bool) -> void:
 	var radio := chapter.hidden_radio as Radio
 	var voice := radio.voice_player
@@ -40,8 +67,9 @@ func _check_call(chapter: Node, muted: bool) -> void:
 	chapter.state.hear_warning()
 	chapter.state.read_notebook()
 	radio.finish_start()
+	await _check_interference(chapter)
 	chapter.tuned_frequency = 88.7
-	radio.interact(chapter.player_body)
+	chapter._update_radio_feedback()
 	await create_timer(.55).timeout
 	_check(not chapter.radio_open and voice.stream == Call.clip and voice.playing, "Missing call after lock")
 	_check(label.text == "Brian..." and label.visible, "The first cue revealed later words")

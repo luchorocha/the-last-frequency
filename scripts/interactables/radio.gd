@@ -49,7 +49,12 @@ func play_transmission(station: RadioTransmission, fragment := false) -> void:
 	if not display_material.emission_enabled:
 		_set_powered(true)
 	dial_player.stop()
-	voice_player.play_station(station, fragment)
+	voice_player.play_clip(station.clip, station.caption_cues, fragment)
+
+func play_interference(station: RadioTransmission, strength: float) -> void:
+	# Only the authored excerpt can bleed through away from the station.
+	dial_player.stop()
+	voice_player.play_clip(station.filtered_clip, station.caption_cues, true, .5 * strength)
 
 func _set_powered(powered: bool) -> void:
 	needle.get_surface_override_material(0).emission_enabled = powered

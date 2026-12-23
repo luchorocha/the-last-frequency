@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="RadioTransmission" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="RadioTransmission" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactables/radio_transmission.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/interactables/radio_caption.gd" id="2_caption"]
 [ext_resource type="AudioStream" path="res://assets/audio/radio_call.wav" id="3_call"]
+[ext_resource type="AudioStream" path="res://resources/transmissions/name_fragment.wav" id="4_filtered"]
 
 [sub_resource type="Resource" id="Name"]
 script = ExtResource("2_caption")
@@ -30,6 +31,7 @@ one_shot = true
 reception_width_mhz = 0.5
 dwell_seconds = 0.4
 clip = ExtResource("3_call")
+filtered_clip = ExtResource("4_filtered")
 caption_cues = Array[ExtResource("2_caption")]([SubResource("Name"), SubResource("Photo"), SubResource("Frame")])
 source_notes = "Voz de la mujer de la llamada inicial. Toma completa de radio_call.wav."
 payoff_notes = "Dirige a Brian a la foto familiar del pasillo para descubrir el botón detrás del marco."

@@ -18,9 +18,9 @@ func play_warning() -> void:
 	_start(preload("res://assets/audio/radio_warning.wav"), false)
 	_caption("No deberías haber vuelto.", 0.0)
 
-func play_station(station: RadioTransmission, fragment: bool) -> void:
-	_start(station.clip, fragment)
-	_cues = station.caption_cues
+func play_clip(voice: AudioStream, cues: Array[RadioCaption], fragment: bool, gain := 1.0) -> void:
+	_start(voice, fragment, gain)
+	_cues = cues
 	_next_cue = 0
 	_advance_captions(0.0)
 
@@ -55,7 +55,7 @@ func _advance_captions(seconds: float) -> void:
 		_next_cue += 1
 	if previous != _next_cue:
 		_caption(_cues[_next_cue - 1].text, seconds)
-	set_process(_next_cue < _cues.size())
+	set_process(_next_cue < _cues.size() and _cues[_next_cue].start_seconds < stream.get_length())
 
 func _caption(text: String, seconds: float) -> void:
 	var duration := maxf(3.0, stream.get_length() - seconds + 1.0)

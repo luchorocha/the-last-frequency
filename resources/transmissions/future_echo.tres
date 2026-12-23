@@ -16,6 +16,7 @@ required_flags = PackedStringArray("power_restored", "first_warning_heard", "res
 one_shot = false
 reception_width_mhz = 0.3
 clip = ExtResource("3_clip")
+filtered_clip = ExtResource("3_clip")
 caption_cues = Array[ExtResource("2_caption")]([SubResource("Echo")])
 source_notes = "Fragmento provisional de stairs.wav (0,320–1,114 s). Sustituir por la toma del sótano en B2."
 payoff_notes = "Anticipa un pensamiento posterior sin revelar quién habla ni dónde está el acceso."

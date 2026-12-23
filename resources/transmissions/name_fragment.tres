@@ -16,6 +16,7 @@ required_flags = PackedStringArray("power_restored", "first_warning_heard", "res
 one_shot = false
 reception_width_mhz = 0.35
 clip = ExtResource("3_clip")
+filtered_clip = ExtResource("3_clip")
 caption_cues = Array[ExtResource("2_caption")]([SubResource("Name")])
 source_notes = "Primeros 820 ms de radio_call.wav con filtro de banda."
 payoff_notes = "Anticipa la voz de la llamada sin revelar la pista de la foto."
