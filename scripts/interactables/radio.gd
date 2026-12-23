@@ -120,6 +120,12 @@ func _position_dial(ratio: float) -> void:
 	var angle := deg_to_rad(lerpf(135.0, -135.0, ratio))
 	knob.basis = Basis(Vector3.BACK, angle) * Basis(Vector3.RIGHT, PI / 2)
 
+## Project onto the real receiver, including during the camera approach.
+func point_on_face(screen: Vector2) -> Vector3:
+	var face := Plane(global_basis.z, tuning_window.global_position)
+	var ray := tuning_camera.project_ray_normal(screen)
+	return to_local(face.intersects_ray(tuning_camera.global_position, ray))
+
 func play_dial_step(mhz: float, strength: float) -> void:
 	if voice_player.playing:
 		return

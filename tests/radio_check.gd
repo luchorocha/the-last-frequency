@@ -25,6 +25,60 @@ func _press(code: Key) -> void:
 	_key(code, true)
 	_key(code, false)
 
+func _mouse(point: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = point
+	event.pressed = pressed
+	root.push_input(event, true)
+
+func _move(point: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = point
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(event, true)
+
+func _check_mouse(chapter: Node, player: Node) -> void:
+	var radio := chapter.hidden_radio as Radio
+	var camera := radio.tuning_camera
+	var tuner := chapter.tuner as CanvasLayer
+	var scale := radio.tuning_window.global_position
+	var low := camera.unproject_position(scale - Vector3.RIGHT * .0425)
+	var high := camera.unproject_position(scale + Vector3.RIGHT * .0425)
+	var call := camera.unproject_position(scale - Vector3.RIGHT * .0017)
+	var knob := camera.unproject_position(radio.knob.global_position)
+	_mouse(Vector2(24, 24), true)
+	_move(high)
+	_mouse(high, false)
+	_check(tuner.dial_tenths == 875, "Dragging the background moved the dial")
+	_mouse(call, true)
+	_check(tuner.dial_tenths == 887 and tuner.reception.text == "SINTONIZANDO…", "Scale click missed 88.7")
+	_move(high + Vector2(200, 0))
+	_mouse(high, false)
+	_check(tuner.dial_tenths == 900, "Scale drag exceeded the upper stop")
+	_mouse(knob, true)
+	_check(tuner.dial_tenths == 900, "Grabbing the knob changed the frequency")
+	_move(knob - Vector2((high.x - low.x) * .23, 0))
+	_check(tuner.dial_tenths == 897, "Knob drag did not tune in fine steps")
+	_press(KEY_ESCAPE)
+	radio.interact(player)
+	_move(low)
+	_mouse(low, false)
+	_check(tuner.dial_tenths == 897, "Reopening inherited a drag")
+	_mouse(high, true)
+	_move(low)
+	_mouse(low, false)
+	_move(call)
+	await process_frame
+	_check(tuner.dial_tenths == 875, "Releasing the mouse did not stop the drag")
+	var close: Vector2 = tuner.close_button.get_global_rect().get_center()
+	_mouse(close, true)
+	_mouse(close, false)
+	_check(not chapter.radio_open and player.camera.current and not paused, "Close button did not return control")
+	radio.interact(player)
+	await create_timer(.45).timeout
+	_check(chapter.state.heard_stations.is_empty(), "Scale drag left a pending call")
+
 func _check_held_input(chapter: Node, player: Node) -> void:
 	var tuner := chapter.tuner as CanvasLayer
 	_key(KEY_D, true)
@@ -111,6 +165,7 @@ func _run() -> void:
 	radio.interact(player)
 	_check(chapter.tuner.station == null and chapter.tuner.meter.value == 0, "No static at 87.5")
 	await _check_held_input(chapter, player)
+	await _check_mouse(chapter, player)
 	var index := radio.knob.get_node("Index") as Node3D
 	var dim := radio.display_material.emission_energy_multiplier
 	_check(radio.knob.is_in_group("no_batch") and index.global_position.x < radio.knob.global_position.x,
