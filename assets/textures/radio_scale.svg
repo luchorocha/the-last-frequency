@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="920" height="368" viewBox="0 0 1150 460">
+  <defs>
+    <radialGradient id="lamp" r=".68">
+      <stop stop-color="#d9edac"/>
+      <stop offset=".65" stop-color="#a1ca8d"/>
+      <stop offset=".91" stop-color="#4a755b"/>
+      <stop offset="1" stop-color="#253d32"/>
+    </radialGradient>
+    <path id="minor" d="M34 214v52 M68 214v52 M102 214v52 M136 214v52"/>
+    <path id="eight" d="M16 30a15 15 0 1 0 -.1 0a16 16 0 1 0 .1 0"/>
+    <path id="nine" d="M32 17a16 16 0 1 0 0 .1V45Q32 63 16 63Q5 63 0 54"/>
+    <path id="half" d="M0 60h3 M53 0H24L21 29Q27 25 35 25C61 25 59 63 35 63Q25 63 19 55"/>
+  </defs>
+  <rect width="1150" height="460" fill="url(#lamp)"/>
+  <g fill="none" stroke="#11251d">
+    <rect x="19" y="19" width="1112" height="422" rx="10" stroke-width="5"/>
+    <!-- 26 positions, 34 units per 0.1 MHz. The needle travels 85 mm. -->
+    <path d="M92 215H1058 M92 293H1058" stroke-width="5"/>
+    <path d="M150 165v119 M320 165v119 M490 165v119 M660 165v119 M830 165v119 M1000 165v119" stroke-width="12"/>
+    <g stroke-width="7">
+      <use xlink:href="#minor" x="150"/>
+      <use xlink:href="#minor" x="320"/>
+      <use xlink:href="#minor" x="490"/>
+      <use xlink:href="#minor" x="660"/>
+      <use xlink:href="#minor" x="830"/>
+    </g>
+    <g transform="translate(0 74)" stroke-width="10" stroke-linejoin="round">
+      <use xlink:href="#eight" x="81"/><path d="M126 0h35l-28 63"/><use xlink:href="#half" x="167"/>
+      <use xlink:href="#eight" x="282"/><use xlink:href="#eight" x="327"/>
+      <use xlink:href="#eight" x="421"/><use xlink:href="#eight" x="466"/><use xlink:href="#half" x="507"/>
+      <use xlink:href="#eight" x="622"/><use xlink:href="#nine" x="667"/>
+      <use xlink:href="#eight" x="761"/><use xlink:href="#nine" x="806"/><use xlink:href="#half" x="847"/>
+      <use xlink:href="#nine" x="962"/><rect x="1007" width="32" height="63" rx="16"/>
+    </g>
+    <path d="M96 363H441 M709 363H1054" stroke-width="4"/>
+    <path d="M503 390v-53l20 34 20-34v53 M565 337v53 M599 337v53 M565 362h34 M618 350h32l-32 37h33"
+          stroke-width="9" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -64,7 +64,7 @@ func _set_powered(powered: bool) -> void:
 	indicator_material.emission_enabled = powered
 	indicator_material.emission_energy_multiplier = 1.8 if powered else 0.0
 	display_material.emission_enabled = powered
-	display_material.emission = Color(0.18, 0.58, 0.32)
+	display_material.emission = Color.WHITE
 	display_material.emission_energy_multiplier = BACKLIGHT if powered else 0.0
 
 ## Short static and a 120 Hz hum under the spoken transmission.
