@@ -102,11 +102,27 @@ func _run() -> void:
 	player.hud.clear_caption()
 	chapter._process(50.0)
 	_check(chapter.radio_open and chapter.hint_level == 0, "Tuner did not suspend hints")
-	var panel := chapter.tuner.get_child(0) as PanelContainer
+	var radio := chapter.hidden_radio as Radio
+	var close_up := radio.tuning_camera
+	var final_fov := close_up.fov
+	_check(close_up.current and not camera.current and not crosshair.visible, "Missing receiver close-up")
+	Input.action_press("move_forward")
+	await create_timer(.08).timeout
+	_check(close_up.fov > final_fov, "Missing camera approach")
+	await create_timer(.25).timeout
+	Input.action_release("move_forward")
+	_check(is_equal_approx(close_up.fov, final_fov) and player.position.is_equal_approx(position)
+			and not player.interaction_ray.enabled, "Camera did not settle or player moved while tuning")
 	var viewport := root.get_visible_rect()
-	_check(viewport.encloses(panel.get_global_rect())
-			and panel.get_global_rect().get_center().distance_to(viewport.get_center()) <= 1.0,
-			"Tuner must be fully visible and centered")
+	var top: Rect2 = chapter.tuner.meter.get_global_rect()
+	var bottom: Rect2 = chapter.tuner.instructions.get_global_rect()
+	for part in [radio.tuning_window, radio.knob]:
+		var bounds: AABB = part.get_aabb()
+		for corner in 8:
+			var point: Vector3 = part.to_global(bounds.get_endpoint(corner))
+			var screen := close_up.unproject_position(point)
+			_check(close_up.is_position_in_frustum(point) and viewport.has_point(screen)
+					and top.end.y < screen.y and screen.y < bottom.position.y, "Dial obscured or off screen")
 	var dial := chapter.hidden_radio.dial_player as AudioStreamPlayer3D
 	_press(KEY_LEFT)
 	_check(chapter.tuner.dial_tenths == 875 and not dial.playing and dial.bus == &"Effects",
@@ -132,7 +148,8 @@ func _run() -> void:
 	_check(is_equal_approx(chapter.tuned_frequency, 87.5) and dial.playing and pitch != dial.pitch_scale,
 			"A did not tune back audibly")
 	_press(KEY_ENTER)
-	_check(not chapter.radio_open and not paused and not dial.playing, "Confirm did not silence and close tuner")
+	_check(not chapter.radio_open and not paused and not dial.playing and camera.current and crosshair.visible,
+			"Confirm did not silence and close tuner")
 	var alternate := InputEventKey.new()
 	alternate.keycode = KEY_K
 	InputMap.action_erase_events("tune_right")
@@ -143,7 +160,8 @@ func _run() -> void:
 	_check(is_equal_approx(chapter.tuned_frequency, 87.5), "Old key still tuned the radio")
 	_press(KEY_K)
 	_press(KEY_ESCAPE)
-	_check(not chapter.radio_open and not paused and focus.has_focus() and not dial.playing, "Esc left tuner active")
+	_check(not chapter.radio_open and not paused and focus.has_focus() and not dial.playing
+			and camera.current and Input.mouse_mode == cursor, "Esc left tuner active")
 	chapter.hidden_radio.interact(player)
 	_check(is_equal_approx(chapter.tuned_frequency, 87.6) and not dial.playing, "Dial changed on re-open")
 	_press(KEY_K)

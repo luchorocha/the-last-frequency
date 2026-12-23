@@ -22,45 +22,39 @@ var _eligible: Callable
 var station: RadioTransmission
 var _target: RadioTransmission
 var _elapsed := 0.0
-var readout := Label.new()
-var meter := ProgressBar.new()
-var instructions := Label.new()
+var _zoom: Tween
+var _close_fov: float
+
+@onready var readout: Label = $Readout
+@onready var reception: Label = $Reception
+@onready var meter: ProgressBar = $Meter
+@onready var instructions: Label = $Instructions
 
 func _ready() -> void:
-	layer = 20
 	set_process(false)
-	hide()
-	var panel := PanelContainer.new()
-	add_child(panel)
-	panel.size = Vector2(500, 280)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 16)
-	panel.add_child(box)
-	var title := Label.new()
-	title.text = "RECEPTOR DE ONDA CORTA"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	readout.add_theme_font_size_override("font_size", 28)
-	box.add_child(readout)
-	meter.show_percentage = false
-	box.add_child(meter)
-	instructions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(instructions)
 
 func open(receiver: Radio, catalog: RadioCatalog, eligible: Callable) -> void:
 	radio = receiver
 	_catalog = catalog
 	_eligible = eligible
-	instructions.text = "%s  ·  %s   Sintonizar\n%s / %s   Cerrar" % [
+	instructions.text = "[%s]   [%s]   Sintonizar          [%s / %s]   Cerrar" % [
 			InputLabels.for_action("tune_left", true), InputLabels.for_action("tune_right", true),
 			InputLabels.for_action("confirm"), InputLabels.for_action("cancel")]
+	var camera := radio.tuning_camera
+	camera.make_current()
+	if get_node("/root/Settings").camera_motion:
+		_close_fov = camera.fov
+		_zoom = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_zoom.tween_property(camera, "fov", _close_fov, .25).from(_close_fov + 4.0)
 	show()
 	refresh()
 
 func close() -> void:
 	hide()
+	if _zoom:
+		_zoom.kill()
+		_zoom = null
+		radio.tuning_camera.fov = _close_fov
 	radio.dial_player.stop()
 	_track(null)
 	station = null
@@ -93,10 +87,10 @@ func refresh(adjusted := false) -> void:
 	radio.set_frequency(frequency, strength)
 	meter.value = strength * 100.0
 	_track(station if in_range else null)
-	var reception := "INTERFERENCIA" if strength > 0.15 else "ESTÁTICA"
+	readout.text = "%.1f MHz" % frequency
+	reception.text = "INTERFERENCIA" if strength > 0.15 else "ESTÁTICA"
 	if in_range:
-		reception = "SINTONIZANDO…" if is_processing() else "SEÑAL"
-	readout.text = "%.1f MHz   •   %s" % [frequency, reception]
+		reception.text = "SINTONIZANDO…" if is_processing() else "SEÑAL"
 	if adjusted:
 		radio.play_dial_step(frequency, strength)
 	if is_processing() and _target.dwell_seconds == 0.0:
@@ -122,7 +116,7 @@ func _process(delta: float) -> void:
 
 func _confirm() -> void:
 	set_process(false)
-	readout.text = "%.1f MHz   •   SEÑAL" % frequency
+	reception.text = "SEÑAL"
 	# The chapter can close the tuner before other listeners receive the signal.
 	var confirmed := _target
 	locked.emit(confirmed)

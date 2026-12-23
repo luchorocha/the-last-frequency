@@ -14,6 +14,7 @@ const BACKLIGHT := .55
 @onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
 @onready var power_indicator: MeshInstance3D = $UVCorrection/PowerIndicator
 @onready var tuning_window: MeshInstance3D = $UVCorrection/TuningWindow
+@onready var tuning_camera: Camera3D = $TuningCamera
 @onready var needle: MeshInstance3D = $UVCorrection/ScaleNeedle
 @onready var knob: MeshInstance3D = $UVCorrection/TuningKnob
 

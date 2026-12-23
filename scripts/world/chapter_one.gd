@@ -14,6 +14,7 @@ const RADIO_CATALOG = preload("res://resources/transmissions/chapter_one.tres")
 const CHAPTER_TRANSMISSION = preload("res://resources/transmissions/chapter_one_call.tres")
 const FAMILY_PHOTO = HouseBuilder.FAMILY_PHOTO
 const BRIAN_PHOTO = HouseBuilder.BRIAN_PHOTO
+const TUNER_VIEW := preload("res://scenes/interactables/radio_tuner.tscn")
 const PHOTO_VIEW := preload("res://scenes/interactables/photo_view.tscn")
 const NOTE_VIEW := preload("res://scenes/interactables/note_view.tscn")
 
@@ -69,7 +70,7 @@ func _ready() -> void:
 	add_child(interactions)
 	sequences = Sequences.new(house, interactions)
 	add_child(sequences)
-	tuner = RadioTuner.new()
+	tuner = TUNER_VIEW.instantiate()
 	hidden_radio.add_child(tuner)
 	tuner.locked.connect(_receive_call)
 	tuner.dismissed.connect(_close_radio)
@@ -141,6 +142,7 @@ func on_hidden_radio_interacted() -> void:
 	elif state.correct_frequency_found:
 		hud.show_message("La señal se perdió." if state.hidden_button_found else CHAPTER_TRANSMISSION.subtitles)
 	elif interactions.open(tuner.handle_input):
+		hud.clear_message()
 		tuner.open(hidden_radio, RADIO_CATALOG, state.can_receive)
 
 func _close_radio() -> void:

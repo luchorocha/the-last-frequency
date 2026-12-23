@@ -102,11 +102,11 @@ emission = Color(1, 0.25, 0.08, 1)
 emission_energy_multiplier = 0.0
 
 [sub_resource type="StandardMaterial3D" id="mat_display"]
-albedo_color = Color(0.3, 0.35, 0.28, 1)
+albedo_color = Color(0.15, 0.16, 0.14, 1)
 albedo_texture = ExtResource("8_scale")
 emission_texture = ExtResource("8_scale")
 emission_operator = 1
-metallic = 0.05
+metallic_specular = 0.0
 roughness = 0.38
 
 [node name="Radio" type="StaticBody3D"]
@@ -235,6 +235,11 @@ surface_material_override/0 = ExtResource("5_brass")
 position = Vector3(-0.153, 0.59, -0.04)
 mesh = SubResource("SphereMesh_antenna_tip")
 surface_material_override/0 = ExtResource("5_brass")
+
+[node name="TuningCamera" type="Camera3D" parent="."]
+position = Vector3(0.077, 0.189, 0.64)
+rotation = Vector3(-0.158, 0.12, 0)
+fov = 34.0
 
 [node name="StaticPlayer" type="AudioStreamPlayer3D" parent="."]
 bus = &"Effects"

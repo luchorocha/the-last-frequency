@@ -69,6 +69,10 @@ func _run() -> void:
 	radio.interact(player)
 	_check(not chapter.radio_open, "Dial opened without reading the notebook")
 	chapter.state.read_notebook()
+	root.get_node("Settings").set_camera_motion(false)
+	var camera := radio.tuning_camera
+	var pose := camera.transform
+	var fov := camera.fov
 	radio.interact(player)
 	_check(chapter.tuner.station == null and chapter.tuner.meter.value == 0, "No static at 87.5")
 	var index := radio.knob.get_node("Index") as Node3D
@@ -84,6 +88,8 @@ func _run() -> void:
 			"Backlight or needle did not follow the dial")
 	_press(KEY_D)
 	await create_timer(.2).timeout
+	_check(camera.current and camera.transform == pose and camera.fov == fov
+			and chapter.tuner.reception.text == "SINTONIZANDO…", "Reduced motion moved or hid the tuner")
 	paused = true
 	await create_timer(.5).timeout
 	_check(played.is_empty(), "Dwell advanced while paused")
@@ -92,6 +98,9 @@ func _run() -> void:
 	await create_timer(.24).timeout
 	_check(chapter.radio_open and radio.voice_player.playing and chapter.hud.caption_label.text == "Brian...",
 			"Name fragment closed the dial or lost its caption")
+	_check(chapter.tuner.reception.text == "SEÑAL" and chapter.hud.get_node("Captions").layer > chapter.tuner.layer
+			and chapter.tuner.instructions.get_global_rect().end.y <= chapter.hud.caption_label.get_global_rect().position.y,
+			"Signal or controls obscured the fragment caption")
 	_check(radio.display_material.emission_energy_multiplier > near_signal and chapter.tuner.meter.value == 100,
 			"Playback reset the tuned backlight or meter")
 	chapter.tuner.refresh()
@@ -132,7 +141,7 @@ func _run() -> void:
 	await create_timer(.36).timeout
 	_check(chapter.radio_open and played.size() == 2, "Reopening inherited dwell time")
 	await create_timer(.09).timeout
-	_check(not chapter.radio_open and chapter.state.correct_frequency_found
+	_check(not chapter.radio_open and player.camera.current and chapter.state.correct_frequency_found
 			and played == [&"name_fragment", &"future_echo", &"chapter_one_call"],
 			"Stable reception did not deliver the call exactly once")
 	if not await AudioTeardown.drain(self, current_scene):
