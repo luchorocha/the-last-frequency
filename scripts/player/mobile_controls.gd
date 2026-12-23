@@ -33,7 +33,8 @@ func _update_layout() -> void:
 	_flashlight_center = Vector2(s.x - 170.0, s.y - 190.0)
 
 func _draw() -> void:
-	if not visible:
+	# Keep receiving releases from the stick or USE while the modal owns input.
+	if not visible or get_tree().has_group("modal_interaction"):
 		return
 	_update_layout()
 	var base := Color(0.12, 0.14, 0.17, 0.42)

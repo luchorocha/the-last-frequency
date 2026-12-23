@@ -38,6 +38,46 @@ func _move(point: Vector2) -> void:
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT
 	root.push_input(event, true)
 
+func _touch(id: int, point: Vector2, pressed: bool, canceled := false) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = id
+	event.position = point
+	event.pressed = pressed
+	event.canceled = canceled
+	root.push_input(event, true)
+
+func _swipe(id: int, point: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = id
+	event.position = point
+	root.push_input(event, true)
+
+func _check_touch(chapter: Node, player: Node) -> void:
+	var radio := chapter.hidden_radio as Radio
+	var camera := radio.tuning_camera
+	var tuner := chapter.tuner as CanvasLayer
+	var scale := radio.tuning_window.global_position
+	var low := camera.unproject_position(scale - Vector3.RIGHT * .0425)
+	var high := camera.unproject_position(scale + Vector3.RIGHT * .0425)
+	var knob := camera.unproject_position(radio.knob.global_position)
+	_touch(2, knob, true)
+	_touch(3, high, true)
+	_swipe(3, high)
+	_touch(3, high, false)
+	_check(tuner.dial_tenths == 875, "Second finger stole a drag")
+	_swipe(2, knob + Vector2((high.x - low.x) * .23, 0))
+	_touch(2, knob, false, true)
+	_swipe(2, low)
+	_check(tuner.dial_tenths == 878, "Touch drag or cancellation failed")
+	_touch(0, high, true)
+	_check(tuner.dial_tenths == 900, "Tapping the scale missed the upper stop")
+	_swipe(0, low)
+	_touch(0, low, false)
+	_check(tuner.dial_tenths == 875, "Dragging the scale missed the lower stop")
+	_touch(0, tuner.close_button.get_global_rect().get_center(), true)
+	_check(not chapter.radio_open and player.camera.current and not paused, "Touch failed to close the receiver")
+	radio.interact(player)
+
 func _check_mouse(chapter: Node, player: Node) -> void:
 	var radio := chapter.hidden_radio as Radio
 	var camera := radio.tuning_camera
@@ -166,6 +206,7 @@ func _run() -> void:
 	_check(chapter.tuner.station == null and chapter.tuner.meter.value == 0, "No static at 87.5")
 	await _check_held_input(chapter, player)
 	await _check_mouse(chapter, player)
+	_check_touch(chapter, player)
 	var index := radio.knob.get_node("Index") as Node3D
 	var dim := radio.display_material.emission_energy_multiplier
 	_check(radio.knob.is_in_group("no_batch") and index.global_position.x < radio.knob.global_position.x,

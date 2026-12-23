@@ -11,6 +11,7 @@ const MAX_TENTHS := 900
 const REPEAT_DELAY := .28
 const REPEAT_INTERVAL := .1
 const KNOB_STEP_METRES := .0065
+const MOUSE := -1
 
 var dial_tenths := MIN_TENTHS:
 	set(value):
@@ -31,6 +32,7 @@ var _waiting := false
 var _held_direction := 0
 var _repeat_in := 0.0
 var _drag := Drag.NONE
+var _pointer := MOUSE
 var _start_x := 0.0
 var _start_tenths := 0
 var _zoom: Tween
@@ -58,9 +60,12 @@ func open(receiver: Radio, catalog: RadioCatalog, eligible: Callable) -> void:
 	radio = receiver
 	_catalog = catalog
 	_eligible = eligible
-	instructions.text = "[ %s ]   [ %s ]     ·     Arrastrá la perilla o la escala" % [
-			InputLabels.for_action("tune_left", true), InputLabels.for_action("tune_right", true)]
-	close_button.text = "Cerrar   [%s / %s]" % [InputLabels.for_action("confirm"), InputLabels.for_action("cancel")]
+	instructions.text = "Arrastrá la perilla o la escala"
+	close_button.text = "Cerrar"
+	if not OS.has_feature("android"):
+		instructions.text = "[ %s ]   [ %s ]     ·     %s" % [
+				InputLabels.for_action("tune_left", true), InputLabels.for_action("tune_right", true), instructions.text]
+		close_button.text += "   [%s / %s]" % [InputLabels.for_action("confirm"), InputLabels.for_action("cancel")]
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var camera := radio.tuning_camera
 	camera.make_current()
@@ -88,14 +93,16 @@ func handle_input(event: InputEvent) -> bool:
 	if event.is_action_pressed("cancel") or event.is_action_pressed("confirm"):
 		dismissed.emit()
 		return true
+	if event is InputEventScreenTouch:
+		return _pointer_button(event.index, event.position, event.pressed and not event.canceled)
+	if event is InputEventScreenDrag:
+		return _move_pointer(event.index, event.position)
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return true # A touch is already handled above.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			return _begin_drag(event.position)
-		if _drag != Drag.NONE:
-			_drag = Drag.NONE
-			return true
+		return _pointer_button(MOUSE, event.position, event.pressed)
 	if event is InputEventMouseMotion:
-		return _move_pointer(event.position)
+		return _move_pointer(MOUSE, event.position)
 	var direction := int(event.is_action("tune_right")) - int(event.is_action("tune_left"))
 	if direction == 0:
 		return false
@@ -118,18 +125,33 @@ func _hit(point: Vector3) -> Drag:
 		return Drag.KNOB
 	return Drag.NONE
 
-func _begin_drag(screen: Vector2) -> bool:
+func _pointer_button(id: int, screen: Vector2, pressed: bool) -> bool:
+	if _drag != Drag.NONE:
+		if not pressed and id == _pointer:
+			_drag = Drag.NONE
+			return true
+		return pressed
+	if not pressed:
+		return false
+	if id != MOUSE and close_button.get_global_rect().has_point(screen):
+		dismissed.emit()
+		return true
 	var point := radio.point_on_face(screen)
 	_drag = _hit(point)
 	if _drag == Drag.NONE:
 		return false
 	_held_direction = 0
+	_pointer = id
 	_start_x = point.x
 	_start_tenths = dial_tenths
 	_adjust_drag(point.x)
 	return true
 
-func _move_pointer(screen: Vector2) -> bool:
+func _move_pointer(id: int, screen: Vector2) -> bool:
+	if _drag == Drag.NONE and id != MOUSE:
+		return false
+	if _drag != Drag.NONE and id != _pointer:
+		return true
 	var point := radio.point_on_face(screen)
 	if _drag == Drag.NONE:
 		$Shade.mouse_default_cursor_shape = Control.CURSOR_ARROW if _hit(point) == Drag.NONE else Control.CURSOR_HSIZE
