@@ -203,7 +203,7 @@ func refresh(adjusted := false) -> void:
 func _track(target: RadioTransmission) -> void:
 	if _target == target:
 		return
-	radio.stop_fragment()
+	radio.voice_player.stop_fragment()
 	_target = target
 	_elapsed = 0.0
 	_waiting = _target != null

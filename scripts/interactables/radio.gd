@@ -4,6 +4,7 @@ extends Interactable
 ## returns; player interaction is then routed to Chapter One's tuner.
 
 const RadioReception = preload("res://scripts/interactables/radio_reception.gd")
+const RadioVoice = preload("res://scripts/interactables/radio_voice.gd")
 static var _cached_static_stream: AudioStreamWAV
 
 const SCALE_LEFT := .035
@@ -13,7 +14,7 @@ const BACKLIGHT := .55
 @onready var reception: RadioReception = $Reception
 @onready var static_player: AudioStreamPlayer3D = $StaticPlayer
 @onready var dial_player: AudioStreamPlayer3D = $DialPlayer
-@onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
+@onready var voice_player: RadioVoice = $VoicePlayer
 @onready var power_indicator: MeshInstance3D = $UVCorrection/PowerIndicator
 @onready var tuning_window: MeshInstance3D = $UVCorrection/TuningWindow
 @onready var tuning_camera: Camera3D = $TuningCamera
@@ -24,7 +25,6 @@ const BACKLIGHT := .55
 var activation_count := 0
 var indicator_material: StandardMaterial3D
 var display_material: StandardMaterial3D
-var _fragment_active := false
 
 func _ready() -> void:
 	interaction_text = "Sintonizar la radio"
@@ -48,18 +48,7 @@ func play_transmission(subtitles: String, voice: AudioStream, fragment := false)
 	if not display_material.emission_enabled:
 		_set_powered(true)
 	dial_player.stop()
-	get_tree().call_group("player_voice", "stop_thought", true)
-	_fragment_active = fragment
-	voice_player.stream = voice
-	voice_player.play()
-	get_tree().call_group("message_ui", "show_caption", subtitles, maxf(3.0, voice.get_length() + 1.0))
-
-func stop_fragment() -> void:
-	if not _fragment_active:
-		return
-	_fragment_active = false
-	voice_player.stop()
-	get_tree().call_group("message_ui", "clear_caption")
+	voice_player.play_line(voice, subtitles, fragment)
 
 func _set_powered(powered: bool) -> void:
 	needle.get_surface_override_material(0).emission_enabled = powered

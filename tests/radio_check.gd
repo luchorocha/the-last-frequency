@@ -272,9 +272,15 @@ func _run() -> void:
 	chapter.tuner.refresh()
 	await create_timer(.45).timeout
 	_check(played == [&"name_fragment"], "A stationary dial replayed a fragment")
+	var level := radio.voice_player.volume_linear
 	_press(KEY_D)
-	_check(not radio.voice_player.playing and not chapter.hud.caption_label.visible,
-			"Retuning left the fragment active")
+	_check(radio.voice_player.playing and not chapter.hud.caption_label.visible,
+			"Retuning cut the voice abruptly or kept the old caption")
+	await create_timer(.04).timeout
+	_check(radio.voice_player.volume_linear < level and radio.voice_player.volume_linear > 0,
+			"Fragment gain did not fade")
+	await create_timer(.1).timeout
+	_check(not radio.voice_player.playing, "Retuning left the fragment active")
 	# Sweep past the required station without unlocking the photo.
 	for step in 12:
 		_press(KEY_D)
@@ -285,8 +291,10 @@ func _run() -> void:
 			and not chapter.state.correct_frequency_found, "Sweep failed to reach the echo")
 	_check(index.global_position.x > radio.knob.global_position.x, "Knob did not turn clockwise")
 	_press(KEY_ESCAPE)
-	_check(not radio.voice_player.playing and not chapter.hud.caption_label.visible and not paused,
-			"Dismissal left the fragment active")
+	_check(radio.voice_player.playing and not chapter.hud.caption_label.visible and not paused,
+			"Dismissal skipped the fade or kept the old caption")
+	await create_timer(.15).timeout
+	_check(not radio.voice_player.playing, "Dismissal left the fragment active")
 
 	radio.interact(player)
 	for step in 11:

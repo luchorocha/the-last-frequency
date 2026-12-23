@@ -17,6 +17,7 @@ const WORDS_PER_SECOND := 3.7
 @onready var caption_label: Label = $Captions/Line
 @onready var caption_timer: Timer = $Captions/Duration
 var caption_priority := Caption.NONE
+var _caption_source: Node
 @onready var fps_label: Label = $FpsCounter
 var active_message_text := ""
 var _interaction := ""
@@ -83,13 +84,21 @@ func _layout_notices() -> void:
 func show_caption(text: String, duration: float, priority := Caption.STORY) -> bool:
 	if priority < caption_priority:
 		return false
+	_caption_source = null
 	caption_priority = priority
 	caption_label.text = text
 	caption_label.show()
 	caption_timer.start(duration)
 	return true
 
-func clear_caption() -> void:
+func show_radio_caption(text: String, duration: float, source: Node) -> void:
+	if show_caption(text, duration):
+		_caption_source = source
+
+func clear_caption(source: Node = null) -> void:
+	if source != null and source != _caption_source:
+		return
+	_caption_source = null
 	caption_timer.stop()
 	caption_priority = Caption.NONE
 	caption_label.hide()

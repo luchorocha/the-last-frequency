@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactables/radio.gd" id="1_radio"]
 [ext_resource type="Script" path="res://scripts/world/uv_box_auto.gd" id="2_uv"]
@@ -9,6 +9,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/controls/dial.wav" id="7_dial"]
 [ext_resource type="Texture2D" path="res://assets/textures/radio_scale.svg" id="8_scale"]
 [ext_resource type="Script" path="res://scripts/interactables/radio_reception.gd" id="9_reception"]
+[ext_resource type="Script" path="res://scripts/interactables/radio_voice.gd" id="10_playback"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.36, 0.22, 0.14)
@@ -267,6 +268,7 @@ unit_size = 2.0
 max_polyphony = 2
 
 [node name="VoicePlayer" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("10_playback")
 bus = &"Dialogue"
 position = Vector3(0, 0.15, 0.1)
 stream = ExtResource("6_voice")
