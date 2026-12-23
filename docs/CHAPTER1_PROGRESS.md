@@ -1,10 +1,28 @@
-# Episodio 1 — La casa todavía escucha
+# Episodio 1 · Seguimiento de V3
 
-Seguimiento de las cinco mejoras propuestas para el prototipo. Las casillas reflejan el avance del rediseño. La [implementación actual](CHAPTER1_IMPLEMENTATION.md) ya incluye el fusible, el dial, la foto y el acceso oculto.
+El [roadmap](EPISODE_1_ROADMAP.md) organiza las entregas. El [plan narrativo](CHAPTER1_NARRATIVE_PLAN.md) explica el recorrido y las propuestas de adaptación. La [implementación actual](CHAPTER1_IMPLEMENTATION.md) conserva la ruta de R2d. El registro histórico figura al final.
 
-El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) detalla el orden de trabajo, las dependencias y las pruebas de cada entrega. Incluye también rendimiento, accesibilidad, partidas guardadas y controles para Android.
+## Próximo trabajo · 23 de diciembre de 2026
 
-## Estado actual · 23 de diciembre de 2026
+- [x] Conciliar el [relato](la-última-frecuencia-versión-3-0.md) y los [audios V3](lista-de-audios---la-última-frecuencia-v3.md) con las entregas 0.2–0.6. Quedan por probar las decisiones de puesta en escena.
+- [ ] **[R3a · Primer cambio](R3_IMPLEMENTATION_PLAN.md#r3a).** Separar los mensajes de la frecuencia. Cubrir dos mensajes en 88,7 y un corte en la última frase sin perder el reintento.
+- [ ] **R3b–d.** Cambiar celular, resumen, encendido, escucha de 01–02, consulta, cuaderno, ayudas, marco y límite de demo. Probar lectura anticipada, tardía y omitida en ambos caminos al tablero.
+- [ ] **[R4](EPISODE_1_ROADMAP.md#r4).** Mostrar la relación entre radio, avisador, celular y parlante. Contrastar la propuesta de batería y memoria con una primera partida sin guía. Verificar que se entiende el pedido sin sonido.
+- [ ] **[H1–H4](EPISODE_1_ROADMAP.md#house).** Subir el estudio, renovar las inspecciones y revisar el trayecto, la luz y la inteligibilidad con la puerta cerrada.
+- [ ] **[P1–P3](EPISODE_1_ROADMAP.md#power).** Separar la térmica local, permitir consultar pruebas y recuperar una partida desde estados estables.
+- [ ] **[B1–B3](EPISODE_1_ROADMAP.md#basement).** Conectar el subsuelo, implementar las cintas y mensajes 03–07, reconstruir las cartas y la foto, comprobar créditos y reinicio. Dejar 08 fuera del recorrido obligatorio.
+- [ ] **[U1–U4](EPISODE_1_ROADMAP.md#release).** Completar accesibilidad, mando y toque. Revisar los paquetes y confirmar una partida completa en los dispositivos de destino.
+
+### Evidencia que falta para V3
+
+- [ ] **Automatización.** Registrar versión, importación limpia, suites, intentos interrumpidos y rutas con y sin audio. Distinguir un subtítulo provisional de una toma final.
+- [ ] **Escucha y lectura.** Verificar cada fuente con auriculares, parlantes y silencio. Cotejar voces y subtítulos con la [tabla de producción](../VOICES.md#v3).
+- [ ] **Dispositivo.** Separar toques simulados, capturas con GPU y pruebas en un teléfono. Verificar instalación, actualización y reanudación.
+- [ ] **Primera partida.** Anotar versión, dispositivo, duración, recorrido, primer bloqueo, pistas, intervención y respuestas a las [preguntas por entrega](CHAPTER1_NARRATIVE_PLAN.md#validación-narrativa). Registrar qué prueba sostiene cada respuesta.
+
+## Base verificada antes de V3
+
+Las casillas siguientes describen la versión anterior. Conservarlas como referencia de regresión, incluso cuando cambie el comportamiento esperado.
 
 - [x] **Foundation (F1–F3).** Pruebas aisladas, mediciones y separación de responsabilidades del capítulo. [Informe de validación](FOUNDATION_VALIDATION.md).
 - [x] **0.2 · R1.** Controles, audio y ayudas contextuales. Subtítulos centrados al pie de la pantalla en la intro y durante la partida. [Pruebas de pantalla](#registro-de-pruebas).
@@ -12,46 +30,24 @@ El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) de
 - [x] **0.2 · [R2b](EPISODE_1_ROADMAP.md#r2b).** Dial en décimas, tres señales y espera de 0,4 s. Solo 88,7 MHz permite mover el marco.
 - [x] **0.2 · [R2c](EPISODE_1_ROADMAP.md#r2c).** Receptor en primer plano, escala iluminada y sintonía con teclado, mouse o pantalla táctil.
 - [x] **0.2 · [R2d](EPISODE_1_ROADMAP.md#r2d).** Estática y zumbido continuos, voz filtrada entre estaciones y subtítulos sincronizados con cada frase.
-- [ ] **Siguiente paso · [R3](EPISODE_1_ROADMAP.md#r3).** Revisar la propuesta de sintonía libre para que Brian pueda encontrar la señal por oído o mediante el cuaderno. Hoy la lectura sigue siendo obligatoria.
-
-Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren el cuaderno. Queda probar con una persona sin guía, escuchar las voces en contexto y [grabar la pista del armario](../VOICES.md).
 
 ### Avances de la versión 0.6
 
 - [x] **U1.** Compartir los ajustes gráficos avanzados entre el menú principal y la pausa. Conservar las preferencias y restablecerlas al volver a elegir un perfil.
 - [x] **U2.** Agregar controles táctiles de movimiento, cámara, interacción y linterna en Android.
 - [x] **U2.** Ocultar los controles de exploración durante los primeros planos. Permitir el arrastre de la perilla y la escala y el cierre táctil del receptor.
-- [ ] **U2.** Agregar botones de ±0,1 MHz y completar los controles de carrera, pausa e inspección. Probar una partida solo con la pantalla táctil en un dispositivo real.
 - [x] **U3.** Verificar el paquete ARM64 y la firma de los APK de depuración y de lanzamiento. Queda probar la instalación y la actualización en un teléfono.
 
-## Progreso general
+### Recorrido de referencia
 
-- [ ] 1. Reescribir y ampliar la progresión narrativa. **En validación.**
-- [ ] 2. Convertir la radio en una herramienta de investigación. **En curso.**
-- [ ] 3. Incorporar inspección de objetos, documentos y puzzles. **En curso.**
-- [ ] 4. Implementar eventos paranormales y cambios ambientales. **En curso.**
-- [ ] 5. Construir la primera habitación del sótano y el nuevo final.
-
-Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, probá el criterio de cierre y registrá el resultado al final del documento. Después marcá la casilla del resumen.
-
-## 1. Progresión narrativa
-
-[Plan de trabajo, guion y pruebas](CHAPTER1_NARRATIVE_PLAN.md)
-
-- [x] Revisar los cambios propuestos con la [biblia narrativa](../STORY_BIBLE_LA_ULTIMA_FRECUENCIA.md), especialmente la sintonía libre y el nuevo final. Documentar allí las decisiones aprobadas.
-- [x] Escribir el mensaje interrumpido de la llegada y su continuación en el sótano.
 - [x] Integrar la intro de 20 segundos con audio ambiente y subtítulos sincronizados con el celular. Verificar la transición a la casa y el resumen de Brian al omitirla.
 - [x] Incorporar la locución del mensaje inicial y comprobar la sincronización con los subtítulos.
 - [x] Centrar los subtítulos al pie de la pantalla en la intro y durante la partida. Mantenerlos legibles al abrir una nota o una foto.
 - [x] Distribuir indicios de la desaparición de los padres entre la entrada, la cocina y el estudio.
 - [x] Definir qué descubre Brian en cada acto y qué pistas son opcionales.
 - [x] Reemplazar las instrucciones inmediatas por pensamientos que den pistas graduales si el jugador se traba.
-- [ ] Escuchar las voces en contexto y revisar pronunciación, expresividad y volumen frente al ambiente. Repetir el recorrido sin audio para comprobar los subtítulos.
-- [ ] Observar una primera partida sin guía y registrar respuestas, duración y bloqueos.
 
-**Cierre.** En una primera partida sin guía, el jugador puede explicar por qué volvió Brian y qué investigaban sus padres. La identidad de la mujer sigue abierta.
-
-## 2. Radio e investigación
+### Receptor de R2d
 
 - [x] Completar [R1](EPISODE_1_ROADMAP.md#radio) con controles contextuales, mezcla de voces y ambiente, subtítulos independientes y ayudas que respetan la pausa y las inspecciones.
 - [x] Variar el sonido del dial y el indicador con la cercanía a la señal. Cortar la interferencia del dial cuando entra la voz.
@@ -71,50 +67,19 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
   - [x] Graduar el ruido, la voz filtrada y el medidor con la intensidad de la señal. Evitar que un recorte revele la pista de la foto o cuente como estación escuchada.
   - [x] Mostrar las tres frases de la llamada según la posición del audio. Comprobar la pausa, el silencio y la relectura posterior.
   - [x] Apagar el sonido gradualmente al cambiar de frecuencia, cerrar el dial o perder corriente. Cancelar los subtítulos pendientes y devolver el control al jugador.
-- [ ] Agregar transmisiones opcionales con pistas sobre los padres y subtítulos que reflejen la recepción.
-- [ ] **R3.** Permitir descubrir 88,7 MHz por experimentación o mediante las notas del estudio.
-- [ ] **R4.** Emitir tres golpes y el sonido de un vaso que se rompe antes de que ocurran en la casa. Coordinar la secuencia con la mejora 4.
 
-**Cierre.** Llegar a 88,7 MHz por experimentación y mediante el cuaderno. En ambas partidas se puede avanzar sin perder pistas esenciales ni repetir eventos únicos.
-
-## 3. Objetos, documentos y puzzles
+### Objetos y ambiente
 
 - [x] Abrir y cerrar desde ambos lados las seis puertas de la casa, incluidas las dos del cuarto de herramientas. Mantener despejado el paso junto al escritorio.
 - [x] Recoger la linterna apagada y encontrar el repuesto en la bandeja inferior del armario.
 - [x] Animar cada lectura y ampliar la lista de compras, el cuaderno y la nota del pasaje. Mantener las cifras ocultas hasta la advertencia.
 - [x] Ampliar por separado la foto familiar y la de Brian junto al río. Al comparar ambas, Brian reconoce la tinta azul.
 - [x] Permitir mover el marco familiar después de la transmisión de 88,7 MHz. Verificar que Esc cancela y E descubre el botón, incluso si se examinó la foto antes.
-- [ ] Permitir acercar, girar y devolver objetos para inspeccionar ambas caras.
-- [ ] Crear un tablero con tres circuitos y capacidad para dos. Permitir corregir cualquier combinación.
-- [ ] Convertir el cuaderno en un registro de experimentos con pistas para deducir la frecuencia.
-- [ ] Conectar el dibujo infantil, el reverso de la foto y el botón oculto con un recuerdo de Brian.
-
-**Cierre.** El jugador puede deducir cómo abrir el acceso, incluso si examinó la foto antes de escuchar la transmisión o dejó el estudio sin corriente.
-
-## 4. Eventos paranormales y ambiente
-
 - [x] Añadir lluvia al menú principal y sonidos de navegación y selección a los menús.
 - [x] Colgar el reloj sobre el escritorio de entrada y separar la madera del revoque en las dos ventanas de la entrada.
 - [x] Agregar ventanas en la cocina, el cuarto de herramientas, el estudio y el pasillo. Mantener visibles las fotografías y despejar la caja de fusibles.
 - [x] Integrar las [79 texturas PBR](../assets/textures_pbr/README.md) y ajustar el detalle según la calidad gráfica. Comprobar la importación antes de jugar desde el proyecto.
 - [x] Incorporar tormenta nocturna, lluvia en las ventanas, pisadas según el suelo y crujidos ocasionales dentro de la casa. Atenuar el ambiente durante las voces.
-- [ ] Definir los cambios de luz, sonido y objetos para la llegada, la vuelta de la electricidad, la primera conexión y la señal estable.
-- [ ] Hacer que el reloj detenido a las 03:17 avance tras el primer aviso y vuelva a esa hora más adelante.
-- [ ] Reproducir en la entrada y la cocina los sonidos anticipados por la radio, en el mismo orden.
-- [ ] Agregar eventos opcionales al revisitar habitaciones, como el teléfono sin línea que empieza a sonar.
-- [ ] Evitar que los eventos tapen diálogos importantes o se repitan al cruzar un umbral.
-
-**Cierre.** Probar una partida directa y otra con retrocesos. La anticipación de la radio se entiende en ambas y ningún evento opcional bloquea el avance.
-
-## 5. Sótano y final
-
-- [ ] Extender la escalera hasta una habitación explorable con equipos de transmisión y una grabadora.
-- [ ] Preparar la cinta del padre y permitir que el jugador la reproduzca.
-- [ ] Retomar el mensaje de la llegada y revelar la advertencia que quedó cortada.
-- [ ] Encender el indicador «TRANSMITIENDO» y reproducir la voz de Brian antes de que hable.
-- [ ] Mover el cierre del episodio al final de la transmisión y verificar la transición a créditos.
-
-**Cierre.** Bajar las escaleras permite seguir jugando. La secuencia final ocurre una sola vez y preserva el misterio de la mujer.
 
 ## Registro de pruebas
 

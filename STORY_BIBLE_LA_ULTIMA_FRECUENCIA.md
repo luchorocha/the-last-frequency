@@ -1,3 +1,22 @@
+# La última frecuencia · Guía de continuidad V3
+
+**Referencia interna para el prototipo desde el 23 de diciembre de 2026. Contiene el desenlace.** La [historia V3](docs/la-última-frecuencia-versión-3-0.md) pasa a ser la referencia narrativa para el desarrollo. La [lista de audios V3](docs/lista-de-audios---la-última-frecuencia-v3.md) propone el orden y la interpretación de las grabaciones. El [plan narrativo](docs/CHAPTER1_NARRATIVE_PLAN.md) identifica las decisiones de adaptación que hay que probar. La [implementación R2d](docs/CHAPTER1_IMPLEMENTATION.md) aún refleja el guion anterior.
+
+## Reglas para el nuevo recorrido
+
+1. El transmisor del padre envía desde el laboratorio hacia el futuro. La radio común del estudio recibe en 88,7 MHz. El avisador del taller deriva el llamado al celular. Las cintas 03 y 05 son registros locales.
+2. Mara preparó los mensajes herida, antes de morir. Puede anticipar un recorrido probable. No observa a Brian ni puede contestarle, transmitir desde su futuro o provocar fenómenos a voluntad.
+3. Elena intentó avisar a Brian del embarazo. Los padres de Brian interceptaron las cartas y falsificaron la respuesta. Mara descubrió el engaño y aun así culpó a Brian. Diferenciar lo que cree cada uno de lo que prueban los documentos.
+4. El pedido de auxilio debe resultar creíble. Al principio, Brian ignora que tiene una hija. Reservar el nombre hasta la pelea grabada, la falsificación para las pruebas del laboratorio y la confirmación del vínculo para el desenlace. Cuidar también subtítulos, transcripciones, objetivos, menú y textos públicos.
+5. El episodio resuelve la suerte de los padres y la identidad de la voz. La pregunta que queda es cómo convive Brian con lo que acaba de saber. Mantener el voseo argentino y la continuidad de la voz entre dispositivos.
+
+Para nuevas escenas, revisar primero qué sabe Brian, qué pudo grabar cada persona y por qué medio llega la información. Registrar cualquier desviación del relato como propuesta en el plan narrativo antes de producirla. El [roadmap](docs/EPISODE_1_ROADMAP.md) establece el orden de trabajo.
+
+---
+
+<details>
+<summary>Archivo histórico · Biblia 1.0 completa. Sus reglas, instrucciones y preguntas abiertas quedan reemplazadas para V3.</summary>
+
 # LA ÚLTIMA FRECUENCIA
 ## Biblia narrativa y guía de continuidad
 
@@ -663,3 +682,5 @@ La frecuencia no debe ser un recurso para introducir sustos sin explicación. Es
 **La pregunta superficial es qué ocurrió en la casa de los padres de Brian. La pregunta verdadera es quién intentó comunicarse con él y por qué.**
 
 La respuesta final es que una hija que nunca pudo conocer a su padre encontró una manera imposible de llegar hasta él.
+
+</details>

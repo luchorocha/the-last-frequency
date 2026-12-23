@@ -272,8 +272,10 @@ site/            promotional landing page deployed to GitHub Pages
   vignette/grain layer drawn below the HUD
 
 ## Next milestones
-Foundation, R1 and [R2](docs/EPISODE_1_ROADMAP.md#r2) are complete.
-The [episode checklist](docs/CHAPTER1_PROGRESS.md) records validation and open playtests.
 
-1. **[R3](docs/EPISODE_1_ROADMAP.md#r3)** — Let players discover the signal by ear or through the notebook.
-2. **R4** — Make the first radio prediction play out in the house.
+The controls and walkthrough above describe the current R2d build.
+The [V3 roadmap](docs/EPISODE_1_ROADMAP.md) and [episode checklist](docs/CHAPTER1_PROGRESS.md)
+contain story spoilers. V3 is the story revision for upcoming releases.
+
+1. **[R3](docs/R3_IMPLEMENTATION_PLAN.md)** — Rework the opening and the fixed 88.7 MHz receiver. Let players recover interrupted messages and reach the passage without reading the notebook.
+2. **[R4](docs/EPISODE_1_ROADMAP.md#r4)** — Connect the phone call to the equipment in the house and playtest the route with and without sound.

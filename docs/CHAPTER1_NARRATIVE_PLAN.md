@@ -1,76 +1,48 @@
-# Mejora 1 — Progresión narrativa de La casa todavía escucha
+# La última frecuencia · Recorrido narrativo V3
 
-**Estado** · En validación. Las propuestas iniciales de continuidad se conservan en la sección 1. El [guion de voces](../VOICES.md) reúne las frases vigentes. Consultá la [implementación actual](CHAPTER1_IMPLEMENTATION.md) para ver qué se integró. La [biblia narrativa](../STORY_BIBLE_LA_ULTIMA_FRECUENCIA.md) sigue siendo la referencia de continuidad.
+**Documento interno con el desenlace.** El [relato V3](la-última-frecuencia-versión-3-0.md) fija los hechos de la historia. La [lista de audios V3](lista-de-audios---la-última-frecuencia-v3.md) propone las escenas 01–08 y sus parlamentos. Este plan concilia ambos textos para el [roadmap](EPISODE_1_ROADMAP.md). Los detalles de puesta en escena son propuestas para probar con subtítulos antes de grabar. La [versión jugable R2d](CHAPTER1_IMPLEMENTATION.md) todavía sigue el guion anterior.
 
-**Objetivo de la primera partida** · Que el jugador pueda contar por qué volvió Brian, qué investigaban sus padres y qué oyó para pensar que la señal lo conoce. Debería poder sostener esa interpretación incluso si pasó de largo todas las pistas opcionales.
+## Qué pasó y qué cree Brian
 
-## 1. Resolver la continuidad antes de grabar
+A los diecinueve años, Brian se fue a estudiar. Sus padres interceptaron las cartas de Elena y falsificaron el rechazo en nombre de su hijo. Brian nunca supo del embarazo. Tras la muerte de Elena, Mara, de diecisiete años, encontró la respuesta firmada y la foto del río. Llegó el viernes a casa de sus abuelos. El sábado descubrió el engaño en la carpeta de garantías. Siguió culpando a Brian por no haber averiguado qué pasó.
 
-| Punto | Situación inicial | Decisión propuesta |
+Mara mató a sus abuelos durante la pelea. Herida por el vidrio, se encerró en el laboratorio y preparó los mensajes antes de morir. Horas después, Brian vuelve convencido de que puede rescatar a una mujer de un agresor. La urgencia se sostiene con la actuación y el recorrido. No hay un agresor suelto, una cuenta regresiva ni un rescate que dependa de la velocidad del jugador.
+
+El jugador debe poder reconstruir **quién falsificó la respuesta**, **por qué Brian ignoraba que tenía una hija** y **cómo Mara pudo atraerlo cuando ya estaba muerta**. Dejar espacio para que juzgue la acusación de Mara. Evitar presentar esa acusación como un hecho probado.
+
+## Decisiones de adaptación propuestas
+
+| Diferencia entre las fuentes o el juego y V3 | Solución para el prototipo | Comprobación antes de grabar |
 |---|---|---|
-| Llegada | La mujer pide que Brian vuelva. Se puede saltar la cinemática. | Interrumpir una advertencia y recuperar el motivo del viaje con un pensamiento si se omitió la escena. |
-| Cuaderno | La biblia limita la pista a 88,7 MHz. Brian menciona un dibujo que el jugador no vio. | Eliminar esa referencia de todos los pensamientos. Usar la voz para guiar hacia la foto. Reservar el dibujo físico para la mejora 3. |
-| Sintonía | La transmisión requiere haber leído el cuaderno. | Conservar el requisito durante esta entrega. Preparar una reacción que funcione sin haber leído nada para la sintonía libre de la mejora 2. |
-| Escaleras | La biblia incluye «Ya no podemos apagarla». El cierre en pantalla pasa directamente a la voz. | Incorporar la nota al acceso y conservar la secuencia actual con sus controles de salida. Escribir ahora la continuación para el sótano y activarla en la mejora 5. |
+| El avisador llama antes de que Brian arregle la luz. Mara desconoce el momento de llegada. | El viejo avisador del taller tiene batería de respaldo para la recepción, memoria y marcado automático. Reenvía el primer pedido al celular y conserva los mensajes diferidos que llegan por la radio. El fusible alimenta el sonido de la casa. Mostrar el cable, el testigo de batería y mensajes pendientes. | Alguien que llegue tarde o salga al patio debe poder explicar por qué aún oye la voz. Probar el indicio con la intro omitida. |
+| El transmisor solo envía hacia el futuro. El guion asocia frases con acciones muy precisas. | Separar emisión, recepción y escucha. Mara grabó a ciegas en el subsuelo. La radio común del estudio recibe en 88,7 MHz horas después. El juego escoge cuándo presentar cada mensaje ya recibido. Usar frases que sirvan aunque Brian retroceda o se detenga. | Leer cada línea fuera de su disparador. Quitar respuestas a acciones que Mara no pudo conocer. Ni el dial ni los ruidos de la casa predicen el futuro. |
+| Hoy el estudio está al fondo de la planta baja. La historia lo ubica arriba y la orden 02 sugiere dos entradas. | Mantener la planta actual para 0.2. En H2 subir el estudio, distinto del taller de entrada y del banco de trabajo del subsuelo. Mantener un acceso oculto tras el retrato. Omitir «o entrá por el taller» de 02 mientras el taller solo comunique entrada y cocina. | Probar los dos recorridos al fusible y la vuelta desde el estudio. Ninguna indicación promete otra puerta ni exige trabar la salida. |
+| La voz debe oírse abajo. El relato termina en la radio y el audio 07 es local. | Elegir un parlante cableado desde el estudio para 04 y 06. Hacer de 06 la acusación diferida. Reservar para 07 la cola de la misma sesión conservada en el monitor local del transmisor, con el pulsador trabado y sin filtro. Un chasquido enlaza ambas fuentes. | Comprobar que se entiende el cambio de aparato, incluso en silencio. Reproducir el final una vez y cortar a silencio. Verificar esta solución antes de producir el monitor. |
+| El relato concentra el descubrimiento en el laboratorio. Los audios 05–07 lo distribuyen por varias salas. | Usar ambientes contiguos. Padre en montaje, madre en el umbral, Mara junto al equipo tras la puerta interior. Reunir en el laboratorio las cartas que sacó del taller, el carbónico y la foto de Elena junto al río. | Recorrer ambas direcciones. El taller vacío siembra la pista sin revelar el parentesco. La puerta interior debe tener una apertura comprensible desde afuera. |
 
-Antes de implementar, registrar en la sección del capítulo de la biblia los cambios de guion acordados. Mantener abiertas la identidad de la mujer, la suerte de los padres y la procedencia de la primera advertencia.
+## Orden de descubrimiento
 
-## 2. Escribir el recorrido y distribuir las pistas
+Los números corresponden a la lista de audios. **Teléfono** es el prólogo del relato, anterior a 01. El fragmento telefónico y 01 comparten intérprete y contexto, con textos complementarios. El jugador puede reconocer la voz sin volver a escuchar el mismo párrafo.
 
-| Momento | Qué hace el jugador | Qué aprende por el recorrido principal | Detalle opcional |
-|---|---|---|---|
-| Llegada | Escucha el mensaje y entra. | Una desconocida sabe su nombre y le pidió buscar algo en la casa de sus padres. | En la entrada siguen colgadas las dos llaves de uso diario. |
-| Casa a oscuras | Busca el repuesto y restablece la corriente en la cocina. | Nadie lo recibe. Alguien le dice «No deberías haber vuelto» desde el fondo. | Dos platos servidos y una silla apartada sugieren una interrupción. |
-| Estudio | Examina el cuaderno y prueba 88,7 MHz. | Brian reconoce la letra de ambos padres junto a varias mediciones de la misma señal. | Dos anotaciones con distintas fechas registran la misma hora. |
-| Pasillo | Relaciona la llamada de 88,7 MHz con la foto, desplaza el marco y pulsa el botón. | La voz sabe dónde está la foto familiar. Sus padres ocultaron un acceso en la casa. | Si ya miró la foto, Brian recuerda dónde está. |
-| Escalera | Lee la nota al abrirse el panel y se acerca a los escalones. | Alguien intentó apagar algo sin éxito. Desde abajo lo llaman por su nombre. | Dejar un silencio antes de que se repita la advertencia del estudio. |
-
-Las llaves, los platos y las anotaciones adicionales se pueden examinar en cualquier orden. Ninguno debe habilitar el siguiente paso. Si el jugador llega temprano al estudio, permitir reconocer la letra y consultar otra vez la frecuencia al volver la luz.
-
-### Líneas centrales integradas
-
-El [mensaje del celular](../VOICES.md#mensaje-del-celular) se interrumpe antes de completar la advertencia. Si se omite la cinemática, Brian recuerda el pedido al entrar en la casa (`recap.wav`). Al leer el cuaderno reconoce la letra de ambos padres (`parents.wav`).
-
-La [llamada de 88,7 MHz](../VOICES.md#voz-de-la-radio) menciona la foto de los tres y pide mirar detrás del marco. Para [usar el receptor](CHAPTER1_IMPLEMENTATION.md#radio-del-estudio), Brian todavía debe leer el cuaderno después de la advertencia. Los fragmentos de 88,5 y 89,8 MHz son opcionales y mantienen en secreto la identidad de quien habla. La llamada se oye una sola vez. Hasta mover el marco se puede volver a leer el mensaje en la radio. Comparar los dibujos de las dos fotos es opcional.
-
-**Continuación reservada para el sótano** 
-Reutilizar el audio de llegada hasta el corte. Esta vez la frase termina con «…no me contestes». No identificar a quien habla ni explicar el mecanismo de la señal.
-
-## 3. Dar ayudas según el progreso
-
-Cada objetivo admite dos ayudas. La primera se activa tras 45 segundos de exploración sin avances y la segunda tras otros 45 segundos activos. Las claves corresponden a los [pensamientos de Brian](../VOICES.md#pensamientos-de-brian).
-
-| Objetivo | Primera ayuda | Segunda ayuda |
+| Momento y acción | Qué descubren Brian y el jugador | Qué queda reservado |
 |---|---|---|
-| Encontrar el repuesto | `spare` | `spare_room` (texto del armario, pendiente de grabar) |
-| Instalar el fusible | `power_hint` | `kitchen` |
-| Encontrar el estudio | `sound` | `study` |
-| Investigar la señal | `notes` | `notebook` |
-| Sintonizar | `number` | `frequency_hint` |
-| Encontrar la foto familiar | `photo` o `seen` si ya la examinó | `frame` |
-| Pulsar el botón | `switch` | `button_hint` |
-| Bajar la escalera | `stairs` | `descend` |
+| Teléfono · ver la intro o recuperar el pedido al entrar | Una mujer herida pide ayuda desde la casa de sus padres. Brian se apura por volver. | Nombre, parentesco y hora de emisión. |
+| 01 · instalar el fusible y oír el receptor fijo | Dice que está abajo y que alguien puede volver. Las llaves y la mesa interrumpida refuerzan la urgencia. | No confirmar la presencia de otra persona viva. |
+| 02 · consultar el receptor del estudio | La mujer desalienta pedir ayuda y señala el retrato. Brian vuelve al pasillo, mueve el marco y pulsa el botón. | El cuaderno solo aporta contexto. Evitar cualquier referencia a una lectura previa. |
+| 03 · accionar la grabadora del banco inferior | El padre explica la demora entre los aparatos. La madre recuerda que la visitante encontró unos papeles. | Quién es la chica y qué dicen las cartas. |
+| 04 · seguir el cable hacia montaje | El tono cambia al mencionar los diecisiete años. Vidrio, una estantería y la térmica orientan hacia el fondo. | El personaje puede sospechar. El objetivo y el subtítulo no explican la alusión. |
+| 05 · encontrar a los padres y reproducir la grabadora caída | La pelea, el nombre de Mara, los golpes y el vidrio contradicen el relato de la víctima. Las heridas y el rastro conectan los ambientes. | Evitar nombrar a Mara en la interfaz antes de oír su nombre. La cinta debe permitir entender quién agredió a quién. |
+| Laboratorio · reconocer el cuerpo junto al transmisor y examinar las pruebas | Reconocer a Elena en la foto del río. Confrontar sus cartas originales con el carbónico de la respuesta firmada por Brian. Él sabe que nunca la escribió. Usar la letra ya vista en la casa como corroboración opcional. | La motivación de la trampa se confirma en 06. La investigación debe funcionar aunque se haya omitido toda pista de arriba. |
+| 06 · terminar de examinar las pruebas | La voz abandona el pedido de auxilio. Expresa que mató a los padres, que sabía que estaría muerta y por qué quería hacer volver a Brian. Ajustar «nunca te hiciste cargo» para que se perciba su reproche pese a conocer la falsificación. | El encierro puede sugerirse con el ruido del pestillo. Evitar prometer gas, persecución o una ruta de escape inexistente. |
+| 07 · examinar el equipo junto a Mara | La misma voz, ahora cercana, culmina en «Hola, papá». Último aliento, chasquido, silencio, créditos. | 08 queda fuera del corte base. Solo probarlo como epílogo opcional si se conserva la fuerza del silencio. |
 
-Cambiar de objetivo descarta las ayudas pendientes. La pausa, la inspección de fotos, el primer plano de la radio, los mensajes y las voces suspenden la cuenta.
+## Objetos y ayudas
 
-## 4. Orden de implementación
+- **Arriba.** Conservar la inspección temprana a oscuras. Al iluminar el cuaderno, mostrar una prueba de envío y recepción con horas diferentes y el mismo identificador. Dejar 03:17 como hora del reloj detenido si resulta útil. Retirar la coincidencia imposible entre dos fechas y los dibujos que anticipaban una presencia.
+- **Pasillo y taller.** La foto familiar sigue ocultando el botón. La foto del río en la casa puede mostrar el mismo paisaje que la copia de Elena, sin anticipar su identidad. Reemplazar «Ya no podemos apagarla» por una indicación de servicio del cable al banco. La carpeta de garantías vacía explica de dónde faltan los papeles.
+- **Abajo.** Una pista legible en cada aparato distingue la radio, las dos grabadoras y el monitor. Dar transcripción de las cartas, la firma y el carbónico. Aceptar cualquier orden de inspección dentro del laboratorio. Al comparar, Brian distingue lo que escribió Elena de lo que sus padres firmaron en su nombre.
+- **Ayudas.** Mantener los dos intervalos de 45 segundos activos por objetivo. Guiar hacia el aparato, acceso o prueba que falta. Si ya vio la foto, usar su ubicación. Evitar las pistas de sintonía, los nombres aún desconocidos y las deducciones que el jugador todavía puede hacer por su cuenta.
 
-1. **Guion y continuidad.** Cerrar líneas y condiciones de reproducción. Registrar las decisiones en la biblia y preparar una tabla de voces en [VOICES.md](../VOICES.md).
-2. **Llegada.** En `scripts/menu/intro_cinematic.gd` y `scripts/world/arrival.gd`, distinguir reproducción completa de salto y evitar que se superpongan el mensaje y el pensamiento.
-3. **Recorrido.** En `scripts/world/chapter_one.gd`, reutilizar las interacciones y estados existentes para las pistas ambientales, la lectura del cuaderno y la nota. Actualizar `resources/transmissions/chapter_one_call.tres` junto con su audio.
-4. **Ayudas.** Centralizar la selección de pensamientos por objetivo. Revisar los mensajes al interactuar antes de tiempo para que no adelanten las soluciones.
-5. **Voces y pruebas.** Probar primero con texto, verificar referencias visuales, generar las voces definitivas y cotejar cada WAV con sus subtítulos. Probar de nuevo con sonido y en silencio.
+## Validación narrativa
 
-## 5. Validación y cierre
-
-Los [dos recorridos automáticos](../tests/route_check.gd) comprueban que aparecen la advertencia y la pista del marco, incluso con el audio silenciado. Ambos pasan por el cuaderno. La prueba de comprensión sin audio y la primera partida sin guía siguen pendientes.
-
-- [x] Completar el recorrido directo sin pistas opcionales en la prueba automática del capítulo.
-- [x] Introducción salteada. Se recupera el motivo del viaje una sola vez.
-- [ ] Foto y estudio visitados antes de restaurar la luz. Ninguna frase presupone información que Brian todavía no recibió.
-- [ ] Espera, pausa y avance justo antes de cada ayuda. No se repiten pistas, no se pisan voces y no se escucha una solución obsoleta.
-- [ ] Partida sin audio. Los subtítulos conservan las pistas necesarias para terminar.
-- [x] Repetir las pruebas de pausa, revelación de la radio y salida al menú principal.
-- [ ] Observar una primera partida sin intervenir. Al terminar, preguntar «¿Por qué volvió Brian?», «¿Qué hacían sus padres?» y «¿Qué escuchaste que te hizo pensar eso?». Anotar respuestas y bloqueos sin sugerir interpretaciones.
-
-Registrar resultados en el [checklist del episodio](CHAPTER1_PROGRESS.md). Cerrar la mejora cuando el recorrido sea comprensible sin guía, las respuestas se apoyen en pistas del juego y la identidad de la mujer siga abierta.
+En 0.2, preguntar «¿Por qué viniste?», «¿A quién buscás?» y «¿Cómo supiste dónde bajar?». En 0.5, preguntar «¿Qué pasó antes de que llegaras?», «¿Qué te hizo cambiar de idea?», «¿Cómo llegó la llamada?» y «¿Qué pensó Brian al ver la firma?». Pedir que señalen la prueba en cada caso. Registrar dudas, ayuda recibida, orden de lectura y duración en el [registro de pruebas](CHAPTER1_PROGRESS.md#registro-de-pruebas). Repetir sin audio y con la intro omitida.

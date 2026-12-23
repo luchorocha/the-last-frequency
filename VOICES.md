@@ -1,5 +1,7 @@
 # Voces y generación de audio
 
+**Inventario de R2d.** Los archivos y tiempos de esta primera parte corresponden a la versión jugable. Consultá la [producción V3](#v3) antes de preparar tomas nuevas. El [plan narrativo](docs/CHAPTER1_NARRATIVE_PLAN.md) contiene el desenlace.
+
 El episodio usa el motor local de Qwen3-TTS Studio con `Qwen3-TTS-12Hz-1.7B-Base`, idioma español y clonación con audio y transcripción de referencia. Los perfiles quedan en Studio. El juego solo necesita los WAV y sus archivos de importación.
 
 | Personaje | Perfil local | Pistas |
@@ -65,7 +67,7 @@ El [catálogo](resources/transmissions/chapter_one.tres) suma dos recortes de la
 | Dial | Archivo | Origen y texto |
 | --- | --- | --- |
 | 88,5 MHz | [`name_fragment.wav`](resources/transmissions/name_fragment.wav) | Primeros 0,820 s de `radio_call.wav`. «Brian...» |
-| 89,8 MHz | [`future_echo.wav`](resources/transmissions/future_echo.wav) | De 0,320 a 1,114 s de `thoughts/stairs.wav`. «Nunca supe...» Se reemplazará por la toma del sótano en B2. |
+| 89,8 MHz | [`future_echo.wav`](resources/transmissions/future_echo.wav) | De 0,320 a 1,114 s de `thoughts/stairs.wav`. «Nunca supe...» Recorte de R2d que se retira en R3b. |
 
 Entre estaciones, `filtered_clip` deja pasar solo el comienzo de la toma. La llamada comparte «Brian...» con 88,5 MHz. Los dos fragmentos opcionales ya están filtrados y se oyen a menor volumen cuando la recepción es débil. El recorte debe empezar en el mismo punto que `clip` porque comparte los tiempos de los subtítulos.
 
@@ -82,6 +84,28 @@ El nodo `PhoneVoice` reproduce la voz por separado desde el segundo 9. Los tiemp
 ```sh
 godot --headless --path . -s res://tests/intro_voice_check.gd
 ```
+
+<a id="v3"></a>
+
+## Producción V3 · Pendiente
+
+La [lista de audios](docs/lista-de-audios---la-última-frecuencia-v3.md) contiene los parlamentos de prueba. Los números identifican grabaciones, aunque varias lleguen por la misma frecuencia. El celular precede a 01. Probar primero con texto. No hay tomas V3 verificadas ni tiempos finales asignados.
+
+| Entrega e ID | Fuente y actuación | Adaptación y subtítulos |
+|---|---|---|
+| R3 · Celular y resumen | Voz de la mujer por el avisador telefónico. Brian al omitir la intro. | Sustituir `intro.wav` y `recap.wav`. Pedir que vuelva a ayudar. Evitar repetir 01 entero y eliminar la continuación «no me contestes». |
+| R3 · 01 El llamado | Radio del estudio. Vulnerabilidad y respiración agitada. | Reemplazar `radio_warning.wav`. Situar a la mujer abajo y sugerir un peligro. Preservar el inicio con la ráfaga de encendido. |
+| R3 · 02 La orden | Mismo receptor y voz. Urgencia más directiva. | Sustituir `radio_call.wav`. Conservar la instrucción del retrato. Ajustar la referencia al taller al acceso real. La última frase debe poder leerse completa. |
+| B2 · 03 El cuaderno de audio | Cinta del banco. Padre y madre de Brian, voces diferenciables. | Identificar a los padres desde la perspectiva de Brian. Explicar la demora y mencionar la carpeta. Incluir arrastre de cinta. |
+| B2 · 04 El primer desliz | Radio por parlante cableado. El tono se endurece. | Revisar estantería, térmica y alusión a diecisiete años contra el escenario. Mantener etiqueta neutral. |
+| B2 · 05 La pelea real | Grabadora caída. Los padres y la visitante durante el forcejeo. | Marcar golpes y vidrio en la cinta. El nombre se descubre al oírlo. Distinguir el reproche de la reacción al descubrir la falsificación. |
+| B3 · 06 Se cae la careta | Mensaje diferido por el parlante tras la comparación. | Incorporar la confesión del relato y el propósito de la trampa. Evitar respuestas en vivo y referencias a peligros que el juego no presenta. |
+| B3 · 07 El último aliento | Cola local de la sesión en el transmisor. Voz cercana, sin filtro de radio. | Probar la transición desde 06 antes de grabar. Preservar «Hola, papá», la respiración final, el chasquido y el silencio. |
+| Opcional · 08 Eco residual | Radio del estudio. Susurro. | Fuera de la entrega base. Evaluar solo como variante del epílogo. |
+
+**Reutilización.** Conservar el ambiente del viaje, los sonidos de controles, la estática y el zumbido. Retirar del recorrido `name_fragment`, `future_echo`, las ayudas de sintonía y las antiguas advertencias. Revisar `sound`, `study`, `parents`, `photo`, `seen`, `stairs` y `descend` contra la planta, los objetos y lo que Brian ya sabe. Mantener las pistas de linterna, repuesto y tablero que sigan siendo correctas. La nueva frase del armario continúa pendiente.
+
+**Prueba por toma.** Elegir voces autorizadas para ambos padres. Mantener una sola interpretación reconocible de la mujer en los distintos aparatos. Guardar un original limpio, aplicar el tratamiento por dispositivo y registrar el WAV, importación, fuente, texto, marcas reales y condición de reintento. Comparar con tormenta, silencio y Master silenciado. Validar pausa, corte en la última línea y consulta sin adelantos. Conservar los textos internos de producción fuera de la interfaz.
 
 ## Referencia histórica de Piper
 

@@ -1,6 +1,6 @@
 # Capítulo 1 — estado de implementación
 
-[Seguimiento de las cinco mejoras del episodio 1](CHAPTER1_PROGRESS.md)
+**Base jugable R2d · 23 de diciembre de 2026.** Este documento describe lo que se puede jugar hoy. El [plan de migración a V3](R3_IMPLEMENTATION_PLAN.md) y el [seguimiento del episodio](CHAPTER1_PROGRESS.md) describen los cambios pendientes.
 
 En el menú se oye la lluvia sobre el techo y se ven gotas en las ventanas. Tanto el menú principal como el de pausa usan sonidos distintos para recorrer y confirmar opciones.
 

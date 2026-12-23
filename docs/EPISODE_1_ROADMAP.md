@@ -1,35 +1,43 @@
-# The Last Frequency · Episode 1 implementation plan
+# The Last Frequency · Episode 1 roadmap
 
-**Proposed work for versions 0.2–0.6** · Based on the 0.1 prototype at `8a0d033`, reviewed 18 December 2026. Contains story spoilers. Checkboxes track implementation progress.
+**23 December 2026 · Story V3 · Internal spoilers through the ending.** V3 is the narrative revision. The game still runs the R2d prototype at `10a4cec`. Versions 0.2–0.6 below are delivery milestones. Checked boxes describe work already verified on the prototype.
 
-**First playable goal** — Restore power, find 88.7 MHz by ear or by reading, hear three knocks and breaking glass over the radio, then hear the same sequence in the house. A player with sound muted should recognize the prediction too.
+**Next change — [R3a](R3_IMPLEMENTATION_PLAN.md#r3a).** Reuse the existing transmission IDs to track which messages finished playing. Verify that an interrupted last line can be recovered. Two different messages must work on one fixed frequency. Keep the current chapter playable until the opening, receiver, hints and photo progression switch together in R3b.
 
-**Episode goal** — In an unassisted first playthrough of roughly 20–30 minutes, players can explain why Brian returned, what his parents investigated and how they know the signal anticipated an event. Keep the woman's identity, the parents' fate and the origin of the warning open. Measure the time before adding more puzzles.
+**First playable goal for 0.2.** A distress call brings Brian home. Restore power, hear a plea on the study radio, consult the next message at 88.7 MHz and open the passage behind the portrait. A player who skips the intro, ignores the notebook and plays muted must understand whom Brian hopes to rescue and where to go.
 
-Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior, the [episode checklist](CHAPTER1_PROGRESS.md) for narrative sign-off and playtest evidence, and this document for engineering order. The [story bible](../STORY_BIBLE_LA_ULTIMA_FRECUENCIA.md), [voice guide](../VOICES.md) and [graphics plan](../PERFORMANCE_OPTIMIZATION_PLAN.md) constrain the work.
+**Episode goal for 0.5.** Follow what appears to be a rescue into a reconstruction of the family's last night. By the credits, players can explain the delayed call, the forged reply, who sent the messages and why no rescue was possible. Measure the first unassisted run against the provisional 20–30 minute target before adding puzzles.
 
-## Current handoff · 23 December 2026
+## Which documents to use
 
-**Next step — [R3 · Two discovery routes](#r3).** R2 is complete. The [receiver](#r2d) mixes static, hum and filtered speech and follows each caption cue on the audio clock. Reading the study notebook is still required. Start R3 by reviewing the free-tuning proposal against the story bible and the narrative plan.
+- The [V3 story](la-última-frecuencia-versión-3-0.md) establishes the events. The [V3 audio list](lista-de-audios---la-última-frecuencia-v3.md) supplies IDs 01–08 and draft performances. The [narrative plan](CHAPTER1_NARRATIVE_PLAN.md) reconciles the two. Check proposed staging against both before recording.
+- [Implementation notes](CHAPTER1_IMPLEMENTATION.md) and the [voice inventory](../VOICES.md) describe the running build. The [episode checklist](CHAPTER1_PROGRESS.md) separates completed work and evidence from V3 acceptance. The [graphics plan](../PERFORMANCE_OPTIMIZATION_PLAN.md) still applies.
+- [Foundation](#foundation), [R1–R2d](#radio) and parts of [U1–U3](#release) are the starting point. R2d passed 16 Godot suites on a clean import. Both automated routes read the notebook. Human comprehension, listening and real device checks remain open.
 
-The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
+## What changes in V3
 
-All 16 Godot suites passed from a clean import with R2d. The [dial checks](../tests/radio_check.gd) also passed at 30, 60, 120 and 144 fixed FPS. [Radio audio](../tests/radio_audio_check.gd) checks cue timing and pause in real time with Master audible and muted. [U1 and U2](#release) cover graphics settings and some Android controls. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) distinguishes simulated touches from device testing. Recheck performance against the [Foundation baseline](FOUNDATION_VALIDATION.md) with the current materials and presets.
+| Existing feature or earlier proposal | V3 direction | Owner |
+|---|---|---|
+| Interrupted phone warning and recap | A workshop autodialer relays a plea for help before arrival. Preserve the drive, skip and recap. | R3 |
+| Notebook unlock, 87.5–90.0 dial, fragments and free-tuning proposal | Fixed study receiver at 88.7. Keep the model, close-up, static, hum and timed captions. The notebook becomes optional evidence. | R3 |
+| Station consumed on lock | Complete individual messages at natural playback end. Retry interrupted messages and review completed transcripts. | R3 |
+| Predicted knocks, future Brian and changing clock | Trace a delayed recording from the basement to the study and phone. Broken glass belongs to the earlier struggle on tape 05. | R4, H2, B2 |
+| Blue-ink comparison and passage warning | Retain the frame, button and sliding panel. Connect the river photograph to Elena and the service cable to the lower bench. | R3, R4, H1 |
+| Single-floor house, three-circuit puzzle proposal | Move the study upstairs after the first playable. Keep the fuse and add the local breaker mentioned in 04. | H2, P1 |
+| Stair ending, father's solo tape and unresolved identity | Build the bench, assembly room and laboratory. Follow two tapes, letters and a final recording through credits. | B1–B3 |
 
 ## Delivery order
 
-Each ID is a reviewable change or a small sequence of pull requests. Estimates are planning ranges in **person-days** for one developer familiar with Godot, including tests and a first polish pass. They assume existing art tools and available recording talent. Allow separate time for scheduling actors and testers, obtaining devices and revising the game after playtests. Re-estimate after 0.2.
+| Milestone | Dependency and work | Playable result |
+|---|---|---|
+| [Foundation](#foundation) and [R1–R2d](#radio) | Existing baseline | Current route to the stairs |
+| [0.2 · Distress call](#r3) | R3a–d, then R4 | Phone and messages 01–02 lead to the passage on the existing floor plan |
+| [0.3 · House](#house) | H1 and H2 after R4. H3–H4 can proceed on stable rooms. | Inspectable evidence, upstairs study and a readable route back to the portrait |
+| [0.4 · Power and evidence](#power) | P1–P2 after H1–H2. P3 persists stable state. | Switchable mains, evidence review and resume through the open panel |
+| [0.5 · Basement](#basement) | B1 extends the layout and P1–P3. B2 adds 03–05. B3 completes 06–07. | Full story, credits and replay. 08 is optional. |
+| [0.6 · Controls and release](#release) | Continue U1–U3 on each playable build. U4 after B3. | Keyboard, controller and touch completion on verified packages |
 
-| Milestone | Work and dependencies | Playable result | Estimate |
-|---|---|---|---:|
-| [Foundation](#foundation) | F1–F3. F2 and F3 can proceed independently after F1. | Repeatable checks, credible benchmarks, unchanged chapter | 4–7 |
-| [0.2 · Radio](#radio) | R1–R4 after F3. Prepare temporary station cues for R2. | Two discovery routes, physical receiver and one complete prediction | 7–12 |
-| [0.3 · House](#house) | H1–H4 after R4. Visual work can start after F2. | Inspectable clues, changes on revisits, weather and sound pass | 10–16 |
-| [0.4 · Power and evidence](#power) | P1–P3 after H1 and R4. Prototype the circuit puzzle earlier on paper. | Reversible power puzzle, research log, resumable chapter | 7–12 |
-| [0.5 · Basement](#basement) | B1–B3 after P1. Block out the space once F3 lands. | Walkable finale, father's tape, credits and exit | 8–14 |
-| [0.6 · Controls and release](#release) | U1–U4 build on R1. Start device checks at F1 and verify the full route after B3. | Keyboard, gamepad and touch completion, tuned builds | 9–16 |
-
-Total working estimate **45–77 person-days**. The first decision point is the 0.2 playtest. If players miss the connection between the two sounds, adjust the staging before producing the other anomalies. Keep each milestone playable with the existing ending until B3 replaces it.
+Retire the previous person-day estimate. It assumed a single basement room, fewer performers and no upstairs rebuild. Re-estimate after testing 0.2 and blocking out both staircases. Track recording, art, device access and unassisted playtests separately. Keep a neutral demo boundary at the last finished location until B3.
 
 <a id="foundation"></a>
 
@@ -41,7 +49,7 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 - [x] Add `tools/test.sh` with a configurable Godot executable, explicit suite list, timeouts, nonzero failure status and a separate log for each test. Import the project once in a fresh checkout. Use disposable user data per run, including for captures and benchmarks. On Linux set `XDG_DATA_HOME` before launching Godot. Keep reports outside the disposable directory.
 - [x] Protect direct tool invocations too. Route settings writes for test and capture modes to a temporary config path before the Settings autoload reads or writes. Cover the resets in [graphics_check.gd](../tests/graphics_check.gd) and [capture_graphics.gd](../tools/capture_graphics.gd). P3 covers checkpoint isolation when saves are introduced. Seed a non-default profile, run tools successfully and interrupt a run, then compare the original files byte for byte.
-- [x] Add `.github/workflows/game-checks.yml` for pull requests and pushes to main. Pin the tested Godot 4.8 release, use a clean import, run the [documented suites](../README.md#validation) and publish failure logs. Run `intro_voice_check` in real time and the others at fixed 60 FPS. Fail on script errors even if the process exits successfully. Keep the existing Pages deployment separate.
+- [x] Add `.github/workflows/game-checks.yml` for pull requests and pushes to main. Pin the tested Godot 4.8 release, use a clean import, run the [documented suites](../README.md#validation) and publish failure logs. Run `intro_voice` and `radio_audio` in real time and the others at fixed 60 FPS. Fail on script errors even if the process exits successfully. Keep the existing Pages deployment separate.
 - [x] Audit legacy `phase1_check.gd` separately. Port still-useful controls and persistence cases into current suites. Document obsolete assumptions about the old room and radio. Keep real GPU checks out of headless CI.
 
 **Pass when** a clean checkout passes, a deliberately broken assertion fails the job, and local saves and preferences survive. Record the current unassisted route and a muted run as the gameplay baseline.
@@ -66,7 +74,9 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 <a id="radio"></a>
 
-## 0.2 · Investigate the signal
+## 0.2 · From the receiver prototype to the distress call
+
+These completed checks describe the previous script. R3 replaces the playable dial and story gates. Preserve the verified interaction, rendering and sound behavior that V3 still uses.
 
 ### R1 · Establish controls, sound and caption ownership
 
@@ -84,7 +94,7 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 ### R2 · Build the receiver and station catalog
 
-Keep each step playable and commit it separately. Run `tools/test.sh radio radio_audio foundation chapter_one route` after changes to the dial.
+The R2d catalog contains 88.5, 88.7 and 89.8 MHz. The original 87.9, 88.2 and 89.1 proposals are retired.
 
 - [x] **R2a · Transmission data.** Extend [RadioTransmission](../scripts/interactables/radio_transmission.gd) with an audio clip, caption cues, reception width, dwell time and internal source/payoff notes. Reuse identifier, priority, prerequisites and one-shot behavior. Keep clip references and metadata in `resources/transmissions/`. Reuse the existing WAV in `assets/audio/`. Never expose internal speaker identities or source times in the UI. Migrate [the existing call](../resources/transmissions/chapter_one_call.tres) first. Test that it loads with the same ID, 88.7 MHz, prerequisites, caption and one-shot policy. Keep the dial and chapter progression unchanged. [Foundation checks](../tests/foundation_check.gd) verify the clip, cue order and full transcript.
 
@@ -109,61 +119,44 @@ Keep each step playable and commit it separately. Run `tools/test.sh radio radio
   - [x] After 0.4 s of interference, play only the filtered opening words if available. Keep progression and station history unchanged until the dial locks. Fade on retune, exit and power loss. Stop the old voice before starting a new clip.
   - [x] Advance [captions](../scripts/interactables/radio_voice.gd) with the recording, including when muted. Allow transcript review after the call. Test interruption during warm-up, tuning, filtered speech and the call.
 
-| Dial reading | Proposed content | Source and purpose |
-|---|---|---|
-| 87.5 MHz | Static and low hum | Teach the weak end of the scale |
-| 87.9 MHz | Distant conversation | Fragment of the parents' experiment, indistinct words |
-| 88.2 MHz | Three knocks followed by breaking glass | Early opportunity to hear the complete prediction |
-| 88.5 MHz | A woman whispers Brian's name | Playable excerpt from the incoming call |
-| 88.7 MHz | Clear instruction about the family photo | Playable `radio_call.wav`, advances the chapter |
-| 89.1 MHz | Father's recording | Short excerpt of the later tape, with the same room tone |
-| 89.8 MHz | Brian speaks before he says the line | Playable excerpt from `stairs.wav` until the B2 recording |
-
-Only 88.5, 88.7 and 89.8 MHz have playable clips today. The other rows describe planned content. Use the matching recordings for the R4 prediction and B2 voices.
-
 <a id="r3"></a>
 
-### R3 · Make both discovery routes work
+### R3 · Replace tuning with the distress call
 
-- [ ] Propose the free-tuning change in story bible §9 and the [narrative plan](CHAPTER1_NARRATIVE_PLAN.md). The current notebook gives the answer and unlocks the control. Allow tuning after the first warning with study power. Update the interaction handler, `radio_tuning_unlocked`, [transmission requirements](../resources/transmissions/chapter_one_call.tres) and objective selection together.
-- [ ] If Brian reads first, keep the two handwriting samples and matching 03:17 readings. If he tunes first, let him recognize both parents' marks on the receiver's calibration strip. Use a short alternate thought and caption. Never reference a notebook he has not read. After a successful lock, route hints to the photograph regardless of reading order.
-- [ ] Record a successful call once. Allow the player to review its text or tune for optional fragments later. Do not repeat the revelation or revoke access when the notebook is read late. If the power cuts before a required line finishes, make that line available again.
+Follow the [implementation plan](R3_IMPLEMENTATION_PLAN.md) for file changes, state transitions, test commands and cutover order.
 
-### R4 · Deliver the prediction in the house
+- [ ] **R3a · Message completion.** Add stable IDs, cue validation and a test for loss of power during the final line. Keep R2d playable.
+- [ ] **R3b · Switch the route.** Replace the phone request and recap. Start 01 after fuse repair, play 02 on interaction at the receiver, and require its completion to move the frame. Remove tuning and notebook requirements across resources, state, UI and hints. Replace the old ending with a neutral demo exit.
+- [ ] **R3c · Recover and review.** Preserve pause, restart interrupted messages and offer text review without replay. Prevent stale callbacks after power changes, scene exit and a new game.
+- [ ] **R3d · Exercise both paths.** Walk to the kitchen via hall and workshop. Vary reading order, mute and early inspection independently. Verify the passage unlocks exactly once.
 
-- [ ] Author one recognizable rhythm and one glass break. Reuse the same timing and recordings through a filtered radio mix and later as dry spatial sounds. Track the sequence as `unheard → preview_complete → waiting_for_hall → knocks_played → glass_broken`. Mark each beat only when delivered.
-- [ ] If the player skipped 88.2 or left halfway through it, play the full preview at 88.7 before the photo instruction. Once the required call finishes, arm the real event. On returning through the hall, briefly quiet the storm, play the three knocks at the entrance, then break a visible glass in the kitchen. Leave shards at the source. Give both versions timed, source-specific captions.
-- [ ] Queue the event if speech or inspection is active. If Brian already crossed the trigger, deliver it at the next safe moment on the direct route. Do not require entering the kitchen. Avoid competing thunder, random creaks or a second trigger on backtracking. Give required beats time to finish before the ending.
+<a id="r4"></a>
 
-**0.2 exit test** — Extend [radio checks](../tests/radio_check.gd) and add `prediction_check.gd`. Send actual input events through the 12 steps from 87.5 to 88.7, sweep past it, reverse, close and reopen. Complete both routes with the prediction heard, missed and interrupted. Verify one photo unlock, one matching sequence, persistent shards, no stale hints, and equivalent information with sound muted. Ask a fresh player what they heard twice before explaining the mechanic.
+### R4 · Make the phone call traceable
+
+- [ ] Stage the ordinary receiver, workshop autodialer and cable into the service passage. Prototype backup power and stored messages on the autodialer to explain the pre-fuse phone call and flexible listening time. These are proposed props in the [adaptation notes](CHAPTER1_NARRATIVE_PLAN.md), subject to the first playtest.
+- [ ] Give the player a recognizable link between the phone and 01, such as the same breath and opening address, with a matching caption and caller indication. Preserve separate lines for the request to return and the plea from below. Keep the device markings neutral.
+- [ ] Replace the passage note with a service label for the speaker line. Add a short test entry with separate transmit and receive times in the study. Show an empty warranty folder in the workshop. Defer the explanation of the delay to 03 and the missing documents to the lab.
+- [ ] Review 01–02 in context before final takes. Remove the alternate basement entrance from the proposed line while there is only one opening. Keep the front door usable and silence incidental effects under essential speech.
+
+**0.2 exit test.** Extend `arrival`, `notes`, `reveal`, `radio_audio` and `route`. Skip the intro, cut power during each clip, leave the room, visit the photo early and finish without reading. Verify the fixed scale, equivalent information muted and no future dialogue in review. Ask a fresh player why Brian returned, what the caller wants and how to get downstairs. Record misunderstandings before expanding the house.
 
 <a id="house"></a>
 
-## 0.3 · Let players investigate a changing house
+## 0.3 · Rebuild the house around the evidence
 
 ### H1 · Inspect and return objects
 
-- [ ] Evolve [photo_view.tscn](../scenes/interactables/photo_view.tscn) into a reusable inspector with an isolated preview, bounded zoom, rotation, flip, reset, readable transcript and return. Give each item front/back artwork or a preview mesh, captions and optional discovery callbacks. Manipulate the preview so the world object and collider stay put.
-- [ ] Migrate the family and river photos first. Preserve the blue-ink comparison in either order. After the call, separate flipping the print from confirming *Mover el marco*. Cancel leaves the frame and collision intact. Confirm moves the frame and exposes the button only once.
-- [ ] Add the photograph backs, a childhood drawing and one familiar mark Brian remembers from the house. Use the mark to suggest where to press. Make this association optional. Add an accessible text equivalent for handwriting and marks. Reuse the inspector for the experiment log, fuse label and tape sleeve.
+- [ ] Extend [photo_view.tscn](../scenes/interactables/photo_view.tscn) into an inspector with bounded zoom, rotation, flip, reset, a readable transcript and return. Keep world objects and colliders in place while manipulating the preview. Use the shared interaction controller.
+- [ ] Preserve optional visits to either hall photograph. A matching riverside landmark can later connect the house print with Elena's copy. Remove the impossible figure and blue-ink comparison from artwork, captions and hints together. Only the explicit *Mover el marco* action after 02 moves the portrait.
+- [ ] Support letters, carbon copies, service labels and tape sleeves. Keep both faces readable with large text and motion off. Record discovery only when the relevant face is presented. Cancel and revisit without duplicating progress.
 
-**Pass when** a player can inspect both faces in either order, return, revisit after restoring power and still finish without inspecting the optional objects. Test zoom at both limits, menu interruption, rapid input and leaving the scene mid-inspection.
+### H2 · Separate the study, workshop and basement
 
-### H2 · Stage environmental clues and revisits
-
-Use a small event list keyed by discovery, room entry and visibility. Store event IDs in chapter state. Apply the resulting room state on reload without replaying its sound or animation. Keep one major cue active at a time.
-
-| Place and trigger | World change | Implementation and fallback |
-|---|---|---|
-| Entry before power | Both sets of keys, calendar with interrupted routine, worn family belongings | Keep existing keys. Add a marked appointment without fixing an unresolved story date. |
-| Entry after first warning | Clock starts at 03:17, advances briefly, later returns to 03:17 after the signal | Pivot hands around the center. Inspection text follows the actual reading. Defer changes during inspection. |
-| Kitchen on a return visit | Cold meal for two, displaced chair, cup near the edge, later a broken glass | Move the chair once while out of sight and the destination is clear. Move its collider with it. Keep the glass intact until R4. |
-| Study after tuning | Notes in two hands, worn dial marks and a desk drawer left ajar | Leave a clear approach to the notebook and radio. Keep documents short. |
-| Hall revisited | A different angle reveals existing blue ink on the photographs | Change light or framing while out of view. Preserve both original prints and the evidence in the inspector. |
-| Window during a later storm | A fleeting human-shaped shadow in a flash | Use an exterior branch or coat silhouette, visible for one eligible storm beat. Skip entirely when flashes are disabled. |
-| Optional return to entry | Disconnected phone rings once | Defer until the prediction resolves. Silence it on interaction and suppress it during essential dialogue. |
-
-The channel carries audio. Give each visual anomaly a physical explanation and keep it independent of puzzle completion. Check visibility from the active camera, including the inspection and reveal cameras. Defer a change if a player or door occupies the target space.
+- [ ] Block out an upstairs study and accessible stairs. Keep the workshop shortcut between entry and kitchen. Reserve a separate lower workbench, assembly room and locked lab for B1. Test the entire route in simple geometry before detailing walls.
+- [ ] Change [house_layout.gd](../scripts/world/house_layout.gd), [house_builder.gd](../scripts/world/house_builder.gd), room detection, roof and floor openings, windows, footsteps, lighting, capture poses and last-safe recovery together. Use height to distinguish overlapping X/Z coordinates. Update waypoints, spoken directions and the radio reveal for the new floor.
+- [ ] Keep keys, cold meal, workshop cabinet and stopped clock as physical evidence. Route the phone lead upstairs and the speaker lead through the panel. Preserve grounded signs of the family's absence on revisits. Use lighting and sound to draw attention to existing clues.
+- [ ] Make 01 intelligible at the fuse box after moving the study. Test with the door shut, the camera reveal skipped and Master muted. Use the wired speaker line where needed. Use an explicit receiver prompt for 02 and guide the return to the hall.
 
 ### H3 · Make weather and wear visible
 
@@ -171,86 +164,79 @@ The channel carries audio. Give each visual anomaly a physical explanation and k
 - [ ] Drive crown and grass vertex movement from the pause-aware clock in [storm.gd](../scripts/world/storm.gd). Anchor roots, vary phase across the existing MultiMesh instances and share gust intensity with rain. Expand bounds for maximum sway so trees do not pop at the edge of the view.
 - [ ] Add sparse dust motes inside the flashlight cone. Fade them near walls and in daylight, and stop emission outdoors or when the light is off. Retain the existing beam on Low, use a small particle budget on Medium and combine particles with volumetric fog on High.
 - [ ] Extend `tools/generate_graphics_assets.py` and shared materials for peeling paint, moisture at window bases, scratches near handles and chipped furniture edges. Use a few reusable wear masks or atlases. Keep normal maps, roughness, UV scale, texture compression and batching intact.
-- [ ] Build on the kitchen-to-hall light sequence. Animate fixture emission with actual light energy, relay clicks and a short settling period. Keep moonlight independent of breaker state. Provide a steady transition with reduced flashes. P1 will drive the same functions per circuit.
+- [ ] Build on the kitchen-to-hall light sequence. Animate fixture emission with actual light energy, relay clicks and a short settling period. Keep moonlight independent of breaker state. Provide a steady transition with reduced flashes. P1 separates the lower work lights from the main feed.
 
 ### H4 · Place sounds in rooms
 
 - [ ] Derive the listener's room from the shared layout. Blend short wood-room, brighter kitchen and longer stone-stair/basement reverbs at thresholds. Route spatial effects through room sends. Keep thoughts and essential speech intelligible.
 - [ ] Extend the front door's existing rain mix with a low-pass filter and attenuation based on door angle, room separation and distance. Use known openings for interior paths. Test inside, outside and halfway through the doorway. Avoid filtering the same sound twice.
-- [ ] Add a quiet electrical hum at powered equipment. Schedule a separate floorboard creak from the last room Brian left. Suppress it while the prediction or dialogue is pending. Trigger restrained breathing after a disturbance, then decay to silence. Keep camera motion and breathing audio independently controllable.
-- [ ] Create a brief deliberate silence before the real knocks and the final return signal. Fade weather, creaks, breathing and hum down and back up, preserving user volume ratios. Restore the mix on pause/resume, cancellation, scene change and checkpoint load.
+- [ ] Add a quiet electrical hum at powered equipment. Schedule a separate floorboard creak from the last room Brian left. Suppress it while a recording or dialogue is pending. Trigger restrained breathing after a disturbance, then decay to silence. Keep camera motion and breathing audio independently controllable.
+- [ ] Create a brief deliberate silence before the struggle on tape 05 and after the last breath in 07. Fade weather, creaks, breathing and hum down and back up, preserving user volume ratios. Restore the mix on pause/resume, cancellation, scene change and checkpoint load.
 
-**0.3 exit test** — Add `inspection_check.gd`, extend storm and house checks, and compare fixed captures with each effect toggled. Complete a direct run and a backtracking run. Check for blocked paths, visible furniture jumps, repeated events, clipped captions and stale sounds. Review one headphone run, one speaker run and one muted run. Record real GPU impact per effect.
+**0.3 exit test** — Add `inspection_check.gd`, extend storm, house, route and reveal checks, and compare fixed captures with each effect toggled. Complete a direct run and a backtracking run. Check for blocked paths, visible furniture jumps, repeated events, clipped captions and stale sounds. Review one headphone run, one speaker run and one muted run. Record real GPU impact per effect.
 
 <a id="power"></a>
 
-## 0.4 · Restore power, read the evidence and resume
+## 0.4 · Restore power, collect evidence and resume
 
-### P1 · Make the electrical puzzle reversible
+### P1 · Keep the route recoverable
 
-- [ ] Keep the spare fuse and kitchen cabinet. Installing the fuse powers the board and its labels. Replace the four decorative slots with three named toggles and a two-circuit meter. Give the board its own clear, readable close-up. A third selection explains capacity and preserves the active pair. Always allow switching a circuit off.
-- [ ] Separate `fuse_installed`, active circuits and permanent discoveries. For the first repair, guide the player to the Study feed. The first time it becomes live, play the warning and reveal once. After that, losing power closes the tuner safely. Restoring it resumes access without repeating the warning.
-- [ ] Use the proposed pairings below. Make the choice matter by requiring a switch from Study to Service after discovering the button. Supply a labeled hint at the relay and a power-independent path back to the board. Keep the flashlight, cabinet and front door usable under every combination.
+- [ ] Keep the workshop spare fuse, kitchen board and one main feed for the house, receiver and wired output. The proposed backup powers reception, message storage and automatic dialing. A main outage silences the speaker without losing stored messages or completed discoveries. Make the existing kitchen switch operable after repair. Until P1, simulate outages in tests.
+- [ ] Build and test the wall breaker mentioned in 04 as a local control for the assembly room lights. Place it on the approach in B1. Preserve a visible route and an operable switch in darkness even if the flashlight was missed. Show the state before and after use. Never strand the player behind the panel.
+- [ ] Give the two tape recorders their own power. Test main and local power independently with the frame moved and panel open. Keep the last path back to the kitchen accessible. Remove obsolete three-circuit labels, prompts and test expectations from the design.
 
-| Circuit | What it powers | What remains possible when off |
-|---|---|---|
-| A · Casa | Kitchen, entry, hall, porch and the frame's release relay | Walk, read labels, move the frame, find the button |
-| B · Estudio | Study lighting and receiver | Inspect the desk and review a previously found clue |
-| C · Servicio | Hidden panel motor, stairs and basement equipment | Return up the stairs and correct the board |
+### P2 · Let evidence support the deduction
 
-**Solution** — A+B supplies comfortable exploration and tuning. B+C permits tuning in a dark house. A+C energizes both halves of the hidden release. A failed button press identifies the missing feed. Latch the opening mechanically once the panel clears. Never close it on Brian. If C is off downstairs, show the route back to the board and leave the tape available for a later attempt.
-
-**Test** all eight switch combinations, including rejection of the third active circuit, starting from each valid pair. Cut study power before and after tuning. Restore power after an incomplete call. Toggle feeds after opening the panel. Verify no duplicate warnings, trapped player, lost evidence or inaccessible control.
-
-### P2 · Turn the notebook into an experiment log
-
-- [ ] Create two short entries in distinct handwriting, a failed measurement and a margin correction. Show the corresponding dial scale and repeated 03:17 readings. Let players infer the shared 88.7 mark, with a legible transcript and the current explicit frequency hint as a fallback.
-- [ ] Distinguish a visit in darkness, recognizing handwriting and actually reading the figures. Use light from the study fixture or a deliberately aimed flashlight for the detailed view. Keep tuning available without reading. Preserve discovery after power changes.
-- [ ] Update the hint table for missing circuits, an unpowered receiver, the exposed button and an unpowered tape deck. Use knowledge Brian has actually acquired. Reset the next hint only when the relevant objective changes. Repeated toggle presses must not replay completed thoughts.
-
-**Pass when** one fresh player deduces the dial from the log, a second finds it by experimentation and both can explain who was investigating. Check large text, muted audio and finding the log before the fuse.
+- [ ] Reuse H1 for the optional upstairs log, service label and folder. Maintain separate discoveries for visiting a room, viewing an item and reading its relevant face. The log corroborates delayed reception and never gates the radio.
+- [ ] Prepare required lab evidence IDs for Elena's originals, the forged reply's carbon copy and the river photo. Accept any order. Make the handwriting comparison understandable from the lab evidence alone. In 0.4 validate the logic with fixtures, keeping the actual documents out of the upstairs route.
+- [ ] Review discovered documents and completed messages without changing progress. Key hints to the next missing clue, with two 45-second intervals of active exploration. Test reading before power, late reading, blocked speech and cancellation.
 
 ### P3 · Save stable checkpoints
 
-- [ ] Add a versioned single-slot save under `user://`, separate from settings. Save at safe points after first entry/recap, first warning, successful call with prediction queued, completed knocks, glass break, frame displacement and panel opening. Add basement arrival in B1. Commit only when a cue, inspection or movement sequence has reached a stable boundary.
-- [ ] Store a named safe spawn and facing, flashlight, door state, circuit mask, discoveries, dial, heard station IDs, prediction stage, persistent room changes, hint progress and completion. Exclude live nodes, tweens, audio positions and arbitrary player coordinates. Save a pending required event at a restartable boundary. A loaded game must neither skip the next sound nor play an already completed one.
-- [ ] Write a temporary file, validate it and replace the slot while retaining a last-good backup. Reject impossible combinations and unknown future versions with a readable recovery message. Keep the previous slot until a confirmed new game reaches a valid checkpoint. On completion, mark the run finished and offer a clearly labeled replay option.
-- [ ] Add *Continuar partida* to [main_menu.gd](../scripts/menu/main_menu.gd) for valid unfinished runs. Rebuild the connected scene, apply state before guidance or triggers start, then enable input. Clear pending intro recap, stale focus and modal locks. Handle backgrounding on Android by preserving the latest stable snapshot.
+- [ ] Add a versioned single slot under `user://`, separate from settings. Save after entry and recap, fuse repair, 01, 02, frame displacement and complete panel opening. Extend to the lower landing, 03–06, stable evidence discoveries and completion in B1–B3.
+- [ ] Store named safe spawn, floor and facing, flashlight, doors, power, permanent discoveries, completed message IDs, pending required step, hints and completion. Reconstruct the next eligible action. Never serialize a live node, tween, partially played clip, tuner position or transient camera.
+- [ ] Write and validate a temporary file, replace the slot and retain a last-good backup. Reject impossible combinations and future versions with a readable recovery path. Keep the old slot until a confirmed new game reaches a safe checkpoint.
+- [ ] Add *Continuar partida* in [main_menu.gd](../scripts/menu/main_menu.gd). Restore world state before triggers, recap and input. Handle backgrounding from an inspection or recording by resuming the last stable state. Offer replay after completion.
 
-**0.4 exit test** — Add `circuits_check.gd` and `checkpoint_check.gd`. Round-trip every checkpoint in a fresh process, including a pending prediction, a displaced frame and a dark study. Test a truncated file, interrupted write, obsolete version, absent slot, two successive new games and unchanged settings.
+**0.4 exit test.** Add `power_check.gd` and `checkpoint_check.gd`. Reload each checkpoint in a fresh process. Include an incomplete 02, a late photo inspection, an open panel, a simulated lower light failure, a truncated file, interrupted write, obsolete version and two new games. Keep preferences byte-for-byte intact.
 
 <a id="basement"></a>
 
-## 0.5 · Finish the descent
+## 0.5 · Reconstruct the last night
 
-### B1 · Build the basement in the connected level
+### B1 · Connect the basement
 
-- [ ] Extend the service stairs to a small equipment room. Block out the route with a clear landing, desk, recorder, transmitter, cable runs and return path. Check headroom, slopes, sight lines, interaction reach and shadow leaks before art. Keep the ground shell clear of the descent.
-- [ ] Update the service end wall, perimeter guards, floor and ceiling, layout bounds, height-aware room detection, fall recovery and footstep surfaces together. The current service floor limit is −0.95 m. Test overlapping floors in X/Z using height so the player cannot recover into a room above.
-- [ ] Add a separate basement scene instanced into the same level. Batch fixed equipment and leave tape reels, switches, lamps and the indicator dynamic. Connect C to basement lighting and sound. Add capture poses at the stair turn, room entrance and recorder, plus a safe checkpoint before interacting.
+- [ ] Extend the service stair past the current −0.95 m limit. Replace the stair's `chapter_completed` interaction and demo exit with a walkable landing and checkpoint. Keep the previous menu and quit options at the new demo boundary until the ending ships.
+- [ ] Build the lower bench, passage by the shelves, wall breaker, assembly area, lab threshold and transmitter room in the same connected level. Test headroom, slopes, floors above, solid ground, shadow leaks, fallback guards and the route back to the kitchen.
+- [ ] Place the father in the assembly area and mother at the lab threshold. Use the broken glass, amplifier and trail to connect the scene to tape 05. Reserve the view of Mara and the documents for the lab. Prototype a mechanical emergency release for the door she locked from inside. Show how it works and keep it usable without power.
+- [ ] Place a wired speaker, two identifiable local recorders and the transmitter with a stuck switch. Keep moving parts out of static batching. Add capture and benchmark poses on both staircases and at each device.
 
-**Pass when** the player can descend and return twice with recovery guards disabled, then recover safely from a deliberate fall with them enabled. Check there is no shortcut through the yard, overhead slab, closed panel or outer wall.
+### B2 · Play recordings 03–05 in context
 
-### B2 · Produce the tape and matching fragments
+- [ ] Follow the [audio production table](../VOICES.md#v3). Cast distinct voices for Brian's parents and maintain the caller's voice across phone, radio, tapes and monitor. Record clean performances before applying device effects. Register all active players with [DialogueMixer](../scripts/dialogue_mixer.gd).
+- [ ] At the bench, play local tape 03 on interaction. The parents describe delayed transmission and the visitor's reaction to the paperwork. On the approach to assembly, deliver 04 through the wired speaker. Use 04 to guide the breaker and seed the seventeen-year grievance.
+- [ ] At the parents' bodies, let the player start tape 05. Stage the struggle as an earlier recording. Caption the voices, impacts and breaking glass at their actual cue times. Use the discovery of the recorder and access to its controls as the player action.
+- [ ] Keep 03–05 in order without relying on a single doorway crossing. If Brian walks ahead, retain pending messages and direct him to the missed device. Allow inspection of reachable evidence without playing later cues over earlier ones. Expose the lab release after 05 through a visible clue on the recorder or its case. Confirm the clue in a playtest.
 
-- [ ] Draft a short recording in which the father describes a failed attempt to shut the equipment down. Establish what both parents investigated, leave their fate unresolved and avoid explaining the whole phenomenon. Make the tape playable with one clear action and caption each speaker neutrally.
-- [ ] Prepare a recording list for the father, the interrupted call's continuation, Brian's later line, the alternate direct-tuning thought, power hints and the voice below. The voice guide currently covers Brian and the woman. Choose a distinct authorized voice for the father. Record the full takes first. Derive 87.9, 88.5, 89.1 and 89.8 from the corresponding performances.
-- [ ] Keep radio degradation in the mix. Follow [VOICES.md](../VOICES.md) for offline mono WAV format, loudness, true peak and import metadata. Record actual cue times, subtitles, asset paths, speaker source and replay policy. Listen against storm, static and silence. Keep all essential text available without spoken audio.
+**Implementation across B1–B3.** Extend the R3 message resource with a playback source and caption cues for significant sounds. Bind the lower devices in [house_builder.gd](../scripts/world/house_builder.gd). Route interactions through [chapter_one.gd](../scripts/world/chapter_one.gd) and keep discoveries and completion in [chapter_state.gd](../scripts/world/chapter_state.gd). Keep room triggers separate from playback completion.
 
-### B3 · Move the episode ending downstairs
-
-Propose updating story bible §9 and the episode script before changing the ending. Today the stair interaction ends the chapter with a text card. Preserve the existing warning as a transition and move completion to the last transmission.
-
-| Beat | Presentation | State and interruption handling |
+| Source | If playback is interrupted | Resume rule |
 |---|---|---|
-| Panel opens | Keep «Ya no podemos apagarla» on the panel. | Preserve the note for review. Finish opening before saving. |
-| Stair landing | Call from below, a pause, then «No deberías haber vuelto» from behind Brian. | Trigger once. Keep the stairs playable and show directional captions. |
-| Recorder | Player starts the father's tape. Reels turn, meter moves, room goes quiet. | Pause freezes the sequence. Leaving before completion permits replay. |
-| Original message | Reuse the interrupted phone message and let it finish with «…no me contestes». | Keep this continuation exclusive to the basement, including after skipping the intro. |
-| Return signal | Illuminate *TRANSMITIENDO*. Play Brian's line over the receiver just before he speaks it in the room. | Use the same take as the 89.8 fragment. Keep the speaker label neutral until the match is audible. |
-| Cut and credits | Fade after the response, show credits, then offer menu and quit. | Set completion once. Preserve pause and focus. Allow skipping credits without returning to disabled gameplay. |
+| Local recorders 03 and 05 | Leaving the device cancels the attempt. Main power has no effect. | Keep the recorder usable. Start the incomplete tape again on interaction. |
+| Wired speaker 04 and 06 | Leaving earshot or switching off the main feed preserves the pending ID. | Retry at the next safe moment in range with power. Recheck on room entry, power restoration and inspection close. |
+| Transmitter monitor 07 | Leaving the equipment or cutting its main feed cancels the ending attempt. | Keep the comparison and 06 complete. Allow a fresh interaction once powered. |
 
-**0.5 exit test** — Extend `house_check.gd`, `chapter_one_check.gd` and `ux_regressions_check.gd`. Test full and skipped introductions, arrival without power, tape interruption, resume before the tape, backtracking, pausing at each beat, credits skip, menu return and a new game. Verify captions against real playback and test with no audio.
+### B3 · Reveal the deception and finish
+
+| Required action | Payoff and progression |
+|---|---|
+| Enter the lab and examine Mara at the transmitter | Establish that she died before Brian arrived. Let the player find the original letters, carbon copy and photograph beside her in any order. |
+| Compare the evidence | Brian recognizes Elena and denies writing the reply. Show how his parents forged it. Mark comparison only after the relevant text and photograph were presented. |
+| Finish 05 and the comparison, discover Mara and close the inspector | Start 06 over the wired speaker at the next safe moment. Complete the admission and accusation. Her words were prepared in advance. Keep any latch sound free of irreversible effects. |
+| Inspect the transmitter after 06 | Switch to the local, unfiltered tail 07. The recognition ends with «Hola, papá», breath, click and silence. Protect the last caption. |
+| Finish 07 naturally | Move the final call to `state.finish()` here. Replace the stair card in [chapter_sequences.gd](../scripts/world/chapter_sequences.gd) with credits. Save once and offer replay, menu and quit. Pause and credits skip must preserve focus. 08 is a separate optional epilogue experiment, excluded from the required route and saves. |
+
+**0.5 exit test.** Add `recordings_check.gd` and `ending_check.gd`. Extend `house`, `route`, `chapter_one`, `checkpoint` and `ux_regressions`. Test an early approach, reversed evidence order, missing optional clues, losing the speaker feed, leaving a tape, reloading before 06 and interrupting 07. Check one ending, a clean restart and source-specific captions with sound muted. Ask players to reconstruct what happened before explaining the solution.
 
 <a id="release"></a>
 
@@ -261,7 +247,7 @@ Propose updating story bible §9 and the episode script before changing the endi
 - [x] Share [advanced graphics controls](../scripts/menu/graphics_controls.gd) between the main and pause menus. Persist custom options and reset them by reselecting a preset. [Menu checks](../tests/phase1_check.gd) cover both menus and [graphics checks](../tests/graphics_check.gd) verify the three relief modes.
 - [ ] Reuse one settings panel and binding controller from both main and pause menus. Version the config in [settings.gd](../scripts/settings.gd). Migrate existing version 2 preferences without resetting quality, render scale or VSync. Validate values, show previews and provide per-section resets.
 - [ ] Expose mouse sensitivity and base FOV in [player_camera.gd](../scripts/player/player_camera.gd). Preserve the current defaults of 0.002 and 75°. Apply sprint offsets relative to the selected FOV. Restore that FOV after the receiver reveal. Add stick sensitivity and dead zone. Use frame-rate-independent right-stick look and preserve analog movement magnitude.
-- [ ] Add remapping with conflict resolution, cancel, reset and a guaranteed way back to menus. Update the HUD, tutorials, photos, tuner and board when the active device changes. Map left stick to movement, right stick to look, stick press to sprint, face buttons to interact/cancel/flashlight, shoulders to tune or flip, triggers to zoom and Start to pause. Support focus navigation, hot-plug and disconnect while moving.
+- [ ] Add remapping with conflict resolution, cancel, reset and a guaranteed way back to menus. Update the HUD, tutorials, photos, receiver and recorders when the active device changes. Map left stick to movement, right stick to look, stick press to sprint, face buttons to interact/cancel/flashlight, shoulders to page or flip, triggers to zoom and Start to pause. Support focus navigation, hot-plug and disconnect while moving.
 - [ ] Add independent camera bob/roll, camera shake and lightning intensity controls, including zero flashes. Migrate the existing motion-off preference to reduced effects without silently increasing flashes. Apply the setting to storm, power flicker and reveal sequences. Keep cues readable at zero motion.
 - [ ] Add subtitle size and background opacity previews. Share styles across intro, HUD, receiver, inspector, tape and ending. Repaginate long text at large sizes. Expose Dialogue, Ambience and Effects sliders, with independent mute, sample playback and persisted levels. Include a breathing toggle.
 
@@ -271,11 +257,11 @@ Propose updating story bible §9 and the episode script before changing the endi
 
 - [x] Add the [Android overlay](../scripts/player/mobile_controls.gd) with a left stick, right-side look, interaction and flashlight buttons. Check each input with [simulated touches](../tests/mobile_controls_check.gd).
 - [ ] Add sprint and pause. Verify simultaneous movement, looking and use on a device. Respect safe areas and avoid covering subtitles or the reticle.
-- [x] Hide exploration controls during close-ups. Drag the receiver knob or scale with one finger and tap **Cerrar** to return. [Radio checks](../tests/radio_check.gd) simulate cancellation and a second finger.
-- [ ] Add drag rotation, pinch zoom, flip, confirm and return for inspections. Add precise ±0.1 MHz buttons to the receiver. Make circuit toggles, tape controls, skip, credits and menus tappable. Route gestures through R1 actions. Suppress duplicate emulated mouse actions.
+- [x] Hide exploration controls during close-ups. R2d supported dragging the dial and tapping **Cerrar**. [Radio checks](../tests/radio_check.gd) simulate cancellation and a second finger.
+- [ ] Add drag rotation, pinch zoom, flip, confirm and return for inspections. Make the fixed receiver, transcript list, breaker, recorders, comparison, skip, credits and menus tappable. Route gestures through R1 actions. Suppress duplicate emulated mouse actions.
 - [ ] Release all held actions on touch cancellation, focus loss, device changes and backgrounding. Android Back dismisses the current modal or opens pause. On resume, restore focus and the current input layer without a jump in aim. Keep hardware keyboard and controller usable on phones.
 
-**Pass when** a tester can go from fresh install to credits using only touch. Hold movement while looking, use the door, retune both ways, cancel the frame, change circuits, suspend during a sequence and return to the menu. Test at least two screen shapes, including a cutout.
+**Pass when** a tester can go from fresh install to credits using only touch. Hold movement while looking, use the door, consult both messages, cancel the frame, use the breaker, suspend during a sequence and return to the menu. Test at least two screen shapes, including a cutout.
 
 ### U3 · Tune graphics and verify package identity
 
@@ -289,32 +275,30 @@ Propose updating story bible §9 and the episode script before changing the endi
 
 - [ ] Add the new suites to F1 as each feature lands. Use the existing audio teardown helper in headless scripts. Check live rendering and audio separately. Keep timing-sensitive dialogue tests in real time.
 - [ ] Run `./build.sh --all --debug`, then release exports on a configured machine with local signing. Launch each exported build from outside the source tree. Check offline assets, menu, intro/skip, save and resume, the final transmission, credits and quit. Record OS, hardware, version and commit for Linux x86-64, Windows x86-64 and Android ARM64.
-- [ ] Update the README controls, validation commands, shipping features and next milestones. Refresh episode implementation notes, voice inventory, agreed story changes and progress checklist. Align any public landing-page claims with shipped behavior and run `node --test tests/landing_page_check.mjs`. Keep distribution a separate decision.
+- [ ] Update the README controls, validation commands, shipping features and next milestones. Refresh episode implementation notes, voice inventory, agreed story changes and progress checklist. Update public references to tuning, the shortwave receiver and the notebook in the landing page and development notes when the playable build changes. Keep the web dial clearly labeled as a demo if retained. Review for spoilers and run `node --test tests/landing_page_check.mjs`. Keep distribution a separate decision.
 
 ## Verification and handoff
 
-### Test matrix
+Run [the test runner](../tools/test.sh) after each playable change and register new suites when they exist. Preserve the old [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas). Passing R2d checks establish a baseline only.
 
-Use at least these journeys. Repeat each affected journey after fixing a progression issue. A script that assigns the target frequency directly can test state transitions, but also exercise the actual controls.
-
-| Run | Choices and interruptions | Evidence to collect |
+| Journey | Choices and interruptions | Evidence to collect |
 |---|---|---|
-| A · First play | Watch intro, read notebook, tune directly, skip optional props | No external help, prediction plays in order, time to credits and hints used |
-| B · Curious player | Skip intro, examine both photos early, tune before reading, revisit yard | One recap, correct alternate thought, optional clues remain available |
-| C · Disruptions | Interrupt preview, reverse dial, sprint into hall, pause during knocks, reload | No missing glass, duplicate event, locked camera or stalled objective |
-| D · Power | Try every pair, cut study power after lock, return upstairs from a dark basement | Open passage stays safe, board reachable, no repeated warning |
-| E · Accessibility | Mute audio, maximize text, turn off motion and flashes, remap interaction | Every required clue is legible and every prompt matches its action |
-| F · Devices | Controller disconnect, phone background/resume, fresh install and upgrade | No stuck actions, lost save or keyboard-only screen |
-| G · Completion | Skip credits, return to menu, restart, play a second time | No inherited flags, voices, pending recap or leftover UI |
+| A · First play | Full intro, hall, no optional clues | Motive, successful rescue setup, time to passage and credits, hints used |
+| B · Curious player | Skip intro, workshop shortcut, early study and portrait, return to yard | One recap, no premature transcript, reversible inspection, same destination |
+| C · Interruptions | Cut 01, last phrase of 02, rush past 04, leave tape 05, reload before 06 and during 07 | Correct retry, no stale captions, stuck camera or duplicate completion |
+| D · Evidence | Inspect the lab in different orders, only read the notebook afterward or omit it | Identify the forged reply and the sender from required evidence alone |
+| E · Accessibility | Mute audio, maximize text, disable motion and flashes, remap interaction | Distinguish phone, radio, cassette and monitor by captions and visual cues |
+| F · Devices | Disconnect controller, background phone, resume and upgrade | No stuck actions, lost settings, lost checkpoint or keyboard-only screen |
+| G · Completion | Skip credits, return to menu and replay | Fresh state, no recordings, old messages or pending cues inherited |
 
 ### Performance and visual review
 
-1. Use [graphics_poses.gd](../tools/graphics_poses.gd) and the capture tool with four separate output folders for default, `--powered`, `--arrival` and `--arrival --powered`. Capture flashlight off/on at Low, Medium and High. Add close-ups of the dial, photos, glass, board and basement. Keep seed, storm phase, camera, brightness and resolution fixed for comparisons.
-2. Compare with the F2 baseline on the same adapter. Investigate a repeatable increase above 5% in median p95 frame time across three runs on unchanged poses. Treat that percentage as a proposed review threshold. Report new locations separately. Inspect dark routes for navigation, wet surfaces for glare and light leaks, and shadows for lost clues.
-3. If effects exceed the budget, reduce dust, wind detail, reflection updates and decorative lights first. Retest after each change. Keep core reception, captions, interaction feedback and the prediction on every preset.
+1. Use [graphics_poses.gd](../tools/graphics_poses.gd) and the capture tool for default, `--powered`, `--arrival` and `--arrival --powered`. Compare flashlight off/on at Low, Medium and High with fixed seed, storm phase, brightness and resolution. Add the upstairs landing, receiver, documents, breaker, recorders and lab.
+2. Compare unchanged poses with the F2 baseline on the same adapter. Investigate repeatable increases above 5% in median p95 frame time across three runs as a proposed threshold. Report new locations separately. Check dark routes, glare on paper, shadow leaks between floors and readability at low settings.
+3. Reduce decorative effects first if over budget. Preserve critical lighting, evidence detail, readable captions and intelligible speech on every preset.
 
 ### First-play evidence
 
-Observe a baseline run, another after 0.2 and fresh players after 0.5. For the release candidate, aim for five unassisted first plays across input types, including a muted run. Log build, device, route, minutes, first stall, hints, missed clues and any intervention in the [episode checklist](CHAPTER1_PROGRESS.md). Ask afterward what brought Brian back, what his parents were doing, and which event the player recognized. Avoid suggesting answers.
+Observe an unassisted run at 0.2 and fresh players at 0.5. Use the [narrative questions](CHAPTER1_NARRATIVE_PLAN.md#validación-narrativa) after each run. Log build, device, route, minutes, first stall, hints, missed evidence and intervention in the [checklist](CHAPTER1_PROGRESS.md). Separate human observation, listening, rendering, device and automated evidence.
 
-**Proposed release criteria** — All required journeys finish, no known progression or save-loss defect remains, and at least four of five first-time testers can explain the investigation and recognize the prediction without coaching. Treat a small sample as design feedback. Review any repeated stall even when most players finish. Record unresolved issues and the next change to test.
+**Proposed release criteria.** All required journeys finish with no known progression or save-loss defect. Aim for at least four of five fresh players across input types, including a muted run, to explain the delayed call, forged reply and caller's motive without coaching. Treat repeated misunderstandings as design feedback and retest them.
