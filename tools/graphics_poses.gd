@@ -20,7 +20,9 @@ const POSES := {
 	"flashlight": {"position": Vector3(0.8, 0.1, 1.8), "target": Vector3(-2.5, 1.0, -2.5), "flashlight": true},
 	"chapter_hall": {"position": Vector3(2.15, 0.1, -3.1), "target": Vector3(2.15, 1.2, -7.8), "flashlight": false},
 	"chapter_kitchen": {"position": Vector3(.7, 0.1, -6.9), "target": Vector3(-.9, 1.1, -4.2), "flashlight": false},
-	"chapter_study": {"position": Vector3(1.5, 0.1, -8.3), "target": Vector3(0, 1.0, -10.7), "flashlight": false},
+	"chapter_stairs": {"position": Vector3(2.15, .05, -8.7), "target": Vector3(2.15, 4, -14.4), "flashlight": true},
+	"chapter_dialer": {"position": Vector3(-4.45, .05, -3.4), "target": Vector3(-4.35, 1.3, -4.8), "flashlight": false},
+	"chapter_study": {"position": Vector3(1.5, 3.1, -14.8), "target": Vector3(0, 4.0, -17.2), "flashlight": false},
 	"chapter_service": {"position": Vector3(3.7, 0.1, -6.5), "target": Vector3(6.4, -.3, -6.5), "flashlight": false},
 }
 

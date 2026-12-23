@@ -118,8 +118,9 @@ func _run() -> void:
 		for ix in roundi(area.size.x*5):
 			for iz in roundi(area.size.y*5):
 				var q := area.position + Vector2(ix+.5,iz+.5)*.2
-				var foot := Vector3(q.x,.04,q.y)
-				var top := Vector3(q.x,2.72,q.y)
+				var height := 3.0 if area == Layout.STUDY else 0.0
+				var foot := Vector3(q.x,height+.04,q.y)
+				var top := Vector3(q.x,height+2.72,q.y)
 				for segment in [[foot,foot-Vector3.UP*1.1],[top,top+Vector3.UP*.2]]:
 					var query := PhysicsRayQueryParameters3D.create(segment[0],segment[1],1,[player.get_rid()])
 					if space.intersect_ray(query).is_empty():
@@ -134,6 +135,10 @@ func _run() -> void:
 				var q: Vector2 = area.get_center()+normal*(absf(normal.dot(area.size))/2-.4)+tangent*offset
 				# Every doorway starts closed, including both ends of the workshop.
 				var y := clampf((4.4-q.x)*.4,-.8,0) if area == Layout.SERVICE else 0.0
+				if area == Layout.STUDY:
+					if normal == Vector2.DOWN and q.x > 1.34:
+						continue # Opening onto stairs
+					y = 3.0
 				sweep.transform = body.transform.translated(Vector3(q.x, y+.03, q.y))
 				if space.cast_motion(sweep)[0] >= 1.0:
 					errors.append("Unsealed edge %s" % q)
@@ -160,10 +165,11 @@ func _run() -> void:
 	var stations := {
 		"Workshop flashlight": Vector3(-4.35,0,-1.3),
 		"Spare fuse": Vector3(-4.35,0,-1.3), "Keys": Vector3(2,0,1),
+		"Autodialer": Vector3(-4.45,0,-3.45), "Warranty folder": Vector3(-3.95,0,-3.5),
 		"Clock": Vector3(-1.1,0,1.5), "Dinner": Vector3(.64,0,-5),
 		"KitchenNotebook": Vector3(.64,0,-5),
-		"Fuse box": Vector3(-1.8,0,-6.7), "Research notebook": Vector3(.45,0,-9.2),
-		"HiddenShortwaveRadio": Vector3(.65,0,-9.25),
+		"Fuse box": Vector3(-1.8,0,-6.7), "Research notebook": Vector3(.45,3,-15.7),
+		"HiddenShortwaveRadio": Vector3(.65,3,-15.75),
 		"Family photographs": Vector3(2,0,-5.15), "Brian photograph": Vector3(2,0,-3.65),
 		"Hidden panel": Vector3(2.15,0,-6.5)
 	}
@@ -201,9 +207,11 @@ func _run() -> void:
 	await _walk("move_forward", 62)
 	scene.get_node("StudyDoor").interact(player)
 	await create_timer(.6).timeout
-	await _walk("move_forward", 90)
-	if player.position.z > -8: errors.append("Study unreachable")
-	await _walk("move_backward",190)
+	await _walk("move_forward", 245)
+	if not Layout.in_study(player.position): errors.append("Study unreachable %s" % player.position)
+	if Layout.room_at(player.position) != Layout.STUDY or Layout.room_at(player.position - Vector3.UP * 3).has_area():
+		errors.append("Study detection ignored floor height")
+	await _walk("move_backward",365)
 	if player.position.z < 0: errors.append("Return blocked")
 	hall_door.interact(player)
 	await create_timer(.6).timeout

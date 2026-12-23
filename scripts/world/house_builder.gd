@@ -15,8 +15,11 @@ const MAT_PAPER := preload("res://materials/paper.tres")
 const MAT_STONE := preload("res://materials/stone.tres")
 const WINDOW := preload("res://scenes/environment/window.tscn")
 const HIDDEN_RADIO_SCENE = preload("res://scenes/interactables/radio.tscn")
-const FAMILY_PHOTO := preload("res://assets/photos/family_photo_1.png")
-const BRIAN_PHOTO := preload("res://assets/photos/brian_photo_1.png")
+const FAMILY_PHOTO := preload("res://assets/photos/family_portrait.png")
+const BRIAN_PHOTO := preload("res://assets/photos/brian_river.png")
+const MOISTURE := preload("res://assets/textures/wear_moisture.png")
+const CHIPS := preload("res://assets/textures/wear_chips.png")
+const SCRATCHES := preload("res://assets/textures/wear_scratches.png")
 
 class Handles:
 	var windows: Array[StaticBody3D] = []
@@ -40,6 +43,26 @@ static var _cylinder_cache: Dictionary = {}
 static var _sphere_cache: Dictionary = {}
 static var _box_mesh_cache: Dictionary = {}
 var generated_materials: Dictionary = {}
+var _wear_materials: Dictionary[Texture2D, StandardMaterial3D] = {}
+
+func _wear(parent: Node3D, mask: Texture2D, pos: Vector3, size: Vector2, yaw := 0.0) -> void:
+	if not Engine.is_editor_hint() and not chapter.get_node("/root/Graphics").profile.surface_wear:
+		return
+	if not _wear_materials.has(mask):
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = mask
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.roughness = .64 if mask == MOISTURE else .91
+		_wear_materials[mask] = material
+	var patch := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = size
+	patch.mesh = quad
+	patch.material_override = _wear_materials[mask]
+	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	patch.position = pos
+	patch.rotation.y = yaw
+	parent.add_child(patch)
 
 func build(parent: Node3D) -> Handles:
 	chapter = parent
@@ -81,6 +104,8 @@ func _build_props() -> void:
 	house.family_photographs_body = _add_prop("Family photographs", Vector3(2.88, 1.55, -5.15), "Examinar la foto familiar", "", "photographs_examined")
 	_add_prop("Brian photograph", Vector3(2.88, 1.55, -3.65), "Examinar la foto del río", "", "brian_photo")
 	house.hidden_button_body = _add_prop("Hidden button", Vector3(2.92, 1.55, -5.15), "Presionar el botón", "", "hidden_button")
+	_add_prop("Autodialer", Vector3(-4.47,1.46,-4.82), "Revisar el avisador", "", "dialer")
+	_add_prop("Warranty folder", Vector3(-3.86,.941,-4.7), "Abrir la carpeta de garantías", "", "folder")
 	house.flashlight_body = _add_prop("Workshop flashlight", Layout.CABINET + Vector3(.10, 1.431, 0),
 			"Tomar la linterna", "", "flashlight_found")
 	house.spare_fuse_body = _add_prop("Spare fuse", Layout.CABINET + Vector3(.042, .61, -.37), "Tomar el fusible", "", "fuse_found")
@@ -91,9 +116,9 @@ func _build_props() -> void:
 	house.hidden_radio.position=Layout.DESK + Vector3(.65,.83,-.4)
 	chapter.add_child(house.hidden_radio)
 	house.hidden_panel_body = _add_prop("Hidden panel", Vector3(3.075, 1.05, -6.5), "Examinar el panel", "", "hidden_access_revealed")
-	var note := _add_prop("Passage note", Vector3(3.57, 1.5, -7.18), "Leer la nota", "", "passage_note")
+	var note := _add_prop("Passage note", Vector3(3.57, 1.5, -7.18), "Leer la etiqueta", "", "passage_note")
 	note.rotation.x = PI / 2
-	_add_prop("Basement stair", Vector3(7.1, -0.74, -6.5), "Bajar los últimos escalones", "", "chapter_completed")
+	_add_prop("Basement stair", Vector3(7.1, -0.74, -6.5), "Bajar los últimos escalones", "", "demo_exit")
 	_add_prop("Keys", Vector3(2.95, 1.28, 1.25), "Examinar los llaveros", "Las llaves de los dos. Papá nunca salía sin las suyas.", "keys")
 	_add_prop("Dinner", Layout.TABLE + Vector3.UP*.865, "Examinar la mesa", "Dos platos. El café está frío. Ni siquiera levantaron la mesa.", "dinner")
 	_add_prop("KitchenNotebook", Layout.TABLE + Vector3(.02,.834,-.03), "Leer la lista", "", "kitchen_note")
@@ -142,6 +167,10 @@ func _window_wall(label: String, center: Vector3, outward: Vector3, start: float
 	_box(label + " above", origin + axis * along + Vector3.UP * (top + Layout.HEIGHT) / 2,
 			axis * opening.z + depth + Vector3.UP * (Layout.HEIGHT - top), MAT_WALL)
 	_wall_trim(label, origin + axis * (start + end) / 2, axis * (end - start) + depth)
+	var sill := center - Vector3.UP * opening.y * .5 - outward * .128
+	var yaw := atan2(-outward.x, -outward.z)
+	_wear(chapter, MOISTURE, sill - Vector3.UP * .31, Vector2(opening.z, .62), yaw)
+	_wear(chapter, CHIPS, sill - outward * .002 - Vector3.UP * .16, Vector2(opening.z, .28), yaw)
 	chapter.add_child(window)
 	house.windows.append(window)
 
@@ -210,17 +239,73 @@ func _build_workshop() -> void:
 			Vector3.BACK, kitchen_jamb, Layout.KITCHEN.end.y, .25)
 	_add_practical_light(Vector3(center.x, 2.55, center.y), "other", 3.9)
 
+func _build_upper_floor() -> void:
+	# Build the study shell in floor-local coordinates, including window,
+	# trim and occluders, then move the whole set before static batching.
+	var first := chapter.get_child_count()
+	var room := Layout.STUDY
+	var local := Rect2(room.position - Vector2(0, Layout.UPPER.z), room.size)
+	_slab("Study", local)
+	_wall("Study west", -2.175, local.get_center().y, .25, 4.5)
+	_window_wall("Study", Vector3(Layout.DESK.x, 1.6, local.position.y - .125),
+			Vector3.FORWARD, local.position.x - .25, local.end.x + .25)
+	_wall("Study east", 3.075, local.get_center().y, .25, 4.5)
+	_wall("Study south", -.35, local.end.y + .125, 3.4, .25)
+	for i in range(first, chapter.get_child_count()):
+		var part := chapter.get_child(i) as Node3D
+		part.position += Layout.UPPER
+
+	_box("Upper landing", Vector3(2.15,-.1,-8.4), Vector3(1.6,.2,1.5), MAT_FLOOR)
+	_box("Stair ceiling", Vector3(2.15,5.9,-10.9), Vector3(1.6,.2,6.5), MAT_CEILING)
+	_box("Stair front", Vector3(2.15,4.3,-7.575), Vector3(1.6,3,.15), MAT_WALL)
+	for side in [-1,1]:
+		var x: float = 2.15 + .925 * side
+		_box("Stair wall", Vector3(x,2.9,-10.9), Vector3(.25,5.8,6.5), MAT_WALL)
+		_add_box_visual(chapter, "Banister", Vector3(2.15+.73*side,2.38,-11.65),
+				Vector3(.065,.07,sqrt(34)), MAT_WOOD, Vector3(atan(.6),0,0))
+		for i in 6:
+			_add_box_visual(chapter, "Rail bracket", Vector3(2.15+.765*side,.81+i*.6,-9.15-i),
+					Vector3(.09,.13,.045), MAT_BRASS)
+	# Smooth collision under the individual boards avoids capsule snagging.
+	var slope := StaticBody3D.new()
+	slope.name = "Study flight"
+	slope.position = Vector3(2.15,1.45,-11.65)
+	slope.rotation.x = atan(.6)
+	var col := CollisionShape3D.new()
+	var ramp := BoxShape3D.new()
+	ramp.size = Vector3(1.6,.09,sqrt(34))
+	col.shape = ramp
+	slope.add_child(col)
+	chapter.add_child(slope)
+	for i in 18:
+		var z := -9.15 - (i+.5)*5/18
+		var y := float(i+1)/6
+		_add_box_visual(chapter,"Oak step",Vector3(2.15,y-.09,z),Vector3(1.6,.18,.28),MAT_WOOD)
+		_add_box_visual(chapter,"Step lip",Vector3(2.15,y-.018,z+.14),Vector3(1.6,.036,.04),MAT_OUTDOOR_WOOD)
+	_add_practical_light(Vector3(2.15,5.55,-11.5), "other", 5.8)
+
 func _build_wings() -> void:
 	_slab("Hall",Layout.HALL.grow_side(SIDE_LEFT,.15))
 	_slab("Kitchen",Layout.KITCHEN.grow_side(SIDE_LEFT, .25))
-	_slab("Study",Layout.STUDY.grow_side(SIDE_BOTTOM,.15))
+	_build_upper_floor()
 	_build_workshop()
 	_build_tool_cabinet()
-	_wall("Kitchen back",-1.175,-7.575,4.15,.15)
-	_wall("Study west",-2.175,-9.725,.25,4.15)
-	_window_wall("Study", Vector3(Layout.DESK.x, 1.6, Layout.STUDY.position.y - .125), Vector3.FORWARD,
-			Layout.STUDY.position.x - .25, Layout.STUDY.end.x + .25)
-	_wall("Study east",3.075,-9.425,.25,4.45)
+	_box("Repair bench",Vector3(-4.32,.86,-4.72),Vector3(1.6,.1,.45),MAT_WOOD)
+	for x in [-5.02,-3.62]:
+		_box("Bench leg",Vector3(x,.41,-4.72),Vector3(.1,.82,.33),MAT_WOOD)
+	# Insulated leads disappear into the wall and reappear above the service passage.
+	var cord := _mat(Color(.115,.06,.03),.6)
+	_add_box_visual(chapter,"Receiver lead",Vector3(-4.47,2.08,-4.88),Vector3(.024,.94,.024),cord)
+	_add_box_visual(chapter,"Workshop line",Vector3(-3.88,2.55,-4.88),Vector3(1.2,.024,.024),cord)
+	_add_box_visual(chapter,"Kitchen line",Vector3(-1.07,2.55,-7.47),Vector3(3.95,.024,.024),cord)
+	_add_box_visual(chapter,"Phone riser",Vector3(1.38,3.4,-11.65),Vector3(.024,.024,sqrt(34)),cord,Vector3(atan(.6),0,0))
+	_add_box_visual(chapter,"Study line",Vector3(1.48,4.38,-18.12),Vector3(.024,1.1,.024),cord)
+	_add_box_visual(chapter,"Receiver cable",Vector3(1.02,3.84,-18.12),Vector3(.94,.024,.024),cord)
+	_add_box_visual(chapter,"Speaker line",Vector3(5.34,2.18,-7.15),Vector3(4.4,.028,.028),cord)
+	_add_box_visual(chapter,"Radio lead",Layout.DESK + Vector3(.65,.86,-.68),Vector3(.02,.02,.55),cord)
+	for i in 8:
+		_add_box_visual(chapter,"Cable clamp",Vector3(3.55+.54*i,2.18,-7.16),Vector3(.04,.06,.065),MAT_BRASS)
+	_wall("Kitchen back",-1.175,-7.575,4.35,.15)
 	_doorway("Study",Vector3(Layout.DOOR,0,-7.575),Vector3.RIGHT,.9,2.95)
 	_doorway("Kitchen",Vector3(1.275,0,-4.9),Vector3.BACK,-7.5,-2.5)
 	_window_wall("Hall", Vector3(Layout.HALL.end.x + .125, 2.27, -4.15), Vector3.RIGHT,
@@ -234,15 +319,15 @@ func _build_wings() -> void:
 	# Secondary perimeter behind the exterior masonry.
 	for span: Vector4 in [Vector4(-3.35,1.35,.1,2.6),Vector4(-3.35,-6.6,.1,2.5),
 			Vector4(-4.8,0,3,.1),Vector4(-6.3,-2.65,.1,5.4),Vector4(-4.8,-5.3,3,.1),
-			Vector4(-2.7,-7.85,1.5,.1),Vector4(-2.4,-10,.1,4.4),Vector4(.5,-12,6,.1),
-			Vector4(3.35,-9.7,.1,4.7),Vector4(5.7,-7.55,4.8,.1),Vector4(8,-6.5,.1,2.2),
+			Vector4(-2.7,-7.85,1.5,.1),Vector4(1,-10.9,.1,6.5),Vector4(.5,-18.6,6,.1),
+			Vector4(3.35,-12.9,.1,11.3),Vector4(5.7,-7.55,4.8,.1),Vector4(8,-6.5,.1,2.2),
 			Vector4(5.7,-5.45,4.8,.1),Vector4(3.35,-1.45,.1,8.2)]:
 		var guard := StaticBody3D.new()
 		guard.name = "Perimeter"
-		guard.position = Vector3(span.x,.8,span.y)
+		guard.position = Vector3(span.x,2.5,span.y)
 		var col := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
-		shape.size = Vector3(span.z,4,span.w)
+		shape.size = Vector3(span.z,7.5,span.w)
 		col.shape = shape
 		guard.add_child(col)
 		chapter.add_child(guard)
@@ -258,18 +343,18 @@ func _build_wings() -> void:
 		if seat.z < Layout.TABLE.z and seat.z > -7.5:
 			chair.rotation.y = PI
 		chapter.add_child(chair)
-	_box("Study bookcase",Vector3(-1.86,1,-9.32),Vector3(.38,2,2.25),MAT_WOOD)
+	_box("Study bookcase",Vector3(-1.86,1,-9.32)+Layout.UPPER,Vector3(.38,2,2.25),MAT_WOOD)
 	for shelf in 4:
 		for book in 13:
 			var h := .25 + .03*((book*7+shelf)%5)
-			var pos := Vector3(-1.65,.1+shelf*.47+h*.5,-10.28+book*.155)
+			var pos := Vector3(-1.65,.1+shelf*.47+h*.5,-10.28+book*.155)+Layout.UPPER
 			_add_box_visual(chapter,"Journal",pos,Vector3(.13,h,.12),[MAT_WOOD,MAT_PAPER,MAT_OUTDOOR_WOOD][(book+shelf)%3])
-		_add_box_visual(chapter,"Shelf",Vector3(-1.64,.08+shelf*.47,-9.32),Vector3(.19,.04,2.25),MAT_WOOD)
+		_add_box_visual(chapter,"Shelf",Vector3(-1.64,.08+shelf*.47,-9.32)+Layout.UPPER,Vector3(.19,.04,2.25),MAT_WOOD)
 	for p in [Vector3(-1.8,2.55,-4), Vector3(.1,2.55,-6.4)]:
 		_add_practical_light(p,"kitchen",3.8)
 	_add_practical_light(Vector3(2.15,2.55,-6.4),"hall",3.8)
 	for p in [Vector3(-.7,2.55,-10), Vector3(1.85,2.55,-9)]:
-		_add_practical_light(p,"other",3.8)
+		_add_practical_light(p+Layout.UPPER,"other",3.8)
 	_add_practical_light(Vector3(4.4,2.55,-6.5),"other",4.8)
 
 func _box_mesh(size: Vector3) -> ArrayMesh:
@@ -327,6 +412,34 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 	var shape_size := Vector3(.55,.4,.35)
 	var collider_offset := Vector3.ZERO
 	match key:
+		"dialer":
+			shape_size = Vector3(.72,.45,.22)
+			_add_box_visual(prop, "Enclosure", Vector3.ZERO, shape_size, MAT_METAL)
+			_add_box_visual(prop, "Display", Vector3(-.095,.03,.115), Vector3(.41,.28,.015), _mat(Color(.05,.06,.045)))
+			for i in 8:
+				_add_box_visual(prop, "Speaker grille", Vector3(.21,.15-i*.032,.116),
+						Vector3(.16,.012,.012), _mat(Color(.065,.055,.04)))
+			var label := Label3D.new()
+			label.position = Vector3(-.095,.03,.126)
+			label.pixel_size = .00084
+			label.font_size = 39
+			label.modulate = Color("efc870")
+			label.text = "AVISADOR    /    BAT.\n88,7    ·    MEMORIA\nÚLTIMO   ›   BRIAN"
+			prop.add_child(label)
+			_add_sphere(prop,"Battery",Vector3(.2,-.14,.12),.018,Color.GREEN).material_override = _mat(Color.GREEN,.3,0,Color(.4,1,.3),1.8)
+		"folder":
+			shape_size = Vector3(.4,.045,.29)
+			_add_box_visual(prop, "Card", Vector3.ZERO, shape_size, MAT_PAPER)
+			_add_box_visual(prop, "Band", Vector3(.13,.024,0), Vector3(.015,.005,.29), MAT_WOOD)
+			var label := Label3D.new()
+			label.position = Vector3(-.03,.024,0)
+			label.rotation.x = -PI/2
+			label.pixel_size = .00088
+			label.font_size = 40
+			label.outline_size = 0
+			label.modulate = Color("332716")
+			label.text = "GARANTÍAS"
+			prop.add_child(label)
 		"keys":
 			shape_size = Vector3(.2, .23, .36)
 			_add_box_visual(prop, "Rack", Vector3.ZERO, Vector3(.07,.08,.32), _mat(Color(.24,.13,.06),.8))
@@ -379,7 +492,7 @@ func _add_prop(n: String, p: Vector3, prompt: String, message: String, key: Stri
 			_build_document(prop, "passage_note")
 		"hidden_access_revealed":
 			shape_size=Vector3(.25,2.1,1.4); _build_hidden_panel(prop)
-		"chapter_completed":
+		"demo_exit":
 			shape_size=Vector3(.65,.55,.45)
 			prop.collision_layer=2; prop.collision_mask=0
 			var marker := MeshInstance3D.new(); marker.mesh=UVMeshFactory.make_box(Vector3(.42,.12,.34))
@@ -453,6 +566,7 @@ func _build_fuse(prop: Node3D) -> void:
 func _build_fuse_box(prop: Node3D) -> void:
 	_add_box_visual(prop,"Cabinet",Vector3(-.38,0,0),Vector3(.1,.55,.4),MAT_METAL)
 	_add_box_visual(prop,"DoorInset",Vector3(-.322,0,0),Vector3(.018,.47,.33),MAT_METAL)
+	_wear(prop, SCRATCHES, Vector3(-.312,-.1,.08), Vector2(.16,.16), PI/2)
 	_add_box_visual(prop,"Label",Vector3(-.309,.13,0),Vector3(.006,.1,.19),MAT_PAPER)
 	for i in 4:
 		_add_box_visual(prop,"FuseSlot%d"%i,Vector3(-.305,.015,-.105+float(i)*.07),Vector3(.008,.05,.042),_mat(Color(.12,.14,.13),.75,.2))
@@ -472,10 +586,17 @@ func _build_document(prop: Node3D, key: String) -> void:
 			_add_box_visual(prop,"RightWriting%d"%row,Vector3(.105,.008,-.105+float(row)*.047),Vector3(.145,.002,.004),ink,Vector3(0,0,-.025))
 		_add_box_visual(prop,"FrequencyCircle",Vector3(.11,.01,-.055),Vector3(.05,.002,.028),_mat(Color(.47,.2,.12),.9),Vector3(0,0,.1))
 	else:
-		_add_box_visual(prop,"LooseNote",Vector3(0,0,0),Vector3(.29,.01,.25),paper,Vector3(0,0,-.035))
-		for row in 4:
-			_add_box_visual(prop,"Handwriting%d"%row,Vector3(-.01,.008,-.065+float(row)*.04),Vector3(.19 if row%2==0 else .14,.002,.005),ink,Vector3(0,0,-.05))
-		_add_box_visual(prop,"RedUnderline",Vector3(.015,.01,.036),Vector3(.13,.002,.004),_mat(Color(.4,.17,.12),.9),Vector3(0,0,.04))
+		_add_box_visual(prop,"Service tag",Vector3.ZERO,Vector3(.32,.012,.16),MAT_METAL)
+		_add_box_visual(prop,"Label",Vector3(0,.008,0),Vector3(.3,.008,.14),paper)
+		var text := Label3D.new()
+		text.position = Vector3(0,.014,0)
+		text.rotation.x = -PI / 2
+		text.pixel_size = .00072
+		text.font_size = 34
+		text.outline_size = 0
+		text.modulate = Color("392914")
+		text.text = "PARLANTE AUXILIAR\nBANCO DE TRABAJO"
+		prop.add_child(text)
 
 func _build_hidden_panel(prop: Node3D) -> void:
 	var occluder := OccluderInstance3D.new()
@@ -604,6 +725,7 @@ func _build_kitchen_table() -> void:
 	var table := StaticBody3D.new(); table.name="OldTable"; table.position=Layout.TABLE
 	var wood: Material = MAT_WOOD
 	_add_box_visual(table,"WornTop",Vector3(0,.77,0),Vector3(1.62,.09,1.08),wood)
+	_wear(table, CHIPS, Vector3(.18,.77,.542), Vector2(.93,.09))
 	_add_box_visual(table,"ApronFront",Vector3(0,.68,.47),Vector3(1.43,.13,.07),wood)
 	_add_box_visual(table,"ApronBack",Vector3(0,.68,-.47),Vector3(1.43,.13,.07),wood)
 	for x_side in [-1,1]:
@@ -669,6 +791,7 @@ func _build_study_desk() -> void:
 	var desk := StaticBody3D.new(); desk.name="StudyDesk"; desk.position=Layout.DESK
 	var wood: Material = MAT_WOOD
 	_add_box_visual(desk,"DeskTop",Vector3(0,.78,0),Vector3(2.4,.1,1.5),wood)
+	_wear(desk, CHIPS, Vector3(-.42,.78,.752), Vector2(1.48,.1))
 	_add_box_visual(desk,"FrontApron",Vector3(0,.68,.64),Vector3(2.2,.16,.09),wood)
 	for x_side in [-1,1]:
 		for z_side in [-1,1]:
@@ -676,6 +799,7 @@ func _build_study_desk() -> void:
 	for drawer in 2:
 		var x := -.52+float(drawer)*.55
 		_add_box_visual(desk,"Drawer%d"%drawer,Vector3(x,.67,.696),Vector3(.47,.12,.018),MAT_WOOD)
+		_wear(desk, SCRATCHES, Vector3(x,.67,.707), Vector2(.16,.11))
 		_add_cylinder(desk,"DrawerPull%d"%drawer,Vector3(x,.67,.715),.018,.022,Color(.48,.36,.2),Vector3(PI/2,0,0),0.0,MAT_BRASS)
 	var collision := CollisionShape3D.new(); var shape := BoxShape3D.new(); shape.size=Vector3(2.4,.1,1.5)
 	collision.position=Vector3(0,.78,0); collision.shape=shape; desk.add_child(collision); chapter.add_child(desk)
