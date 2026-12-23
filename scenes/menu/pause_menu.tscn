@@ -258,6 +258,12 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_body_font")
 
+[node name="BreathingToggle" type="CheckButton" parent="Panel/SettingsCenter/SettingsBox/MotionRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_body_font")
+text = "Respiración"
+
 [node name="FpsRow" type="HBoxContainer" parent="Panel/SettingsCenter/SettingsBox"]
 layout_mode = 2
 theme_override_constants/separation = 16
@@ -297,5 +303,6 @@ text = "Volver"
 [connection signal="value_changed" from="Panel/SettingsCenter/SettingsBox/BrightnessRow/BrightnessSlider" to="." method="_on_brightness_changed"]
 [connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/FullscreenRow/FullscreenToggle" to="." method="_on_fullscreen_toggled"]
 [connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/VsyncRow/VsyncToggle" to="." method="_on_vsync_toggled"]
+[connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/MotionRow/BreathingToggle" to="." method="_on_breathing_toggled"]
 [connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/MotionRow/MotionToggle" to="." method="_on_motion_toggled"]
 [connection signal="toggled" from="Panel/SettingsCenter/SettingsBox/FpsRow/FpsToggle" to="." method="_on_fps_toggled"]

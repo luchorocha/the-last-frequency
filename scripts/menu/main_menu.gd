@@ -21,6 +21,7 @@ var sounds := MenuSounds.new()
 @onready var fullscreen_toggle: CheckButton = $ConfigPanel/ConfigBox/FullscreenRow/FullscreenToggle
 @onready var vsync_toggle: CheckButton = $ConfigPanel/ConfigBox/VsyncRow/VsyncToggle
 @onready var motion_toggle: CheckButton = $ConfigPanel/ConfigBox/MotionRow/MotionToggle
+@onready var breathing_toggle: CheckButton = $ConfigPanel/ConfigBox/MotionRow/BreathingToggle
 @onready var fps_toggle: CheckButton = $ConfigPanel/ConfigBox/FpsRow/FpsToggle
 @onready var back_button: Button = $ConfigPanel/ConfigBox/BackButton
 var graphics_controls := preload("res://scripts/menu/graphics_controls.gd").new()
@@ -139,6 +140,7 @@ func _sync_controls_from_settings() -> void:
 	fullscreen_toggle.set_pressed_no_signal(Settings.fullscreen)
 	vsync_toggle.set_pressed_no_signal(Settings.vsync)
 	motion_toggle.set_pressed_no_signal(Settings.camera_motion)
+	breathing_toggle.set_pressed_no_signal(Settings.breathing)
 	fps_toggle.set_pressed_no_signal(Settings.show_fps)
 
 func _render_scale_index(value: float) -> int:
@@ -146,6 +148,9 @@ func _render_scale_index(value: float) -> int:
 		if absf(Settings.RENDER_SCALES[i] - value) < 0.001:
 			return i
 	return 0
+
+func _on_breathing_toggled(toggled_on: bool) -> void:
+	Settings.set_breathing(toggled_on)
 
 func _on_motion_toggled(toggled_on: bool) -> void:
 	Settings.set_camera_motion(toggled_on)

@@ -42,6 +42,7 @@ var quality: String = DEFAULT_QUALITY
 var fullscreen: bool = DEFAULT_FULLSCREEN
 var vsync: bool = DEFAULT_VSYNC
 var camera_motion := true
+var breathing := true
 var show_fps: bool = DEFAULT_SHOW_FPS
 const Profiles = preload("res://scripts/graphics/quality_profiles.gd")
 # Values are profile entries, not indices into the menu.
@@ -141,6 +142,11 @@ func set_camera_motion(value: bool) -> void:
 	_save()
 	changed.emit()
 
+func set_breathing(value: bool) -> void:
+	breathing = value
+	_save()
+	changed.emit()
+
 func set_show_fps(value: bool) -> void:
 	show_fps = value
 	_save()
@@ -171,6 +177,7 @@ func reset_to_defaults() -> void:
 	fullscreen = DEFAULT_FULLSCREEN
 	vsync = DEFAULT_VSYNC
 	camera_motion = true
+	breathing = true
 	show_fps = DEFAULT_SHOW_FPS
 	_refresh_window_sizes()
 	_apply_display()
@@ -214,6 +221,7 @@ func _save() -> void:
 	cfg.set_value(SECTION, "fullscreen", fullscreen)
 	cfg.set_value(SECTION, "vsync", vsync)
 	cfg.set_value(SECTION, "camera_motion", camera_motion)
+	cfg.set_value(SECTION, "breathing", breathing)
 	cfg.set_value(SECTION, "show_fps", show_fps)
 	cfg.set_value(SECTION, "advanced", advanced_overrides)
 	if cfg.save(config_path) != OK:
@@ -237,6 +245,7 @@ func _load() -> void:
 	fullscreen = bool(cfg.get_value(SECTION, "fullscreen", DEFAULT_FULLSCREEN))
 	vsync = bool(cfg.get_value(SECTION, "vsync", DEFAULT_VSYNC))
 	camera_motion = bool(cfg.get_value(SECTION, "camera_motion", true))
+	breathing = bool(cfg.get_value(SECTION, "breathing", true))
 	show_fps = bool(cfg.get_value(SECTION, "show_fps", DEFAULT_SHOW_FPS))
 	advanced_overrides.clear()
 	if version < CONFIG_VERSION or cfg.has_section_key(SECTION, "internal_size"):

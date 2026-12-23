@@ -6,6 +6,13 @@ resource_name = "Dialogue ducking"
 [sub_resource type="AudioEffectAmplify" id="AudioEffectAmplify_effects"]
 resource_name = "Dialogue ducking"
 
+[sub_resource type="AudioEffectReverb" id="RoomVerb"]
+wet = 0.0
+room_size = 0.28
+
+[sub_resource type="AudioEffectLowPassFilter" id="DoorFilter"]
+cutoff_hz = 19000.0
+
 [resource]
 bus/1/name = &"Dialogue"
 bus/1/solo = false
@@ -29,3 +36,11 @@ bus/3/volume_db = 0.0
 bus/3/send = &"Master"
 bus/3/effect/0/effect = SubResource("AudioEffectAmplify_effects")
 bus/3/effect/0/enabled = true
+bus/4/name = &"Room"
+bus/4/send = &"Effects"
+bus/4/effect/0/effect = SubResource("RoomVerb")
+bus/4/effect/0/enabled = true
+bus/5/name = &"OutdoorRain"
+bus/5/send = &"Ambience"
+bus/5/effect/0/effect = SubResource("DoorFilter")
+bus/5/effect/0/enabled = true

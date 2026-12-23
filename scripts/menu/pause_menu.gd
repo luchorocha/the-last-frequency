@@ -20,6 +20,7 @@ var sounds := MenuSounds.new()
 @onready var fullscreen_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/FullscreenRow/FullscreenToggle
 @onready var vsync_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/VsyncRow/VsyncToggle
 @onready var motion_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/MotionRow/MotionToggle
+@onready var breathing_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/MotionRow/BreathingToggle
 @onready var fps_toggle: CheckButton = $Panel/SettingsCenter/SettingsBox/FpsRow/FpsToggle
 var graphics_controls := preload("res://scripts/menu/graphics_controls.gd").new()
 
@@ -50,7 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func show_chapter_end() -> void:
 	chapter_finished = true
-	$Panel/Center/ContentCenter/Box/Title.text = "Fin del capítulo 1"
+	$Panel/Center/ContentCenter/Box/Title.text = "Fin de la demo"
 	continue_button.hide()
 	settings_button.hide()
 	open()
@@ -111,6 +112,7 @@ func _sync_settings_controls() -> void:
 	fullscreen_toggle.set_pressed_no_signal(Settings.fullscreen)
 	vsync_toggle.set_pressed_no_signal(Settings.vsync)
 	motion_toggle.set_pressed_no_signal(Settings.camera_motion)
+	breathing_toggle.set_pressed_no_signal(Settings.breathing)
 	fps_toggle.set_pressed_no_signal(Settings.show_fps)
 
 func _render_scale_index(value: float) -> int:
@@ -155,6 +157,9 @@ func _on_main_menu_pressed() -> void:
 
 func _on_quit_pressed() -> void:
 	SceneTransition.quit_game()
+
+func _on_breathing_toggled(toggled_on: bool) -> void:
+	Settings.set_breathing(toggled_on)
 
 func _on_motion_toggled(toggled_on: bool) -> void:
 	Settings.set_camera_motion(toggled_on)
