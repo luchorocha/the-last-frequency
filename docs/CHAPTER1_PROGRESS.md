@@ -4,7 +4,7 @@ Seguimiento de las cinco mejoras propuestas para el prototipo. Las casillas refl
 
 El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) detalla el orden de trabajo, las dependencias y las pruebas de cada entrega. Incluye también rendimiento, accesibilidad, partidas guardadas y controles para Android.
 
-## Estado actual · 22 de diciembre de 2026
+## Estado actual · 23 de diciembre de 2026
 
 - [x] **Foundation (F1–F3).** Pruebas aisladas, mediciones y separación de responsabilidades del capítulo. [Informe de validación](FOUNDATION_VALIDATION.md).
 - [x] **0.2 · R1.** Controles, audio y ayudas contextuales. Subtítulos centrados al pie de la pantalla en la intro y durante la partida. [Pruebas de pantalla](#registro-de-pruebas).
@@ -12,6 +12,12 @@ El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) de
 - [ ] **Siguiente commit · [R2b](EPISODE_1_ROADMAP.md#r2b).** Cambiar solo la representación del dial. La llamada seguirá entrando de inmediato al llegar a 88,7 MHz. El cuaderno sigue siendo obligatorio hasta R3.
 
 Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren el cuaderno. Queda probar con una persona sin guía, escuchar las voces en contexto y [grabar la pista del armario](../VOICES.md).
+
+### Avances de la versión 0.6
+
+- [x] **U1.** Compartir los ajustes gráficos avanzados entre el menú principal y la pausa. Conservar las preferencias y restablecerlas al volver a elegir un perfil.
+- [x] **U2.** Agregar controles táctiles de movimiento, cámara, interacción y linterna en Android.
+- [ ] **U2.** Completar los controles de carrera, pausa, inspección y sintonía. Probar una partida solo con la pantalla táctil en un dispositivo real.
 
 ## Progreso general
 
@@ -103,6 +109,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-23 | Gráficos y Android | Pasaron las 14 suites de Godot con una importación limpia de `697a99f`. La prueba de Android simula los toques. Queda verificar el APK en un teléfono. | [Controles](../tests/mobile_controls_check.gd) · [Menús](../tests/phase1_check.gd) · [Gráficos](../tests/graphics_check.gd) |
 | 2026-12-22 | Subtítulos | Pasaron las 13 suites tras los cambios de interfaz. Se revisaron la intro, el resumen, la lectura y la llamada. Se comprobó la foto con el subtítulo de la radio en seis resoluciones, de 960 × 540 a 1920 × 1080, incluidas 4:3 y 21:9. | `1cdde84` · `85d68df` · [Notas](../tests/notes_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Intro](../tests/intro_voice_check.gd) |
 | 2026-12-22 | R2a · Llamada de 88,7 MHz | Pasaron las 13 suites tras `71500b4`. Se conservaron el texto completo, la grabación, los requisitos y la reproducción única. Ambos recorridos terminaron en 2821 y 2618 cuadros, sin recuperaciones. | [Datos](../tests/foundation_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Recorridos](../tests/route_check.gd) |
 | 2026-12-22 | Base para R2 | Pasaron las 13 suites de Godot desde una importación limpia de `23f1749`. La intro se probó completa, al omitir durante la locución y al omitir en el primer cuadro. | [Pruebas](../tools/test.sh) · [Intro](../tests/intro_voice_check.gd) |

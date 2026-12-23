@@ -8,13 +8,13 @@
 
 Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior, the [episode checklist](CHAPTER1_PROGRESS.md) for narrative sign-off and playtest evidence, and this document for engineering order. The [story bible](../STORY_BIBLE_LA_ULTIMA_FRECUENCIA.md), [voice guide](../VOICES.md) and [graphics plan](../PERFORMANCE_OPTIMIZATION_PLAN.md) constrain the work.
 
-## Current handoff · 22 December 2026
+## Current handoff · 23 December 2026
 
 **Next commit — [R2b · Integer dial](#r2b).** Foundation F1–F3, R1 and R2a are complete. Change only how the dial stores its position. The notebook still unlocks the tuner and the single 88.7 MHz call starts immediately. Later R2b commits add station selection and dwell. R3 opens the second discovery route and R4 stages the prediction.
 
 The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
 
-All 13 Godot suites passed after the subtitle changes in `1cdde84` and `85d68df`. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) covers the six display sizes checked with a photo open during the radio call. The [Foundation report](FOUNDATION_VALIDATION.md) records the earlier baseline. Recheck performance before release with the current materials and presets.
+All 14 Godot suites passed from a clean import at `697a99f`. [U1 and U2](#release) have partial implementations for graphics settings and Android exploration. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) distinguishes simulated touches from device testing. Recheck performance against the [Foundation baseline](FOUNDATION_VALIDATION.md) with the current materials and presets.
 
 ## Delivery order
 
@@ -244,6 +244,7 @@ Propose updating story bible §9 and the episode script before changing the endi
 
 ### U1 · Share settings and support keyboard and gamepad
 
+- [x] Share [advanced graphics controls](../scripts/menu/graphics_controls.gd) between the main and pause menus. Persist custom options and reset them by reselecting a preset. [Menu checks](../tests/phase1_check.gd) cover both menus and [graphics checks](../tests/graphics_check.gd) verify the three relief modes.
 - [ ] Reuse one settings panel and binding controller from both main and pause menus. Version the config in [settings.gd](../scripts/settings.gd). Migrate existing version 2 preferences without resetting quality, render scale or VSync. Validate values, show previews and provide per-section resets.
 - [ ] Expose mouse sensitivity and base FOV in [player_camera.gd](../scripts/player/player_camera.gd). Preserve the current defaults of 0.002 and 75°. Apply sprint offsets relative to the selected FOV. Restore that FOV after the receiver reveal. Add stick sensitivity and dead zone. Use frame-rate-independent right-stick look and preserve analog movement magnitude.
 - [ ] Add remapping with conflict resolution, cancel, reset and a guaranteed way back to menus. Update the HUD, tutorials, photos, tuner and board when the active device changes. Map left stick to movement, right stick to look, stick press to sprint, face buttons to interact/cancel/flashlight, shoulders to tune or flip, triggers to zoom and Start to pause. Support focus navigation, hot-plug and disconnect while moving.
@@ -254,7 +255,8 @@ Propose updating story bible §9 and the episode script before changing the endi
 
 ### U2 · Make the APK playable with touch alone
 
-- [ ] Add a touch overlay to the player scene. Reserve the left thumb for a radial virtual stick, right-side drag for look, and separate touch targets for sprint, flashlight, contextual interaction and pause. Track touch IDs independently and preserve simultaneous movement, looking and use. Respect safe areas and avoid covering subtitles or the reticle.
+- [x] Add the [Android overlay](../scripts/player/mobile_controls.gd) with a left stick, right-side look, interaction and flashlight buttons. Check each input with [simulated touches](../tests/mobile_controls_check.gd).
+- [ ] Add sprint and pause. Verify simultaneous movement, looking and use on a device. Respect safe areas and avoid covering subtitles or the reticle.
 - [ ] During inspection, replace movement controls with drag rotation, pinch zoom, flip, confirm and return. Give the receiver a draggable knob plus precise ±0.1 MHz buttons. Make circuit toggles, tape controls, skip, credits and menus tappable. Route gestures through R1 actions. Suppress duplicate emulated mouse actions.
 - [ ] Release all held actions on touch cancellation, focus loss, device changes and backgrounding. Android Back dismisses the current modal or opens pause. On resume, restore focus and the current input layer without a jump in aim. Keep hardware keyboard and controller usable on phones.
 

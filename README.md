@@ -86,7 +86,7 @@ tools/test.sh chapter_one house notes reveal route
 tools/test.sh foundation chapter_one route  # Radio data, playback and both routes
 ```
 
-The 13 suites cover arrival, storm, house, chapter progression, notes, UX, the radio
+The 14 suites cover arrival, storm, house, chapter progression, notes, UX, touch controls, the radio
 reveal, graphics, controls and settings (`phase1`), the direct and muted routes,
 benchmark settings, chapter state and the intro. Only `intro_voice` runs in
 real time. The others use a fixed 60 FPS. Each suite must finish within
@@ -158,6 +158,7 @@ To run the deployment manually from GitHub Actions web:
 | Menus | Move with the mouse or arrow keys. Click or press Enter to select. |
 | Opening cinematic | Press Esc, Space, Enter or click to skip. |
 | Exploration | WASD to move, mouse to look, Shift to run. Use E for the object in the crosshair. |
+| Android exploration | Move with the left stick, drag on the right to look, tap USE to interact and LIGHT to toggle the flashlight. |
 | Doors | Point at the leaf and press E to open or close it from either side. |
 | Flashlight | Pick it up in the workshop with E. It starts switched off. Press F to toggle it. |
 | Reading | E opens a note. E, Enter or Esc puts it back. |
@@ -165,6 +166,11 @@ To run the deployment manually from GitHub Actions web:
 | Radio | Space, Enter or Esc skips the first close-up. Tune with A/D or the left/right arrows. Enter or Esc exits the dial. |
 | Pause | Esc pauses exploration or returns from the active menu. |
 | Display | F11 toggles fullscreen and F3 toggles the frame counter. |
+
+The [Android overlay](scripts/player/mobile_controls.gd) covers exploration.
+Touch controls for inspections, the dial, sprint and pause are still pending.
+The [automated check](tests/mobile_controls_check.gd) simulates touches. A full
+playthrough on a phone remains part of [U2](docs/EPISODE_1_ROADMAP.md#release).
 
 ## Structure
 ```
@@ -198,7 +204,8 @@ site/            promotional landing page deployed to GitHub Pages
   fullscreen (persisted to `user://settings.cfg`), plus an F11 fullscreen hotkey
 - Desktop Forward+ rendering with a 1280x720 UI reference canvas. At the
   default 100% scale, 3D follows the actual window render target on resize and
-  fullscreen; optional 75% and 50% scales are explicit performance choices.
+  fullscreen. New profiles start in fullscreen. The window size list adapts
+  to the display. Render scales of 75% and 50% are also available.
 - Low, Medium and High graphics profiles. They scale shadow-map budget,
   antialiasing, anisotropic filtering, SSAO, glow, reflection probes,
   volumetric fog and film grain independently of the window resolution.
