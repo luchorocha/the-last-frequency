@@ -62,7 +62,9 @@ house, open the front door to hear the yard or approach any window to hear
 individual drops. Rain and footsteps soften during speech. Turning off camera
 motion also dims lightning and replaces the page lift with a fade.
 
-After the first warning, read the study notebook to unlock the dial. The
+After the first warning, read the study notebook to unlock the dial. Use the
+receiver on the desk to see its backlit scale and tuning knob up close.
+Turning off camera motion gives you the close-up immediately. The
 [station catalog](resources/transmissions/chapter_one.tres) includes short
 fragments at 88.5 and 89.8 MHz. Stay on a signal for 0.4 seconds to hear it.
 Retuning or closing the dial cancels the wait. The optional fragments leave
@@ -166,13 +168,15 @@ To run the deployment manually from GitHub Actions web:
 | Flashlight | Pick it up in the workshop with E. It starts switched off. Press F to toggle it. |
 | Reading | E opens a note. E, Enter or Esc puts it back. |
 | Photos | Inspect with E. Press E again to put the photo back or move the frame when offered. Esc cancels. |
-| Radio | Space, Enter or Esc skips the first close-up. Tune with A/D or the left/right arrows. Stay on the frequency for 0.4 s. Enter or Esc exits the dial. |
+| Radio | Space, Enter or Esc skips the first warning close-up. Tap A/D or the left/right arrows for 0.1 MHz steps, or hold to scan. Stay on a frequency for 0.4 s. Enter or Esc closes the receiver. |
+| Radio with mouse or touch | Select a mark on the scale or drag along it. Drag the larger knob horizontally for finer control. Choose **Cerrar** to leave. Reopening preserves the frequency. |
 | Pause | Esc pauses exploration or returns from the active menu. |
 | Display | F11 toggles fullscreen and F3 toggles the frame counter. |
 
-The [Android overlay](scripts/player/mobile_controls.gd) covers exploration.
-Touch controls for inspections, the dial, sprint and pause are still pending.
-The [automated check](tests/mobile_controls_check.gd) simulates touches. A full
+The [Android overlay](scripts/player/mobile_controls.gd) hides during close-ups.
+The [exploration](tests/mobile_controls_check.gd) and [radio](tests/radio_check.gd)
+checks simulate touch input. Dedicated ±0.1 MHz buttons, touch controls for
+other inspections, sprint and pause are still pending. A full
 playthrough on a phone remains part of [U2](docs/EPISODE_1_ROADMAP.md#release).
 
 ## Structure
@@ -244,10 +248,9 @@ site/            promotional landing page deployed to GitHub Pages
   vignette/grain layer drawn below the HUD
 
 ## Next milestones
-Foundation, R1, R2a and [R2b](docs/EPISODE_1_ROADMAP.md#r2b) are complete.
+Foundation, R1 and R2a through [R2c](docs/EPISODE_1_ROADMAP.md#r2c) are complete.
 The [episode checklist](docs/CHAPTER1_PROGRESS.md) records validation and open playtests.
 
-1. **R2c** — Let players tune the physical receiver in close-up.
-2. **R2d** — Blend continuous static and speech, and display captions progressively.
-3. **R3** — Let players discover the signal by ear or through the notebook.
-4. **R4** — Make the first radio prediction play out in the house.
+1. **[R2d](docs/EPISODE_1_ROADMAP.md#r2d)** — Blend continuous static and speech, and display captions progressively.
+2. **R3** — Let players discover the signal by ear or through the notebook.
+3. **R4** — Make the first radio prediction play out in the house.

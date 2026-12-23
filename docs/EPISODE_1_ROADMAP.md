@@ -10,11 +10,11 @@ Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior,
 
 ## Current handoff · 23 December 2026
 
-**Next step — [R2c · Physical receiver](#r2c).** R2b is complete. The [chapter catalog](../resources/transmissions/chapter_one.tres) has two optional fragments and one required call. Holding a station for 0.4 s starts playback. Keep the notebook requirement until R3.
+**Next step — [R2d · Continuous reception](#r2d).** The physical receiver supports keyboard, mouse and touch. Use the existing signal strength to mix static and speech from the [chapter catalog](../resources/transmissions/chapter_one.tres). The two optional fragments and the required call still use a 0.4 s wait. Keep the notebook requirement until R3.
 
 The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
 
-All 15 Godot suites passed from a clean import with R2b. The [radio suite](../tests/radio_check.gd) also passed at 30, 60, 120 and 144 fixed FPS. [U1 and U2](#release) have partial implementations for graphics settings and Android exploration. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) distinguishes simulated touches from device testing. Recheck performance against the [Foundation baseline](FOUNDATION_VALIDATION.md) with the current materials and presets.
+All 15 Godot suites passed from a clean import with R2c. The [radio suite](../tests/radio_check.gd) also passed at 30, 60, 120 and 144 fixed FPS. [U1 and U2](#release) cover graphics settings and some Android controls. The [test log](CHAPTER1_PROGRESS.md#registro-de-pruebas) distinguishes simulated touches from device testing. Recheck performance against the [Foundation baseline](FOUNDATION_VALIDATION.md) with the current materials and presets.
 
 ## Delivery order
 
@@ -97,7 +97,13 @@ Keep each step playable and commit it separately. Run `tools/test.sh radio found
 
 <a id="r2c"></a>
 
-- [ ] **R2c · Physical receiver.** Replace the static panel with a close view of [radio.tscn](../scenes/interactables/radio.tscn). Give `TuningKnob` the same `no_batch` group as `ScaleNeedle` so it survives mesh assembly. Drive both parts, the backlit scale, signal meter, readout and captions from the same dial value. Keep the close-up readable with motion disabled. Support a single step, held input with bounded repeat and pointer dragging. Reopening preserves the last frequency.
+- [x] **R2c · Physical receiver.**
+  - [x] Keep `TuningKnob` and `ScaleNeedle` in `no_batch` on the [receiver](../scenes/interactables/radio.tscn). Calibrate the [backlit scale](../assets/textures/radio_scale.svg) for all 26 positions. Turn the knob and move the needle together.
+  - [x] Frame the desk radio with its own camera. Skip the approach when motion is off. Keep the [readout and signal meter](../scenes/interactables/radio_tuner.tscn) above the receiver, controls below it and captions at the bottom.
+  - [x] Support single steps, held input, direct scale selection and horizontal knob dragging. Cancel held input and drags on exit. Restore the player camera, cursor and focus. Reopen at the previous frequency.
+
+<a id="r2d"></a>
+
 - [ ] **R2d · Continuous reception.** In [radio.gd](../scripts/interactables/radio.gd), generate or import a seamless noise loop once. Crossfade static, hum, filtered fragments and clean speech with reception. Keep the existing one-second burst for powering on. Fade on retune, exit and power loss. Stop old clips before starting new ones. Caption audible fragments progressively and provide a visual strength cue throughout.
 
 | Dial reading | Proposed content | Source and purpose |
@@ -110,7 +116,7 @@ Keep each step playable and commit it separately. Run `tools/test.sh radio found
 | 89.1 MHz | Father's recording | Short excerpt of the later tape, with the same room tone |
 | 89.8 MHz | Brian speaks before he says the line | Playable excerpt from `stairs.wav` until the B2 recording |
 
-Only 88.5, 88.7 and 89.8 MHz have playable clips in R2b. The other rows describe planned content. Use the matching recordings for the R4 prediction and B2 voices.
+Only 88.5, 88.7 and 89.8 MHz have playable clips today. The other rows describe planned content. Use the matching recordings for the R4 prediction and B2 voices.
 
 ### R3 · Make both discovery routes work
 
@@ -260,7 +266,8 @@ Propose updating story bible §9 and the episode script before changing the endi
 
 - [x] Add the [Android overlay](../scripts/player/mobile_controls.gd) with a left stick, right-side look, interaction and flashlight buttons. Check each input with [simulated touches](../tests/mobile_controls_check.gd).
 - [ ] Add sprint and pause. Verify simultaneous movement, looking and use on a device. Respect safe areas and avoid covering subtitles or the reticle.
-- [ ] During inspection, replace movement controls with drag rotation, pinch zoom, flip, confirm and return. Give the receiver a draggable knob plus precise ±0.1 MHz buttons. Make circuit toggles, tape controls, skip, credits and menus tappable. Route gestures through R1 actions. Suppress duplicate emulated mouse actions.
+- [x] Hide exploration controls during close-ups. Drag the receiver knob or scale with one finger and tap **Cerrar** to return. [Radio checks](../tests/radio_check.gd) simulate cancellation and a second finger.
+- [ ] Add drag rotation, pinch zoom, flip, confirm and return for inspections. Add precise ±0.1 MHz buttons to the receiver. Make circuit toggles, tape controls, skip, credits and menus tappable. Route gestures through R1 actions. Suppress duplicate emulated mouse actions.
 - [ ] Release all held actions on touch cancellation, focus loss, device changes and backgrounding. Android Back dismisses the current modal or opens pause. On resume, restore focus and the current input layer without a jump in aim. Keep hardware keyboard and controller usable on phones.
 
 **Pass when** a tester can go from fresh install to credits using only touch. Hold movement while looking, use the door, retune both ways, cancel the frame, change circuits, suspend during a sequence and return to the menu. Test at least two screen shapes, including a cutout.

@@ -34,9 +34,13 @@ La lista de compras, el cuaderno del estudio y la nota del pasaje se abren en gr
 
 Instalar el fusible activa la advertencia de la radio cuando se cierra cualquier inspección pendiente. Antes del aviso, Brian reconoce las dos letras en el cuaderno pero no distingue las cifras. Después debe leerlo para ver los dos registros de 88,7 MHz y habilitar el dial.
 
-El [dial](../scripts/interactables/radio_tuner.gd) usa décimas enteras de 875 a 900. A/D o las flechas lo mueven de a 0,1 MHz. Desde 87,5 MHz, doce pasos hacia la derecha llevan a 88,7 MHz. Cuando aparece «SINTONIZANDO…», dejá el dial en esa posición durante 0,4 s para escuchar la señal. Podés seguir de largo y volver.
+La cámara muestra el [receptor del escritorio](../scenes/interactables/radio.tscn) en primer plano. Si desactivás el movimiento de cámara, el encuadre aparece fijo desde el primer cuadro. La aguja y la marca de la perilla giratoria siguen el [dial](../scripts/interactables/radio_tuner.gd), que usa décimas enteras de 875 a 900. La luz de la escala y el medidor responden a la misma señal. Los controles quedan por encima de los subtítulos.
 
-La pausa suspende la espera. Salir del margen de la señal o cerrar el dial con Enter o Esc la cancela. Al reabrirlo, la frecuencia se conserva y la espera empieza de cero.
+- **Teclado.** Cada toque de A/D o de las flechas izquierda y derecha mueve el dial 0,1 MHz. Si mantenés la tecla, después de 0,28 s el dial avanza a razón de diez pasos por segundo. Desde 87,5 MHz, doce pasos hacia la derecha llevan a 88,7 MHz.
+- **Mouse o pantalla táctil.** Elegí una marca en la escala iluminada o arrastrá sobre ella. Para afinar, arrastrá la perilla grande hacia la izquierda o la derecha. Al tomar la perilla se conserva la frecuencia actual.
+- **Salida.** Usá **Cerrar**, Enter o Esc para volver a la vista del jugador. Al reabrir la radio, la frecuencia se conserva y la espera empieza de cero.
+
+Cuando aparece «SINTONIZANDO…», dejá el dial en esa posición durante 0,4 s para escuchar la señal. Podés seguir de largo y volver. La pausa suspende la espera. Salir del margen de la señal o cerrar el dial la cancela.
 
 El [catálogo](../resources/transmissions/chapter_one.tres) contiene dos fragmentos opcionales y la [llamada de 88,7 MHz](../resources/transmissions/chapter_one_call.tres). Los fragmentos de 88,5 y 89,8 MHz dejan el dial abierto y se pueden repetir. Cambiar de frecuencia o salir corta el fragmento y retira el subtítulo. Solo la llamada permite mover la foto.
 
@@ -64,6 +68,6 @@ tools/test.sh
 tools/test.sh arrival house chapter_one notes reveal ux_regressions foundation route
 ```
 
-Para revisar la radio después de cambiar una toma, ejecutá `tools/test.sh radio foundation chapter_one route`. [Radio](../tests/radio_check.gd) verifica los desempates, el barrido, la pausa, la cancelación y la reapertura. [Foundation](../tests/foundation_check.gd) comprueba el recurso, el texto y el orden de los tiempos. [Capítulo](../tests/chapter_one_check.gd) verifica la prioridad de la voz y el subtítulo. [Recorridos](../tests/route_check.gd) prueba los doce pasos del dial con audio y en silencio.
+Para revisar la radio, ejecutá `tools/test.sh radio foundation chapter_one route`. [Radio](../tests/radio_check.gd) verifica la selección, las teclas mantenidas, el arrastre con mouse y toques simulados, la pausa, la cancelación y la reapertura. [Foundation](../tests/foundation_check.gd) comprueba el encuadre, la devolución del control al jugador, el texto y el orden de los tiempos. [Capítulo](../tests/chapter_one_check.gd) verifica la prioridad de la voz y el subtítulo. [Recorridos](../tests/route_check.gd) prueba los doce pasos del dial con audio y en silencio.
 
 Los [resultados de Foundation](FOUNDATION_VALIDATION.md) incluyen la comparación con el prototipo anterior. Queda por validar con una primera partida sin guía si se entienden el motivo del regreso y la investigación de los padres. Registrar tiempos y bloqueos en el checklist.

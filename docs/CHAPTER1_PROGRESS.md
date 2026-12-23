@@ -10,7 +10,8 @@ El [plan de implementación de las versiones 0.2 a 0.6](EPISODE_1_ROADMAP.md) de
 - [x] **0.2 · R1.** Controles, audio y ayudas contextuales. Subtítulos centrados al pie de la pantalla en la intro y durante la partida. [Pruebas de pantalla](#registro-de-pruebas).
 - [x] **0.2 · R2a.** La transmisión de 88,7 MHz incluye el audio y los [tiempos de sus tres fragmentos](../VOICES.md#voz-de-la-radio). El subtítulo se muestra completo.
 - [x] **0.2 · [R2b](EPISODE_1_ROADMAP.md#r2b).** Dial en décimas, tres señales y espera de 0,4 s. Solo 88,7 MHz permite mover el marco.
-- [ ] **Siguiente paso · [R2c](EPISODE_1_ROADMAP.md#r2c).** Usar el receptor físico en primer plano y sincronizar la perilla, la aguja y el indicador. El cuaderno sigue siendo obligatorio hasta R3.
+- [x] **0.2 · [R2c](EPISODE_1_ROADMAP.md#r2c).** Receptor en primer plano, escala iluminada y sintonía con teclado, mouse o pantalla táctil.
+- [ ] **Siguiente paso · [R2d](EPISODE_1_ROADMAP.md#r2d).** Mezclar estática continua y voz según la recepción. Mostrar los subtítulos frase por frase. El cuaderno sigue siendo obligatorio hasta R3.
 
 Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren el cuaderno. Queda probar con una persona sin guía, escuchar las voces en contexto y [grabar la pista del armario](../VOICES.md).
 
@@ -18,7 +19,8 @@ Las dos rutas automáticas pasan por el pasillo o por el taller. Ambas requieren
 
 - [x] **U1.** Compartir los ajustes gráficos avanzados entre el menú principal y la pausa. Conservar las preferencias y restablecerlas al volver a elegir un perfil.
 - [x] **U2.** Agregar controles táctiles de movimiento, cámara, interacción y linterna en Android.
-- [ ] **U2.** Completar los controles de carrera, pausa, inspección y sintonía. Probar una partida solo con la pantalla táctil en un dispositivo real.
+- [x] **U2.** Ocultar los controles de exploración durante los primeros planos. Permitir el arrastre de la perilla y la escala y el cierre táctil del receptor.
+- [ ] **U2.** Agregar botones de ±0,1 MHz y completar los controles de carrera, pausa e inspección. Probar una partida solo con la pantalla táctil en un dispositivo real.
 
 ## Progreso general
 
@@ -58,7 +60,10 @@ Marcá cada tarea al verificarla. Para cerrar una mejora, completá sus tareas, 
   - [x] **Catálogo.** Elegir la estación habilitada más cercana. Desempatar por prioridad y luego por identificador. Ajustar la intensidad según el ancho de recepción de cada señal.
   - [x] **Espera de sintonía.** Comprobar que se puede pasar de largo por 88,7 MHz, volver y escuchar la llamada al permanecer 0,4 s en la señal. Cerrar el dial antes debe cancelar la espera.
 - [x] Sintonizar los [fragmentos opcionales](../VOICES.md#voz-de-la-radio) de 88,5 y 89,8 MHz sin habilitar el movimiento del marco. La toma de 89,8 es provisional.
-- [ ] **R2c.** Acercar la cámara al receptor y sincronizar perilla, aguja, escala e indicador con el dial.
+- [x] **R2c · Receptor físico.**
+  - [x] Sincronizar la perilla y la aguja con las 26 posiciones de la escala. Variar la iluminación y el medidor según la intensidad de la señal.
+  - [x] Encuadrar el receptor del escritorio y reservar espacio para los subtítulos. Con movimiento de cámara desactivado, mostrar el primer plano fijo desde el inicio.
+  - [x] Avanzar de a una décima o mantener la tecla para recorrer la banda. Seleccionar una marca y arrastrar la escala o la perilla con mouse o pantalla táctil. Recuperar la cámara, el cursor y el foco al salir.
 - [ ] **R2d.** Mezclar estática continua, fragmentos de voz y señal limpia según la recepción.
 - [ ] Agregar transmisiones opcionales con pistas sobre los padres y subtítulos que reflejen la recepción.
 - [ ] **R3.** Permitir descubrir 88,7 MHz por experimentación o mediante las notas del estudio.
@@ -111,6 +116,7 @@ En las partidas completas, registrar la duración y dónde hicieron falta ayudas
 
 | Fecha | Mejora o recorrido | Resultado y pendientes | Commit o evidencia |
 |---|---|---|---|
+| 2026-12-23 | R2c · Receptor físico | Pasaron las 15 suites con una importación limpia y la de radio a 30, 60, 120 y 144 FPS. En Vulkan se verificaron las 26 posiciones, el arrastre y el cierre en cinco resoluciones entre 960 × 540 y 1920 × 1080, incluidas 4:3 y 21:9. Los dos recorridos terminaron sin recuperaciones. Los gestos táctiles se simularon. Falta la prueba en un teléfono. | `03306a7` · `46dec2c` · `b518082` · `95b38d8` · `c1423a8` · `1fb20d4` · [Radio](../tests/radio_check.gd) · [Cámara](../tests/foundation_check.gd) |
 | 2026-12-23 | R2b · Sintonía | Pasaron las 15 suites con una importación limpia. La prueba de radio pasó a 30, 60, 120 y 144 FPS. En Vulkan se verificó el barrido hasta 89,8 MHz y la vuelta a 88,7 MHz. Los recorridos a 60 Hz terminaron sin recuperaciones, en 2844 cuadros con audio (47,40 s) y 2641 en silencio (44,02 s). | [Radio](../tests/radio_check.gd) · [Recorridos](../tests/route_check.gd) |
 | 2026-12-23 | Gráficos y Android | Pasaron las 14 suites de Godot con una importación limpia de `697a99f`. La prueba de Android simula los toques. Queda verificar el APK en un teléfono. | [Controles](../tests/mobile_controls_check.gd) · [Menús](../tests/phase1_check.gd) · [Gráficos](../tests/graphics_check.gd) |
 | 2026-12-22 | Subtítulos | Pasaron las 13 suites tras los cambios de interfaz. Se revisaron la intro, el resumen, la lectura y la llamada. Se comprobó la foto con el subtítulo de la radio en seis resoluciones, de 960 × 540 a 1920 × 1080, incluidas 4:3 y 21:9. | `1cdde84` · `85d68df` · [Notas](../tests/notes_check.gd) · [Capítulo](../tests/chapter_one_check.gd) · [Intro](../tests/intro_voice_check.gd) |
