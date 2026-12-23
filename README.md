@@ -62,10 +62,9 @@ house, open the front door to hear the yard or approach any window to hear
 individual drops. Rain and footsteps soften during speech. Turning off camera
 motion also dims lightning and replaces the page lift with a fade.
 
-After the first warning, read the study notebook to unlock the dial. Each
-step toward the station softens the interference. The only tunable
-[call](resources/transmissions/chapter_one_call.tres) plays immediately
-at 88.7 MHz. The HUD shows the full transcript while the voice plays.
+After the first warning, read the study notebook to unlock the dial. The
+[station catalog](resources/transmissions/chapter_one.tres) includes short
+fragments at 88.5 and 89.8 MHz. Only the 88.7 MHz call unlocks the photo. The HUD shows the full transcript while the voice plays.
 The [voice guide](VOICES.md#voz-de-la-radio) lists the three cue times. Run
 `python3 tools/generate_control_audio.py` to regenerate the three control sounds.
 
@@ -83,11 +82,12 @@ log directory. Pull requests and pushes to `main` run the same command.
 tools/test.sh
 tools/test.sh --help
 tools/test.sh chapter_one house notes reveal route
-tools/test.sh foundation chapter_one route  # Radio data, playback and both routes
+tools/test.sh radio foundation chapter_one route  # Radio data, playback and both routes
 ```
 
-The 14 suites cover arrival, storm, house, chapter progression, notes, UX, touch controls, the radio
-reveal, graphics, controls and settings (`phase1`), the direct and muted routes,
+The 15 suites cover arrival, storm, house, chapter progression, notes, UX,
+touch controls, the radio reveal, tuning, graphics, controls and settings
+(`phase1`), the direct and muted routes,
 benchmark settings, chapter state and the intro. Only `intro_voice` runs in
 real time. The others use a fixed 60 FPS. Each suite must finish within
 60 seconds, print a pass result and exit successfully without Godot errors.
@@ -244,7 +244,7 @@ site/            promotional landing page deployed to GitHub Pages
 Foundation, R1 and [R2a](docs/EPISODE_1_ROADMAP.md#r2) are complete.
 The [episode checklist](docs/CHAPTER1_PROGRESS.md) records validation and open playtests.
 
-1. **R2b** — Store dial positions in integer tenths, then add station selection and a short dwell before playback.
+1. **R2b** — Add a short dwell before playback.
 2. **R2c** — Let players tune the physical receiver in close-up.
 3. **R2d** — Blend continuous static and speech, and display captions progressively.
 4. **R3** — Let players discover the signal by ear or through the notebook.

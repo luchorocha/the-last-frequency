@@ -9,7 +9,9 @@ var fuse_found := false
 var first_warning_heard := false
 var study_discovered := false
 var research_note_read := false
-var correct_frequency_found := false
+var heard_stations: Dictionary[StringName, bool] = {}
+var correct_frequency_found: bool:
+	get: return heard_stations.has(&"chapter_one_call")
 var saw_family_photo := false
 var saw_river_photo := false
 var hidden_button_found := false
@@ -62,14 +64,19 @@ func read_notebook() -> bool:
 	research_note_read = true
 	return true
 
-func receive_call(transmission: RadioTransmission) -> bool:
-	if correct_frequency_found:
+func can_receive(transmission: RadioTransmission) -> bool:
+	if transmission.one_shot and heard_stations.has(transmission.identifier):
 		return false
 	var current := flags()
 	for key in transmission.required_flags:
 		if not current.get(key, false):
 			return false
-	correct_frequency_found = true
+	return true
+
+func receive_call(transmission: RadioTransmission) -> bool:
+	if not can_receive(transmission):
+		return false
+	heard_stations[transmission.identifier] = true
 	return true
 
 func inspect_photo(family: bool) -> void:

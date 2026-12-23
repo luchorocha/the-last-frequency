@@ -2,7 +2,7 @@
 # Run from any directory. Pass short suite names to select a subset.
 set -euo pipefail
 
-suites=(arrival storm house chapter_one notes ux_regressions mobile_controls reveal graphics phase1 route benchmark foundation intro_voice)
+suites=(arrival storm house chapter_one notes ux_regressions mobile_controls reveal graphics phase1 radio route benchmark foundation intro_voice)
 if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     echo "Usage: tools/test.sh [suite ...]"
     echo "Suites: ${suites[*]}"

@@ -10,7 +10,7 @@ Use the [implementation notes](CHAPTER1_IMPLEMENTATION.md) for current behavior,
 
 ## Current handoff · 23 December 2026
 
-**Next commit — [R2b · Catalog](#r2b).** The dial now stores integer tenths from 875 to 900. The notebook still unlocks the tuner and the single 88.7 MHz call starts immediately. Add station selection first, then dwell. R3 opens the second discovery route and R4 stages the prediction.
+**Next commit — [R2b · Dwell](#r2b).** The [chapter catalog](../resources/transmissions/chapter_one.tres) has two optional fragments and one required call. Give the player time to sweep past a station. Keep the notebook requirement until R3.
 
 The workshop shortcut, six doors, six windows, expanded note views, PBR imports and first-frame intro skip are covered by the [episode checklist](CHAPTER1_PROGRESS.md). The two automated walkthroughs use different paths through the house. Both read the notebook. Neither substitutes for the unassisted playtest or a listening review. The cabinet hint still needs its [voice take](../VOICES.md).
 
@@ -84,7 +84,7 @@ See the [Foundation validation report](FOUNDATION_VALIDATION.md) for the automat
 
 ### R2 · Build the receiver and station catalog
 
-Keep each step playable and commit it separately. Run `tools/test.sh foundation chapter_one route` after changes to the dial.
+Keep each step playable and commit it separately. Run `tools/test.sh radio foundation chapter_one route` after changes to the dial.
 
 - [x] **R2a · Transmission data.** Extend [RadioTransmission](../scripts/interactables/radio_transmission.gd) with an audio clip, caption cues, reception width, dwell time and internal source/payoff notes. Reuse identifier, priority, prerequisites and one-shot behavior. Keep clip references and metadata in `resources/transmissions/`. Reuse the existing WAV in `assets/audio/`. Never expose internal speaker identities or source times in the UI. Migrate [the existing call](../resources/transmissions/chapter_one_call.tres) first. Test that it loads with the same ID, 88.7 MHz, prerequisites, caption and one-shot policy. Keep the dial and chapter progression unchanged. [Foundation checks](../tests/foundation_check.gd) verify the clip, cue order and full transcript.
 
@@ -92,7 +92,7 @@ Keep each step playable and commit it separately. Run `tools/test.sh foundation 
 
 - [ ] **R2b · Station selection.** Deliver in three commits.
   - [x] **Integer dial.** Store the [tuner](../scripts/interactables/radio_tuner.gd) position as 875–900 in tenths of MHz. Keep the readout and needle in sync. Verify both limits, 12 steps from 87.5 to 88.7, reopening at the last position and restarting at 87.5.
-  - [ ] **Catalog.** Choose the closest eligible station. Break ties by priority, then stable ID. Use each station's `reception_width_mhz` for a smooth strength curve and `tolerance_mhz` for lock eligibility.
+  - [x] **Catalog.** Choose the closest eligible station. Break ties by priority, then stable ID. Use each station's `reception_width_mhz` for a smooth strength curve and `tolerance_mhz` for lock eligibility.
   - [ ] **Dwell.** Start playback after `dwell_seconds` in range, initially 0.4 s for the call. Test sweeping through 88.7 to a higher frequency, reversing and closing the tuner before playback. Update the [route test](../tests/route_check.gd) to wait for the lock in this commit.
 - [ ] **R2c · Physical receiver.** Replace the static panel with a close view of [radio.tscn](../scenes/interactables/radio.tscn). Give `TuningKnob` the same `no_batch` group as `ScaleNeedle` so it survives mesh assembly. Drive both parts, the backlit scale, signal meter, readout and captions from the same dial value. Keep the close-up readable with motion disabled. Support a single step, held input with bounded repeat and pointer dragging. Reopening preserves the last frequency.
 - [ ] **R2d · Continuous reception.** In [radio.gd](../scripts/interactables/radio.gd), generate or import a seamless noise loop once. Crossfade static, hum, filtered fragments and clean speech with reception. Keep the existing one-second burst for powering on. Fade on retune, exit and power loss. Stop old clips before starting new ones. Caption audible fragments progressively and provide a visual strength cue throughout.
@@ -102,10 +102,10 @@ Keep each step playable and commit it separately. Run `tools/test.sh foundation 
 | 87.5 MHz | Static and low hum | Teach the weak end of the scale |
 | 87.9 MHz | Distant conversation | Fragment of the parents' experiment, indistinct words |
 | 88.2 MHz | Three knocks followed by breaking glass | Early opportunity to hear the complete prediction |
-| 88.5 MHz | A woman whispers Brian's name | Fragment of the incoming call, same performance |
-| 88.7 MHz | Clear instruction about the family photo | Existing `radio_call.wav`, advances the chapter |
+| 88.5 MHz | A woman whispers Brian's name | Playable excerpt from the incoming call |
+| 88.7 MHz | Clear instruction about the family photo | Playable `radio_call.wav`, advances the chapter |
 | 89.1 MHz | Father's recording | Short excerpt of the later tape, with the same room tone |
-| 89.8 MHz | Brian speaks before he says the line | Degraded excerpt from a real later line, recognizable in B3 |
+| 89.8 MHz | Brian speaks before he says the line | Playable excerpt from `stairs.wav` until the B2 recording |
 
 These values describe this receiver's scale. Each voice belongs to a real speaker. Prepare temporary takes of the father and Brian now, then reuse the final B2 recordings for the excerpts.
 
@@ -121,7 +121,7 @@ These values describe this receiver's scale. Each voice belongs to a real speake
 - [ ] If the player skipped 88.2 or left halfway through it, play the full preview at 88.7 before the photo instruction. Once the required call finishes, arm the real event. On returning through the hall, briefly quiet the storm, play the three knocks at the entrance, then break a visible glass in the kitchen. Leave shards at the source. Give both versions timed, source-specific captions.
 - [ ] Queue the event if speech or inspection is active. If Brian already crossed the trigger, deliver it at the next safe moment on the direct route. Do not require entering the kitchen. Avoid competing thunder, random creaks or a second trigger on backtracking. Give required beats time to finish before the ending.
 
-**0.2 exit test** — Add `radio_check.gd` and `prediction_check.gd`. Send actual input events through the 12 steps from 87.5 to 88.7, sweep past it, reverse, close and reopen. Complete both routes with the prediction heard, missed and interrupted. Verify one photo unlock, one matching sequence, persistent shards, no stale hints, and equivalent information with sound muted. Ask a fresh player what they heard twice before explaining the mechanic.
+**0.2 exit test** — Extend [radio checks](../tests/radio_check.gd) and add `prediction_check.gd`. Send actual input events through the 12 steps from 87.5 to 88.7, sweep past it, reverse, close and reopen. Complete both routes with the prediction heard, missed and interrupted. Verify one photo unlock, one matching sequence, persistent shards, no stale hints, and equivalent information with sound muted. Ask a fresh player what they heard twice before explaining the mechanic.
 
 <a id="house"></a>
 

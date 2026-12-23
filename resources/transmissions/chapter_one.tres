@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RadioCatalog" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/radio_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://scripts/interactables/radio_transmission.gd" id="2_station"]
+[ext_resource type="Resource" path="res://resources/transmissions/name_fragment.tres" id="3_name"]
+[ext_resource type="Resource" path="res://resources/transmissions/chapter_one_call.tres" id="4_call"]
+[ext_resource type="Resource" path="res://resources/transmissions/future_echo.tres" id="5_echo"]
+
+[resource]
+script = ExtResource("1_catalog")
+stations = Array[ExtResource("2_station")]([ExtResource("3_name"), ExtResource("4_call"), ExtResource("5_echo")])

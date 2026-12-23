@@ -148,7 +148,7 @@ func _run() -> void:
 	_check(is_equal_approx(chapter.tuned_frequency, 87.6) and not dial.playing, "Dial changed on re-open")
 	_press(KEY_K)
 	var distant_level := dial.volume_db
-	for i in 8:
+	for i in 7: # 88.4 MHz, near the first fragment but still outside its lock range.
 		_press(KEY_K)
 	_check(dial.playing and dial.volume_db < distant_level and dial.pitch_scale < pitch, "Static ignored proximity")
 	var previous: ChapterState = chapter.state

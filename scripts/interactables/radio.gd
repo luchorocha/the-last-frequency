@@ -15,6 +15,7 @@ static var _cached_static_stream: AudioStreamWAV
 var activation_count := 0
 var indicator_material: StandardMaterial3D
 var display_material: StandardMaterial3D
+var _fragment_active := false
 
 func _ready() -> void:
 	interaction_text = "Sintonizar la radio"
@@ -33,14 +34,23 @@ func play_first_warning() -> void:
 	play_transmission("No deberías haber vuelto.", preload("res://assets/audio/radio_warning.wav"))
 	get_tree().call_group("chapter_progression", "on_first_warning")
 
-func play_transmission(subtitles: String, voice: AudioStream) -> void:
+func play_transmission(subtitles: String, voice: AudioStream, fragment := false) -> void:
 	_set_powered(true)
 	dial_player.stop()
 	get_tree().call_group("player_voice", "stop_thought", true)
-	static_player.play()
+	_fragment_active = fragment
+	if not fragment:
+		static_player.play()
 	voice_player.stream = voice
 	voice_player.play()
 	get_tree().call_group("message_ui", "show_caption", subtitles, maxf(3.0, voice.get_length() + 1.0))
+
+func stop_fragment() -> void:
+	if not _fragment_active:
+		return
+	_fragment_active = false
+	voice_player.stop()
+	get_tree().call_group("message_ui", "clear_caption")
 
 func _set_powered(powered: bool) -> void:
 	indicator_material.emission_enabled = powered

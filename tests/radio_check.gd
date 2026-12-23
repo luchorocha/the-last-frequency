@@ -1,0 +1,92 @@
+extends SceneTree
+## Run with tools/test.sh radio. Catalog selection should be independent of file order.
+const AudioTeardown = preload("res://scripts/audio_teardown.gd")
+const ChapterState = preload("res://scripts/world/chapter_state.gd")
+const Catalog = preload("res://resources/transmissions/chapter_one.tres")
+const Call = preload("res://resources/transmissions/chapter_one_call.tres")
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		failures.append(message)
+
+func _press(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	root.push_input(event)
+	event.pressed = false
+	root.push_input(event)
+
+func _check_catalog() -> void:
+	var run := ChapterState.new()
+	run.take_fuse()
+	run.restore_power()
+	run.hear_warning()
+	for station in Catalog.stations:
+		_check(not run.can_receive(station), "Station available before the notebook")
+		_check(station.clip != null and not station.subtitles.is_empty(), "Missing voice or caption")
+	run.read_notebook()
+	_check(Catalog.nearest(875, run.can_receive) == null, "Static selected a distant signal")
+	var fragment := Catalog.nearest(885, run.can_receive)
+	_check(fragment.identifier == &"name_fragment", "Priority overrode distance")
+	_check(Catalog.nearest(886, run.can_receive) == Call, "Priority did not break a tie")
+	_check(run.receive_call(fragment) and run.can_receive(fragment) and run.objective() == "tune",
+			"Optional fragment advanced the chapter or blocked replay")
+	_check(run.receive_call(Call) and Catalog.nearest(887, run.can_receive) == fragment,
+			"Already heard one-shot masked an eligible signal")
+	var next_run := ChapterState.new()
+	_check(next_run.heard_stations.is_empty(), "Station history leaked across runs")
+
+	var tied := RadioCatalog.new()
+	var other := fragment.duplicate() as RadioTransmission
+	other.identifier = &"another"
+	other.frequency_mhz = 88.7
+	tied.stations.assign([fragment, other])
+	_check(tied.nearest(886, run.can_receive) == other, "Stable ID lost a tie")
+	tied.stations.reverse()
+	_check(tied.nearest(886, run.can_receive) == other, "File order changed the winner")
+	other.required_flags = PackedStringArray(["hidden_access_revealed"])
+	_check(tied.nearest(887, run.can_receive) == fragment, "Unmet requirement masked a signal")
+
+func _run() -> void:
+	_check_catalog()
+	change_scene_to_file("res://scenes/main/main.tscn")
+	await scene_changed
+	var chapter := current_scene.get_node("ChapterOne")
+	var player := current_scene.get_node("Player")
+	var radio := chapter.hidden_radio as Node
+	chapter.state.take_fuse()
+	chapter.state.restore_power()
+	chapter.state.hear_warning()
+	chapter.state.read_notebook()
+	radio.interact(player)
+	_check(chapter.tuner.station == null and chapter.tuner.meter.value == 0, "No static at 87.5")
+	for step in 9:
+		_press(KEY_D)
+	var strength: float = chapter.tuner.meter.value
+	_check(absf(strength - 100 * (1 - smoothstep(0, .35, .1))) < 1, "Wrong reception curve")
+	_press(KEY_D)
+	_check(chapter.radio_open and radio.voice_player.playing and chapter.hud.caption_label.text == "Brian...",
+			"Name fragment closed the dial or lost its caption")
+	_press(KEY_D)
+	_check(not radio.voice_player.playing and not chapter.hud.caption_label.visible,
+			"Retuning left the fragment active")
+	chapter.tuned_frequency = 89.7
+	_press(KEY_D)
+	_check(chapter.radio_open and chapter.hud.caption_label.text == "Nunca supe..."
+			and not chapter.state.correct_frequency_found, "Echo revealed the photo")
+	_press(KEY_ESCAPE)
+	_check(not radio.voice_player.playing and not chapter.hud.caption_label.visible and not paused,
+			"Dismissal left the fragment active")
+	if not await AudioTeardown.drain(self, current_scene):
+		failures.append("Audio did not drain")
+	for failure in failures:
+		push_error(failure)
+	if failures.is_empty():
+		print("[radio] PASS")
+	quit(int(not failures.is_empty()))

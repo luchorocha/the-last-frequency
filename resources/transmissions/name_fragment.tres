@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RadioTransmission" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/radio_transmission.gd" id="1_station"]
+[ext_resource type="Script" path="res://scripts/interactables/radio_caption.gd" id="2_caption"]
+[ext_resource type="AudioStream" path="res://resources/transmissions/name_fragment.wav" id="3_clip"]
+
+[sub_resource type="Resource" id="Name"]
+script = ExtResource("2_caption")
+text = "Brian..."
+
+[resource]
+script = ExtResource("1_station")
+identifier = &"name_fragment"
+frequency_mhz = 88.5
+required_flags = PackedStringArray("power_restored", "first_warning_heard", "research_note_read")
+one_shot = false
+reception_width_mhz = 0.35
+clip = ExtResource("3_clip")
+caption_cues = Array[ExtResource("2_caption")]([SubResource("Name")])
+source_notes = "Primeros 820 ms de radio_call.wav con filtro de banda."
+payoff_notes = "Anticipa la voz de la llamada sin revelar la pista de la foto."

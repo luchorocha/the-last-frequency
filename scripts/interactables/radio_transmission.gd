@@ -20,6 +20,11 @@ class_name RadioTransmission
 @export_multiline var source_notes := ""
 @export_multiline var payoff_notes := ""
 
+## Compare stepped positions before converting the distance to MHz. This
+## keeps equidistant stations tied even when their centers differ by 0.2 MHz.
+func distance_mhz(dial_tenths: int) -> float:
+	return absi(dial_tenths - roundi(frequency_mhz * 10.0)) / 10.0
+
 ## Full transcript for the current HUD and later review of a heard call.
 var subtitles: String:
 	get:

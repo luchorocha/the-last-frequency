@@ -10,6 +10,7 @@ const ChapterState = preload("res://scripts/world/chapter_state.gd")
 const Interactions = preload("res://scripts/player/interaction_controller.gd")
 const Sequences = preload("res://scripts/world/chapter_sequences.gd")
 const RadioTuner = preload("res://scripts/interactables/radio_tuner.gd")
+const RADIO_CATALOG = preload("res://resources/transmissions/chapter_one.tres")
 const CHAPTER_TRANSMISSION = preload("res://resources/transmissions/chapter_one_call.tres")
 const FAMILY_PHOTO = HouseBuilder.FAMILY_PHOTO
 const BRIAN_PHOTO = HouseBuilder.BRIAN_PHOTO
@@ -140,20 +141,22 @@ func on_hidden_radio_interacted() -> void:
 	elif state.correct_frequency_found:
 		hud.show_message("La señal se perdió." if state.hidden_button_found else CHAPTER_TRANSMISSION.subtitles)
 	elif interactions.open(tuner.handle_input):
-		tuner.open(hidden_radio, CHAPTER_TRANSMISSION)
+		tuner.open(hidden_radio, RADIO_CATALOG, state.can_receive)
 
 func _close_radio() -> void:
-	hidden_radio.dial_player.stop()
-	tuner.hide()
+	tuner.close()
 	interactions.close()
 
 func _update_radio_feedback() -> void:
 	tuner.refresh()
 
-func _receive_call() -> void:
-	if state.receive_call(CHAPTER_TRANSMISSION):
-		hidden_radio.play_transmission(CHAPTER_TRANSMISSION.subtitles, CHAPTER_TRANSMISSION.clip)
+func _receive_call(station: RadioTransmission) -> void:
+	if not state.receive_call(station):
+		return
+	var is_fragment := station.identifier != CHAPTER_TRANSMISSION.identifier
+	if not is_fragment:
 		_close_radio()
+	hidden_radio.play_transmission(station.subtitles, station.clip, is_fragment)
 
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint():

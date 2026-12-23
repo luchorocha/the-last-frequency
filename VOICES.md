@@ -60,7 +60,14 @@ La [llamada de 88,7 MHz](resources/transmissions/chapter_one_call.tres) usa una 
 
 En R2a, [`RadioTransmission.subtitles`](scripts/interactables/radio_transmission.gd) une los tres textos con espacios. El jugador ve la frase completa desde el comienzo de la llamada. [R2d](docs/EPISODE_1_ROADMAP.md#r2) usará los tiempos para mostrarla por partes.
 
-Si reemplazás la toma, revisá `clip` y `caption_cues` en el recurso. Ajustá cada `start_seconds` al audio nuevo, en orden creciente y dentro de la duración del WAV. Reservá `source_notes` y `payoff_notes` para el equipo. Ejecutá `tools/test.sh foundation chapter_one route` y escuchá la llamada con la tormenta de fondo para comprobar el ajuste.
+El [catálogo](resources/transmissions/chapter_one.tres) suma dos recortes de las voces existentes, filtrados en mono a 24 kHz. Ambos se pueden volver a sintonizar. El jugador solo ve las palabras que escucha.
+
+| Dial | Archivo | Origen y texto |
+| --- | --- | --- |
+| 88,5 MHz | [`name_fragment.wav`](resources/transmissions/name_fragment.wav) | Primeros 0,820 s de `radio_call.wav`. «Brian...» |
+| 89,8 MHz | [`future_echo.wav`](resources/transmissions/future_echo.wav) | De 0,320 a 1,114 s de `thoughts/stairs.wav`. «Nunca supe...» Se reemplazará por la toma del sótano en B2. |
+
+Si reemplazás la toma, revisá `clip` y `caption_cues` en el recurso. Ajustá cada `start_seconds` al audio nuevo, en orden creciente y dentro de la duración del WAV. Reservá `source_notes` y `payoff_notes` para el equipo. Ejecutá `tools/test.sh radio foundation chapter_one route` y escuchá la llamada con la tormenta de fondo para comprobar el ajuste.
 
 La toma de archivo `radio_under_voice.wav` dice «Debajo de ti... debajo de ti...». No se reproduce en la secuencia actual.
 

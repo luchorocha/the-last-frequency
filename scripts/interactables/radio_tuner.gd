@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Tuning, needle and readout are local to the receiver. Progression decides
 ## whether a lock should start a transmission.
-signal locked
+signal locked(transmission: RadioTransmission)
 signal dismissed
 
 const MIN_TENTHS := 875
@@ -17,6 +17,8 @@ var frequency: float:
 	set(value): dial_tenths = roundi(value * 10.0)
 
 var radio: Radio
+var _catalog: RadioCatalog
+var _eligible: Callable
 var station: RadioTransmission
 var readout := Label.new()
 var meter := ProgressBar.new()
@@ -44,14 +46,21 @@ func _ready() -> void:
 	instructions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(instructions)
 
-func open(receiver: Radio, transmission: RadioTransmission) -> void:
+func open(receiver: Radio, catalog: RadioCatalog, eligible: Callable) -> void:
 	radio = receiver
-	station = transmission
+	_catalog = catalog
+	_eligible = eligible
 	instructions.text = "%s  ·  %s   Sintonizar\n%s / %s   Cerrar" % [
 			InputLabels.for_action("tune_left", true), InputLabels.for_action("tune_right", true),
 			InputLabels.for_action("confirm"), InputLabels.for_action("cancel")]
 	show()
 	refresh()
+
+func close() -> void:
+	hide()
+	radio.dial_player.stop()
+	radio.stop_fragment()
+	station = null
 
 func handle_input(event: InputEvent) -> bool:
 	var previous := dial_tenths
@@ -72,13 +81,20 @@ func refresh(adjusted := false) -> void:
 	if not visible:
 		return
 	radio.set_frequency(frequency)
-	var distance := absf(frequency - station.frequency_mhz)
-	var strength := clampf(1.0 - distance / 0.75, 0.0, 1.0)
-	var in_range := distance <= station.tolerance_mhz
+	var selected := _catalog.nearest(dial_tenths, _eligible)
+	if adjusted or station != selected:
+		radio.stop_fragment()
+	station = selected
+	var strength := 0.0
+	var in_range := false
+	if station:
+		var distance := station.distance_mhz(dial_tenths)
+		strength = 1.0 - smoothstep(0.0, station.reception_width_mhz, distance)
+		in_range = distance <= station.tolerance_mhz
 	meter.value = strength * 100.0
 	var reception := "INTERFERENCIA" if strength > 0.15 else "ESTÁTICA"
 	readout.text = "%.1f MHz   •   %s" % [frequency, "SEÑAL" if in_range else reception]
 	if in_range:
-		locked.emit()
+		locked.emit(station)
 	elif adjusted:
 		radio.play_dial_step(frequency, strength)
