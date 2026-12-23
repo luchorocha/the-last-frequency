@@ -48,6 +48,7 @@ func _run() -> void:
 		quit(2)
 		return
 	settings.call("reset_to_defaults")
+	settings.call("set_fullscreen", false)
 	settings.call("set_window_size", Vector2i(width, height))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 
@@ -129,6 +130,7 @@ func _run_captures() -> void:
 					capture_failed = true
 					print("[capture]   save failed: ", error_string(err))
 	settings.call("reset_to_defaults")
+	settings.call("set_fullscreen", false)
 	if not await AudioTeardown.drain(self, main):
 		capture_failed = true
 	print("[capture] done -> ", ProjectSettings.globalize_path(out_dir))
@@ -145,6 +147,7 @@ func _place_camera(position: Vector3, target: Vector3, flashlight_on: bool) -> v
 	camera.look_at(target, Vector3.UP)
 	if flashlight != null:
 		flashlight.call("set_enabled", flashlight_on)
+		flashlight.call("update_dust", 3.0, 0.0)
 
 ## Mean and percentile luminance from a fixed 96x54 sample grid. Used as a
 ## quick "is the frame black/blown out" signal, not as a colour assertion.

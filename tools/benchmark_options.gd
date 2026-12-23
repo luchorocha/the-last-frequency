@@ -10,6 +10,7 @@ const LIMITS := {
 	"shadow_filter_quality": [0, RenderingServer.SHADOW_QUALITY_MAX - 1],
 	"omni_shadow_mode": [0, 1],
 	"ssao_quality": [0, RenderingServer.ENV_SSAO_QUALITY_ULTRA],
+	"dust_motes": [0, Profiles.PROFILES[Profiles.HIGH].dust_motes],
 	"rain_streaks": [0, Profiles.PROFILES[Profiles.HIGH].rain_streaks],
 	"grain_strength": [0.0, 0.1],
 	"vignette_strength": [0.0, 0.6],

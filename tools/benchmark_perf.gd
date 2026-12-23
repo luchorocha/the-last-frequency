@@ -224,6 +224,7 @@ func _place_camera(player: CharacterBody3D, camera: Camera3D, flashlight: SpotLi
 	camera.look_at(target, Vector3.UP)
 	if flashlight != null:
 		flashlight.call("set_enabled", bool(pose["flashlight"]))
+		flashlight.call("update_dust", 3.0, 0.0)
 
 func _new_samples() -> Dictionary:
 	var samples := {}
