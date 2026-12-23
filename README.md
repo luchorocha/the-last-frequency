@@ -120,8 +120,26 @@ See the [Foundation results](docs/FOUNDATION_VALIDATION.md) for the baseline,
 shorter runs and per-feature overrides.
 
 ## Android release signing
-The Android export preset is local (`export_presets.cfg` is gitignored). Generate
-a release keystore once with Java's `keytool`; it prompts for passwords locally:
+Godot keeps the preset in `export_presets.cfg` and the
+[signing settings](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html#configuration-files)
+in `.godot/export_credentials.cfg`. Both are local. Run `godot --headless --import`
+to repair missing imports. Deleting all of `.godot/` also removes the
+signing settings.
+
+If Godot reports `Could not find release keystore` and you still have
+`android/release.keystore`, **keep the original key**. If the credentials
+file is missing, run `./build.sh --android` in a terminal. The script uses
+the existing key with alias `upload` and prompts for the password without
+echoing it. It passes the password to Godot for that build only. To restore
+editor exports, reconfigure **Project → Export → Android → Keystore** as
+described below.
+
+For unattended builds, supply Godot's
+[Android signing variables](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html#environment-variables)
+through your build environment. Use `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`,
+`GODOT_ANDROID_KEYSTORE_RELEASE_USER` and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`.
+
+For a **new application** without a signing key, generate one with `keytool`.
 
 ```sh
 mkdir -p android
@@ -134,9 +152,11 @@ keystore.
 
 In Godot's **Project → Export → Android** preset, set the **Release** keystore
 to `res://android/release.keystore`, **User** to `upload`, and enter the
-keystore password in the editor. Keep the keystore and export preset out of Git;
-back up the keystore and password securely because future app updates must use
-the same signing key.
+keystore password in the editor. Keep the keystore and credentials out of Git.
+Back up the encrypted keystore and keep its password in a password manager.
+[Android checks the signing certificate](https://developer.android.com/studio/publish/app-signing)
+when installing an update. An APK signed with a new, unrelated key cannot
+directly update an installation signed with the previous one.
 
 ## Landing page (GitHub Pages)
 The promotional public site lives in `site/` (`index.html`, `galeria.html`,
