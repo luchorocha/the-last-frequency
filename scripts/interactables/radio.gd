@@ -40,15 +40,16 @@ func interact(_actor: Node3D) -> void:
 	get_tree().call_group("chapter_progression", "on_hidden_radio_interacted")
 
 func play_first_warning() -> void:
+	_set_powered(true)
 	static_player.play()
-	play_transmission("No deberías haber vuelto.", preload("res://assets/audio/radio_warning.wav"))
+	voice_player.play_warning()
 	get_tree().call_group("chapter_progression", "on_first_warning")
 
-func play_transmission(subtitles: String, voice: AudioStream, fragment := false) -> void:
+func play_transmission(station: RadioTransmission, fragment := false) -> void:
 	if not display_material.emission_enabled:
 		_set_powered(true)
 	dial_player.stop()
-	voice_player.play_line(voice, subtitles, fragment)
+	voice_player.play_station(station, fragment)
 
 func _set_powered(powered: bool) -> void:
 	needle.get_surface_override_material(0).emission_enabled = powered

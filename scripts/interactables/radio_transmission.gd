@@ -25,7 +25,7 @@ class_name RadioTransmission
 func distance_mhz(dial_tenths: int) -> float:
 	return absi(dial_tenths - roundi(frequency_mhz * 10.0)) / 10.0
 
-## Full transcript for the current HUD and later review of a heard call.
+## Full transcript for review after the player has heard the call.
 var subtitles: String:
 	get:
 		var lines := PackedStringArray()

@@ -99,16 +99,16 @@ func _run() -> void:
 		chapter._update_radio_feedback()
 		_check(chapter.radio_open and not chapter.state.correct_frequency_found, "Dial skipped the wait")
 		await create_timer(.45).timeout
-		_check(not voice.playing and hud.caption_label.text.contains("marco"), "transmission interrupts thoughts")
+		_check(not voice.playing and hud.caption_label.text == "Brian...", "transmission interrupts thoughts")
 		_check(chapter.hidden_radio.voice_player.stream.resource_path.ends_with("radio_call.wav"), "second audio")
 		chapter.get_node("Hidden panel").interact(null)
 		_check(not chapter.flags.hidden_access_revealed, "panel bypass")
 		chapter.get_node("Passage note").interact(null)
 		_check(chapter.note_view == null, "read through closed panel")
-		_check(hud.message_label.visible and hud.caption_label.text.contains("marco"), "prop replaced radio line")
+		_check(hud.message_label.visible and hud.caption_label.text == "Brian...", "prop replaced radio line")
 		_check(not chapter.hints._think("spare") and not voice.playing, "thought spoke over radio")
 		chapter.get_node("Family photographs").interact(null)
-		_check(hud.caption_label.is_visible_in_tree() and hud.caption_label.text.contains("marco")
+		_check(hud.caption_label.is_visible_in_tree() and hud.caption_label.text == "Brian..."
 				and hud.get_node("Captions").layer > chapter.photo_view.layer, "photo obscured the radio caption")
 		for node in ["Print", "Caption", "Action"]:
 			_check(chapter.photo_view.get_node(node).get_global_rect().end.y <= caption.get_global_rect().position.y,

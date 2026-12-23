@@ -101,7 +101,7 @@ func _play(shortcut: bool) -> void:
 		await physics_frame
 	_check(not chapter.radio_open, "Tuner stayed open at 88.7 MHz")
 	_check(not chapter.hidden_radio.dial_player.playing, "Tuning sound overlapped transmission")
-	_caption("marco")
+	_caption("Brian...")
 
 	await _walk(Layout.DOOR, -9.2)
 	await _walk(Layout.DOOR, -5.15)

@@ -140,6 +140,8 @@ func on_hidden_radio_interacted() -> void:
 	elif not state.research_note_read:
 		hud.show_message("Hay marcas a lápiz en el dial. ¿Dónde anotaron las frecuencias?")
 	elif state.correct_frequency_found:
+		if hidden_radio.voice_player.playing:
+			return # Keep the transcript from revealing the last phrase early.
 		hud.show_message("La señal se perdió." if state.hidden_button_found else CHAPTER_TRANSMISSION.subtitles)
 	elif interactions.open(tuner.handle_input):
 		hud.clear_message()
@@ -158,7 +160,7 @@ func _receive_call(station: RadioTransmission) -> void:
 	var is_fragment := station.identifier != CHAPTER_TRANSMISSION.identifier
 	if not is_fragment:
 		_close_radio()
-	hidden_radio.play_transmission(station.subtitles, station.clip, is_fragment)
+	hidden_radio.play_transmission(station, is_fragment)
 
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint():
