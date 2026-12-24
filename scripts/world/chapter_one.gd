@@ -192,14 +192,29 @@ func _set_scene_lighting(powered: bool) -> void:
 	board.set_lighting(powered)
 
 func _inspect_photo(family: bool) -> void:
-	player_body.stop_thought()
 	state.inspect_photo(family)
+	if family:
+		_inspect(&"portrait", FAMILY_PHOTO, "Mamá, papá y yo, antes de irme a estudiar.",
+				"En casa, los tres. Mamá escribió la fecha a lápiz.", state.can_move_frame())
+	else:
+		_inspect(&"river", BRIAN_PHOTO, "El banco bajo los eucaliptos, junto al río.",
+				"Balneario del pueblo  ·  Último verano antes de la facultad.")
+
+func _service_label(delay := 0.0) -> void:
+	_inspect(&"speaker", null, "Parlante auxiliar   /   Banco de trabajo",
+			"Línea de audio   ·   Estudio → Subsuelo", false, delay)
+
+func _inspect(key: StringName, photo: Texture2D, front: String, back: String,
+		movable := false, delay := 0.0) -> void:
+	player_body.stop_thought()
+	hud.clear_message()
 	photo_view = PHOTO_VIEW.instantiate()
 	add_child(photo_view)
-	photo_view.display(FAMILY_PHOTO if family else BRIAN_PHOTO, family,
-			state.saw_family_photo and state.saw_river_photo, family and state.can_move_frame())
-	photo_view.dismissed.connect(_close_photo)
 	interactions.open(photo_view.handle_input)
+	photo_view.dismissed.connect(_close_photo)
+	photo_view.face_read.connect(func(reverse: bool):
+		state.evidence[StringName(str(key) + ("_back" if reverse else "_front"))] = true)
+	photo_view.display(photo, front, back, movable, delay)
 
 func _close_photo(move_frame: bool) -> void:
 	photo_view = null
@@ -211,7 +226,7 @@ func _close_photo(move_frame: bool) -> void:
 func _reveal_hidden_access() -> void:
 	sequences.reveal_hidden_access()
 
-func _open_note(kind: NoteView.Kind, delay := 0.0) -> void:
+func _open_note(kind: NoteView.Kind) -> void:
 	player_body.stop_thought()
 	hud.clear_message()
 	note_view = NOTE_VIEW.instantiate()
@@ -220,7 +235,7 @@ func _open_note(kind: NoteView.Kind, delay := 0.0) -> void:
 	note_view.dismissed.connect(_close_note)
 	if kind == NoteView.Kind.RESEARCH:
 		note_view.revealed.connect(_read_notebook)
-	note_view.display(kind, delay)
+	note_view.display(kind)
 
 func _read_notebook() -> void:
 	if state.read_notebook():
@@ -234,6 +249,14 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 	if state.chapter_completed or interactions.active:
 		return
 	match key:
+		"folder":
+			_inspect(&"folder", null, "TALLER  /  GARANTÍAS  ·  El elástico está roto. No queda ni un papel.",
+					"En el cartón se marcó la presión de una firma. Apenas distingo una B.")
+			return
+		"dialer":
+			_inspect(&"dialer", null, "AVISADOR AUTOMÁTICO  ·  Batería de reserva  ·  Último destino: Brian",
+					"Entrada: radio del estudio  /  88,7 MHz. Guardar los mensajes. Llamar al primer contacto.")
+			return
 		"fuse_box":
 			board.interact(state, player_body)
 			return
@@ -261,11 +284,11 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 		"hidden_button":
 			if not state.press_button(): return
 			_reveal_hidden_access()
-			_open_note(NoteView.Kind.PASSAGE, Sequences.PANEL_SECONDS)
+			_service_label(Sequences.PANEL_SECONDS)
 			return
 		"passage_note":
 			if state.hidden_access_revealed:
-				_open_note(NoteView.Kind.PASSAGE)
+				_service_label()
 			return
 		"hidden_access_revealed":
 			line = "Una junta en la madera. No hay cerradura ni manija."

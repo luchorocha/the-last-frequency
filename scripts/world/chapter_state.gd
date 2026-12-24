@@ -14,6 +14,7 @@ var research_note_read := false
 var heard_stations: Dictionary[StringName, bool] = {}
 var correct_frequency_found: bool:
 	get: return heard_stations.has(&"chapter_one_call")
+var evidence: Dictionary[StringName, bool] = {}
 var saw_family_photo := false
 var saw_river_photo := false
 var hidden_button_found := false

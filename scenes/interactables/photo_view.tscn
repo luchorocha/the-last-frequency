@@ -2,6 +2,15 @@
 
 [ext_resource type="Script" path="res://scripts/interactables/photo_view.gd" id="1_photo"]
 
+[sub_resource type="StyleBoxFlat" id="WornCard"]
+bg_color = Color(0.82, 0.741, 0.596, 1)
+border_width_left = 8
+border_width_right = 8
+border_width_top = 8
+border_width_bottom = 8
+border_color = Color(0.676, 0.573, 0.418, 1)
+shadow_size = 10
+
 [node name="PhotoView" type="CanvasLayer"]
 layer = 15
 script = ExtResource("1_photo")
@@ -21,25 +30,44 @@ offset_bottom = -210.0
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Paper" type="Panel" parent="."]
+anchor_left = 0.26
+anchor_right = 0.74
+anchor_top = 0.08
+anchor_bottom = 0.64
+theme_override_styles/panel = SubResource("WornCard")
+
+[node name="Text" type="Label" parent="Paper"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22
+offset_right = -22
+vertical_alignment = 1
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.15, 0.12, 0.09, 1)
+theme_override_font_sizes/font_size = 29
+
 [node name="Caption" type="Label" parent="."]
 anchor_left = 0.05
 anchor_right = 0.95
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -196.0
-offset_bottom = -160.0
+offset_top = -210.0
+offset_bottom = -150.0
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_outline_color = Color(0,0,0,1)
+theme_override_constants/outline_size = 6
 theme_override_colors/font_color = Color(0.95, 0.9, 0.8, 1)
 
-[node name="Action" type="Label" parent="."]
-anchor_right = 1.0
+[node name="Actions" type="HBoxContainer" parent="."]
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -152.0
-offset_bottom = -116.0
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_colors/font_color = Color(0.78, 0.73, 0.65, 1)
+offset_top = -148.0
+offset_bottom = -104.0
+alignment = 1
+theme_override_constants/separation = 10

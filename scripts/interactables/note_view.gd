@@ -4,7 +4,7 @@ extends CanvasLayer
 signal revealed
 signal dismissed
 
-enum Kind { DARK, RESEARCH, PASSAGE, KITCHEN }
+enum Kind { DARK, RESEARCH, KITCHEN }
 
 const HAND = preload("res://fonts/free-handstyle.otf")
 const PENCIL := Color("3a3025")
@@ -18,16 +18,10 @@ const RED := Color("903c2c")
 var readable := false
 var _animation: Tween
 
-func display(kind: Kind, delay := 0.0) -> void:
+func display(kind: Kind) -> void:
 	match kind:
 		Kind.DARK, Kind.RESEARCH:
 			_research(kind == Kind.RESEARCH)
-		Kind.PASSAGE:
-			page.use_single_sheet()
-			context.text = "Una nota detrás del panel."
-			_write("Ya no podemos", 332, 153, 65, PENCIL, HAND, -.045)
-			_write("apagarla.", 339, 283, 90, PENCIL, HAND, -.065)
-			ink.draw.connect(_underline)
 		Kind.KITCHEN:
 			page.use_single_sheet()
 			context.text = "La lista que dejaron en la mesa de la cocina."
@@ -38,11 +32,7 @@ func display(kind: Kind, delay := 0.0) -> void:
 			ink.draw.connect(_shopping_list)
 	action.text = "[%s] / [%s] / [%s]  Volver" % [
 			InputLabels.for_action("inspect"), InputLabels.for_action("confirm"), InputLabels.for_action("cancel")]
-	_lift(delay)
-
-func _underline() -> void:
-	ink.draw_polyline([Vector2(157, 357), Vector2(260, 345), Vector2(495, 327),
-			Vector2(350, 346), Vector2(194, 356)], RED, 3, true)
+	_lift()
 
 func _shopping_list() -> void:
 	for y: int in [170, 246, 320]:
@@ -53,17 +43,17 @@ func _shopping_list() -> void:
 		ink.draw_arc(Vector2(492, 283), radius, -.45, 5.2, 64, Color(.34,.17,.06,.12), 3.0, true)
 
 func _research(lit: bool) -> void:
-	context.text = "Apuntes de papá y mamá. Dos fechas distintas, la misma señal." if lit else \
+	context.text = "Prueba 6 de papá y mamá. Envío a las 22:10. Recepción a las 03:17." if lit else \
 			"Reconozco la letra de los dos. Con esta luz apenas distingo las cifras."
-	_write("Registro de radio", 240, 67, 34, PENCIL, HAND, -.025)
-	_write("Otra vez a las", 700, 67, 36, BLUE, HAND, -.035)
+	_write("Prueba 6 · Envío", 240, 67, 34, PENCIL, HAND, -.025)
+	_write("Prueba 6 · Recibido", 700, 67, 36, BLUE, HAND, -.035)
 	_write("Frecuencia", 240, 246, 32, PENCIL, HAND, -.018)
-	_write("La misma señal", 700, 246, 34, BLUE, HAND, .015)
+	_write("Estudio", 700, 246, 34, BLUE, HAND, .015)
 	if not lit:
 		page.self_modulate = Color(.65, .68, .75)
 		ink.draw.connect(_faint_marks)
 		return
-	_write("03:17", 240, 160, 49, PENCIL)
+	_write("22:10", 240, 160, 49, PENCIL)
 	_write("88,7 MHz", 240, 326, 50, PENCIL)
 	_write("03:17", 700, 162, 67, BLUE, HAND, -.045)
 	_write("88,7 MHz", 700, 327, 62, BLUE, HAND, -.04)
@@ -103,15 +93,12 @@ func _faint_marks() -> void:
 			ink.draw_polyline(marks, Color(.13, .12, .15, .13), 9, true)
 			ink.draw_polyline(marks, Color(.13, .12, .15, .24), 3, true)
 
-func _lift(delay: float) -> void:
+func _lift() -> void:
 	$Shade.modulate.a = 0
 	$Footer.modulate.a = 0
 	page.modulate.a = 0
 	ink.modulate.a = 0
 	_animation = create_tween().set_parallel()
-	if delay > 0:
-		_animation.tween_interval(delay)
-		_animation.chain()
 	var motion := bool(get_node("/root/Settings").camera_motion)
 	if motion:
 		page.scale = Vector2(.28, .42)
