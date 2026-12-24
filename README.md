@@ -1,6 +1,12 @@
-# The Last Frequency — Prototype 0.1
+# The Last Frequency — Prototype 0.3.0
 
-A first-person horror prototype built with Godot 4 and GDScript. The graphics use native primitives and generated tileable textures; no downloaded assets or addons are required.
+A woman calls Brian from his parents’ house and asks him to come back.
+Explore the house during a storm, restore power and follow two recordings
+to a hidden staircase. The demo ends at the stairs. The basement is still
+in development.
+
+The game uses Godot 4 and GDScript. Spanish dialogue, captions, photographs
+and textures ship with the project. You can play offline without a TTS server.
 
 ## Run
 1. Install Godot 4.x (validated with Godot 4.8-stable).
@@ -52,30 +58,22 @@ The sample presets already leave it off. Enable it again if you need
 one-click deployment to an Android device from the editor.
 
 ## Episode 1 audio
-Godot plays the included voice clips offline. See the [voice guide](VOICES.md)
-for the Spanish script, Qwen3-TTS Studio profiles and audio settings.
-The [episode checklist](docs/CHAPTER1_PROGRESS.md) tracks remaining playtests.
+If you skip the drive, Brian recalls the request when he first enters the
+house. Restoring power starts message 01. The receiver in the upstairs
+study stays at **88.7 MHz**. Select **Escuchar mensaje 02** there to hear
+the next recording. The notebook is optional.
 
-Rain falls on the roof and runs down the windows in the main menu. A short
-click follows navigation and a double click confirms a selection. In the
-house, open the front door to hear the yard or approach any window to hear
-individual drops. Rain and footsteps soften during speech. Turning off camera
-motion also dims lightning and replaces the page lift with a fade.
+Captions follow the recording even with Master muted. Leaving the house
+during 01 interrupts it. Return inside to hear it from the start. If you
+close the receiver during 02, select the message again to retry. You can
+review completed transcripts at the desk without replaying the audio.
 
-After the first warning, read the study notebook to unlock the dial. Use the
-receiver on the desk to see its backlit scale and tuning knob up close.
-Turning off camera motion gives you the close-up immediately. The
-[station catalog](resources/transmissions/chapter_one.tres) includes short
-fragments at 88.5 and 89.8 MHz. As the meter rises, static and hum recede.
-Hold a frequency for 0.4 seconds to hear it. Between stations you can
-catch filtered words. Only the clear call at 88.7 MHz unlocks the family
-photo. Retuning, closing the dial or losing power cancels the wait.
-
-Captions follow the recording phrase by phrase, including when muted.
-Use the receiver again after the call to review the full transcript
-before moving the frame.
-The [voice guide](VOICES.md#voz-de-la-radio) lists the three cue times. Run
-`python3 tools/generate_control_audio.py` to regenerate the three control sounds.
+Rain and footsteps soften during speech. The front door changes how much
+rain you hear, and the reverberation changes between rooms. Both settings
+menus offer **Respiración** independently of **Movimiento de cámara**.
+Disabling camera motion also reduces lightning and smooths the power-up.
+The [voice guide](VOICES.md#v3) lists the Studio profiles, scripts and cue
+times. The [episode checklist](docs/CHAPTER1_PROGRESS.md) tracks playtests.
 
 The original weather and footstep samples ship in `assets/audio/storm/`.
 To regenerate them, run `python3 tools/generate_storm_audio.py` with NumPy,
@@ -90,16 +88,16 @@ log directory. Pull requests and pushes to `main` run the same command.
 ```sh
 tools/test.sh
 tools/test.sh --help
-tools/test.sh chapter_one house notes reveal route
-tools/test.sh radio radio_audio foundation chapter_one route  # Reception, timed captions and both routes
+tools/test.sh house inspection notes storm reveal
+tools/test.sh radio radio_audio foundation chapter_one route
 ```
 
-The 16 suites cover arrival, storm, house, chapter progression, notes, UX,
-touch controls, the radio reveal, tuning, reception audio, graphics, controls and settings
-(`phase1`), the direct and muted routes, benchmark settings, chapter state
-and the intro. The `radio_audio` and `intro_voice` suites run in
-real time. The others use a fixed 60 FPS. Each suite must finish within
-60 seconds, print a pass result and exit successfully without Godot errors.
+The runner imports once and runs 17 suites. `intro_voice` and `radio_audio`
+follow the real audio clock. The others run at 60 fixed FPS. The `route`
+suite walks four paths through the house and accelerates the receiver audio.
+Use `radio_audio` to check actual caption timing. The timeout is 180 seconds
+for `route` and `radio_audio`, 60 seconds for each other suite and 300 seconds
+for import. Each suite must print a pass result and exit without Godot errors.
 
 ### GPU checks
 After importing, run these separately on a desktop with a display and GPU.
@@ -112,10 +110,11 @@ tools/capture.sh dist/views
 tools/benchmark.sh dist/benchmarks
 ```
 
-The capture script saves 168 PNGs across the yard and interior, both power
-states, all three presets and both flashlight states. The benchmark runs
-three fixed-weather passes and a separate live storm with 30 warm-up and
-600 measured frames per pose. Allow time for 201,600 measured frames.
+The capture script saves 192 PNGs across 12 interior and four exterior
+poses, two power states, three presets and two flashlight states. The
+benchmark uses the flashlight setting assigned to each pose. It runs three
+fixed-weather passes and a live storm with 30 warm-up and 600 measured
+frames per pose, for 230,400 measured frames in total.
 See the [Foundation results](docs/FOUNDATION_VALIDATION.md) for the baseline,
 shorter runs and per-feature overrides.
 
@@ -191,17 +190,17 @@ To run the deployment manually from GitHub Actions web:
 | Doors | Point at the leaf and press E to open or close it from either side. |
 | Flashlight | Pick it up in the workshop with E. It starts switched off. Press F to toggle it. |
 | Reading | E opens a note. E, Enter or Esc puts it back. |
-| Photos | Inspect with E. Press E again to put the photo back or move the frame when offered. Esc cancels. |
-| Radio | Space, Enter or Esc skips the first warning close-up. Tap A/D or the left/right arrows for 0.1 MHz steps, or hold to scan. Stay on a frequency for 0.4 s. Enter or Esc closes the receiver. |
-| Radio with mouse or touch | Select a mark on the scale or drag along it. Drag the larger knob horizontally for finer control. Choose **Cerrar** to leave. Reopening preserves the frequency. |
+| Photos, workshop clues and service tag | E inspects. Use the wheel to zoom, left/right arrows or a horizontal drag to rotate, F to flip and R to reset the view. Esc or **Volver** returns the object. |
+| Family portrait | Once 02 finishes, choose **Mover el marco** or press E in the portrait view. Esc leaves the frame in place. |
+| Receiver close-up | Space, Enter or Esc skips the camera shot while 01 continues. |
+| Receiver memory | E opens the receiver. Click or tap a button, or use arrows and Enter to select. **Cerrar** or Esc exits. |
 | Pause | Esc pauses exploration or returns from the active menu. |
 | Display | F11 toggles fullscreen and F3 toggles the frame counter. |
 
 The [Android overlay](scripts/player/mobile_controls.gd) hides during close-ups.
 The [exploration](tests/mobile_controls_check.gd) and [radio](tests/radio_check.gd)
-checks simulate touch input. Dedicated ±0.1 MHz buttons, touch controls for
-other inspections, sprint and pause are still pending. A full
-playthrough on a phone remains part of [U2](docs/EPISODE_1_ROADMAP.md#release).
+checks simulate touch input. Sprint, pause and a complete playthrough on a
+phone remain part of [U2](docs/EPISODE_1_ROADMAP.md#release).
 
 ## Structure
 ```
@@ -215,12 +214,13 @@ scenes/
 scripts/
   menu/          main menu logic, pause menu
   player/        movement, camera, flashlight, HUD and close-up control
-  interactables/ Interactable contract, radio, tuner, photo and note inspection
+  interactables/ receiver memory, message playback, object and note inspection
   graphics/      graphics quality profiles and runtime application
   world/         house construction, chapter state, hints, power and sequences
-  settings.gd    persisted video and graphics settings
+  settings.gd    persisted graphics, motion and breathing settings
 materials/       shared PBR material library
-resources/transmissions/ station settings, voice clip references and caption cues
+resources/transmissions/ active plea and order recordings, cues and legacy station data
+assets/audio/v3/ caller, Brian’s recap and hints, breathing
 assets/textures_pbr/ surface maps, flashlight projection and night sky
 assets/textures/ original generated maps
 shaders/         restrained screen-space finish
@@ -246,12 +246,11 @@ site/            promotional landing page deployed to GitHub Pages
   rain density, SSAO, glow, fog, edge smoothing and anisotropic filtering.
   Selecting a preset again clears custom graphics overrides. Esc returns
   to the previous menu without resuming a paused game.
-- Pause menu on Esc: Continuar, Menú principal (back to the boot menu) and
-  Salir; the world freezes while it is open
+- Esc pauses exploration. Choose Continuar, Menú principal or Salir.
 - Walk between the yard and house without loading or resetting the chapter
 - Rain on all six windows, distant thunder after lightning, occasional indoor
   creaks and footsteps on wood, wet stone and earth
-- Explorable 6 × 4.5 m entry room, gallery, kitchen, study and hidden stairwell.
+- Explorable 6 × 4.5 m entry room, gallery, kitchen, upstairs study and hidden stairwell.
   A workshop connects the entry and kitchen. Press E on either side of its
   two doors to open or close them. Its cabinet holds the flashlight
   and a spare fuse on different shelves.
@@ -260,9 +259,10 @@ site/            promotional landing page deployed to GitHub Pages
 - Flashlight and camera interaction ray with a contextual prompt
 - Interaction contract `interact(actor)` — the player never couples to
   concrete interactable classes
-- Restore power, hear the first warning, read the study notebook, tune to
-  88.7 MHz and inspect the family photo. The kitchen list and the loose page
-  behind the panel can also be read and revisited.
+- The workshop autodialer, empty warranty folder, kitchen list, study log,
+  two photographs and service tag can be inspected on the way to the stairs.
+- Puddles on wet paving, wind in the trees and grass, weathered surfaces
+  and indoor flashlight dust on Medium and High
 - Textured plaster, wood, metal and fabric materials with generated albedo,
   roughness and normal maps, plus room trim, a covered porch and a fenced yard surrounded by pine trees
 - Warm ceiling practical, cool moonlight through the window, a corridor fill
@@ -273,9 +273,9 @@ site/            promotional landing page deployed to GitHub Pages
 
 ## Next milestones
 
-The controls and walkthrough above describe the current R2d build.
-The [V3 roadmap](docs/EPISODE_1_ROADMAP.md) and [episode checklist](docs/CHAPTER1_PROGRESS.md)
-contain story spoilers. V3 is the story revision for upcoming releases.
+The [V3 roadmap](docs/EPISODE_1_ROADMAP.md) and [progress checklist](docs/CHAPTER1_PROGRESS.md)
+contain story spoilers. V3 identifies the story revision. The game version is 0.3.0.
 
-1. **[R3](docs/R3_IMPLEMENTATION_PLAN.md)** — Rework the opening and the fixed 88.7 MHz receiver. Let players recover interrupted messages and reach the passage without reading the notebook.
-2. **[R4](docs/EPISODE_1_ROADMAP.md#r4)** — Connect the phone call to the equipment in the house and playtest the route with and without sound.
+1. **[0.3 validation](docs/CHAPTER1_PROGRESS.md)** — Check the route with fresh players, including a muted run, and review the mix on headphones and speakers.
+2. **[0.4](docs/EPISODE_1_ROADMAP.md#power)** — Add operable power switches, evidence review and checkpoint recovery.
+3. **[0.5](docs/EPISODE_1_ROADMAP.md#basement)** — Connect the basement, recordings 03–07 and the ending.

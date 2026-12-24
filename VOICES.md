@@ -1,6 +1,99 @@
 # Voces y generación de audio
 
-**Inventario de R2d.** Los archivos y tiempos de esta primera parte corresponden a la versión jugable. Consultá la [producción V3](#v3) antes de preparar tomas nuevas. El [plan narrativo](docs/CHAPTER1_NARRATIVE_PLAN.md) contiene el desenlace.
+<a id="v3"></a>
+
+## Voces de la demo 0.3.0
+
+La demo reproduce los WAV sin conexión. Los perfiles de Qwen3-TTS Studio solo hacen falta para grabar otra toma. La carpeta [`assets/audio/v3/`](assets/audio/v3/) contiene nueve locuciones y una respiración. Las pistas anteriores que todavía usa Brian siguen en [`thoughts/`](assets/audio/thoughts/).
+
+| Personaje | Perfil en Studio | Tomas nuevas |
+|---|---|---|
+| Brian | **Luciano** (antes Lucho) | Resumen al entrar y cinco pistas sobre el recorrido |
+| Mujer del teléfono y de la radio | **Valentina** | Llamada del taller, pedido de auxilio 01 y orden 02 |
+
+### Teléfono y receptor
+
+La primera columna identifica el reloj que sigue cada subtítulo. La [cinemática](scripts/menu/intro_cinematic.gd) usa segundos desde el inicio del video. Los recursos [01](resources/transmissions/plea.tres) y [02](resources/transmissions/order.tres) cuentan desde el inicio de cada WAV. Las indicaciones entre corchetes solo aparecen en pantalla.
+
+| Reloj | Inicio | Subtítulo |
+|---|---:|---|
+| Video | 9,000 s | [Llamada · Taller] Brian... ¿me escuchás? |
+| Video | 11,609 s | Necesito ayuda. |
+| Video | 12,944 s | Estoy en la casa de tus viejos. |
+| Video | 14,647 s | Por favor, volvé. |
+| `msg_01` | 0,000 s | [Radio · La voz de la llamada] Brian... estoy abajo. |
+| `msg_01` | 2,295 s | Pasó algo horrible con tus viejos. |
+| `msg_01` | 4,042 s | Me duele mucho, perdí sangre. |
+| `msg_01` | 5,996 s | Por favor, bajá antes de que vuelva. |
+| `msg_02` | 0,000 s | [Radio · 88,7 MHz] No llames a la policía todavía. |
+| `msg_02` | 3,049 s | No van a llegar a tiempo. |
+| `msg_02` | 4,640 s | En el pasillo, detrás del retrato de ustedes tres, |
+| `msg_02` | 7,089 s | está el botón del panel. |
+| `msg_02` | 9,037 s | Apurate, Brian. |
+
+- **Celular** · [`phone.wav`](assets/audio/v3/phone.wav) dura 6,480 s. Omitir el viaje detiene la llamada y deja un solo resumen para el primer ingreso.
+- **01** · [`plea.wav`](assets/audio/v3/plea.wav) dura 7,760 s. Suena al restablecer la corriente. Omitir el primer plano mantiene el audio. Si se interrumpe al salir al patio, vuelve a empezar al entrar.
+- **02** · [`order.wav`](assets/audio/v3/order.wav) dura 10,560 s. Se elige en el estudio. Cerrar antes del final permite volver a intentarlo. Solo completar 02 habilita el movimiento del marco.
+
+[RadioVoice](scripts/interactables/radio_voice.gd) avanza las frases según la posición del audio, incluso con Master silenciado. [RecordedMessage](scripts/interactables/recorded_message.gd) reúne esas mismas frases para la consulta de texto. `source_notes` queda reservado al equipo. Cada intento tiene su propio número y los mensajes completados se identifican por ID, aunque ambos usen 88,7 MHz.
+
+### Brian · Luciano
+
+| WAV en `v3/` | Duración | Cuándo se oye | Texto |
+|---|---:|---|---|
+| [`recap.wav`](assets/audio/v3/recap.wav) | 5,280 s | Primer ingreso tras omitir la intro | «Una mujer me llamó desde la casa de mis viejos. Me pidió que volviera. Necesita ayuda.» |
+| [`spare_room.wav`](assets/audio/v3/spare_room.wav) | 4,960 s | Buscar el repuesto | «¿Y en el armario del cuarto de herramientas? Debería revisar el estante de abajo.» |
+| [`study.wav`](assets/audio/v3/study.wav) | 4,720 s | Encontrar la escalera | «La radio está arriba, en el estudio de papá. La escalera está al fondo del pasillo.» |
+| [`receiver.wav`](assets/audio/v3/receiver.wav) | 3,840 s | Examinar la luz del receptor | «Esa luz en la radio... parece que quedó otro mensaje.» |
+| [`memory.wav`](assets/audio/v3/memory.wav) | 3,680 s | Revisar el mensaje pendiente | «Tengo que escuchar el mensaje que quedó en el receptor del escritorio.» |
+| [`below.wav`](assets/audio/v3/below.wav) | 3,200 s | Seguir el cable del pasaje | «El cable sigue por la escalera. Tengo que encontrarla.» |
+
+[ChapterHints](scripts/world/chapter_hints.gd) también reutiliza las siguientes pistas de `thoughts/`. Los nombres iguales en `v3/` corresponden a las tomas nuevas.
+
+`button_hint.wav`, `frame.wav`, `kitchen.wav`, `parents.wav`, `photo.wav`, `power_hint.wav`, `return_home.wav`, `seen.wav`, `sound.wav`, `spare.wav`, `stairs.wav`, `switch.wav`.
+
+[`breath.wav`](assets/audio/v3/breath.wav) es un recorte de 0,415 s de la inhalación de Luciano al comienzo de la toma original de `below.wav`. Se oye después de un crujido. La opción **Respiración** permite apagarlo sin modificar el movimiento de cámara. El relé del tablero usa `assets/audio/controls/dial.wav` a velocidad 0,72.
+
+### Producción y comprobación
+
+Las nueve locuciones se hicieron en español con `Qwen3-TTS-12Hz-1.7B-Base` y temperatura 0,75. Se exportaron en WAV PCM mono de 16 bits a 24 kHz, con objetivo de −18 LUFS y techo de −2 dBTP. Se aplicó un filtro de graves a 65 Hz a Brian y bandas de 230–4700 Hz al celular y 185–5200 Hz a la radio.
+
+Al reemplazar una toma, conservá el original limpio. Revisá la duración y ajustá `CUES` en la intro o `caption_cues` en la transmisión. Guardá los `.wav.import` junto a los WAV. La caché `.godot/` queda afuera del repositorio.
+
+```sh
+godot --headless --import
+tools/test.sh intro_voice radio_audio foundation radio reveal chapter_one route
+```
+
+Las pruebas verifican las marcas y los reintentos. Queda evaluar la actuación y la voz de 01 desde la cocina con las puertas cerradas, tanto con auriculares como con parlantes.
+
+## Grabaciones pendientes · Subsuelo
+
+La [lista V3](docs/lista-de-audios---la-última-frecuencia-v3.md) contiene el guion de trabajo. Los siguientes mensajes quedan fuera de la demo. La tabla revela el desenlace.
+
+| Entrega e ID | Fuente y actuación | Adaptación y subtítulos |
+|---|---|---|
+| B2 · 03 El cuaderno de audio | Cinta del banco. Padre y madre de Brian, voces diferenciables. | Identificar a los padres desde la perspectiva de Brian. Explicar la demora y mencionar la carpeta. Incluir arrastre de cinta. |
+| B2 · 04 El primer desliz | Radio por parlante cableado. El tono se endurece. | Revisar estantería, térmica y alusión a diecisiete años contra el escenario. Mantener etiqueta neutral. |
+| B2 · 05 La pelea real | Grabadora caída. Los padres y la visitante durante el forcejeo. | Marcar golpes y vidrio en la cinta. El nombre se descubre al oírlo. Distinguir el reproche de la reacción al descubrir la falsificación. |
+| B3 · 06 Se cae la careta | Mensaje diferido por el parlante tras la comparación. | Incorporar la confesión del relato y el propósito de la trampa. Evitar respuestas en vivo y referencias a peligros que el juego no presenta. |
+| B3 · 07 El último aliento | Cola local de la sesión en el transmisor. Voz cercana, sin filtro de radio. | Probar la transición desde 06 antes de grabar. Preservar «Hola, papá», la respiración final, el chasquido y el silencio. |
+| Opcional · 08 Eco residual | Radio del estudio. Susurro. | Fuera de la entrega base. Evaluar solo como variante del epílogo. |
+
+**Prueba por toma.** Elegir voces autorizadas para ambos padres. Mantener una sola interpretación reconocible de la mujer en los distintos aparatos. Guardar un original limpio, aplicar el tratamiento por dispositivo y registrar el WAV, importación, fuente, texto, marcas reales y condición de reintento. Comparar con tormenta, silencio y Master silenciado. Validar pausa, corte en la última línea y consulta sin adelantos. Conservar los textos internos de producción fuera de la interfaz.
+
+## Integrar un pensamiento en Godot
+
+Guardá el WAV en `assets/audio/v3/`. Registrá el recurso y su subtítulo en `THOUGHTS` de [ChapterHints](scripts/world/chapter_hints.gd). Usá `_think(clave)` para una reacción puntual o agregá la clave a `HINTS` para una ayuda gradual. La reacción del exterior se configura en `arrival_guidance()`.
+
+[PlayerController](scripts/player/player_controller.gd) mantiene el subtítulo de Brian durante la locución. La radio detiene el pensamiento activo para evitar que se encimen las voces. [RadioReception](scripts/interactables/radio_reception.gd) mantiene el ruido y el zumbido del equipo mientras haya corriente. La ráfaga del encendido dura un segundo.
+
+## Archivo de producción
+
+Los textos, enlaces a recursos y tiempos de R2d documentan el juego anterior. Para una toma nueva usá el [inventario de 0.3.0](#v3).
+
+<details>
+<summary>R2d · Tomas, estaciones y controles del receptor anterior</summary>
 
 El episodio usa el motor local de Qwen3-TTS Studio con `Qwen3-TTS-12Hz-1.7B-Base`, idioma español y clonación con audio y transcripción de referencia. Los perfiles quedan en Studio. El juego solo necesita los WAV y sus archivos de importación.
 
@@ -85,27 +178,7 @@ El nodo `PhoneVoice` reproduce la voz por separado desde el segundo 9. Los tiemp
 godot --headless --path . -s res://tests/intro_voice_check.gd
 ```
 
-<a id="v3"></a>
-
-## Producción V3 · Pendiente
-
-La [lista de audios](docs/lista-de-audios---la-última-frecuencia-v3.md) contiene los parlamentos de prueba. Los números identifican grabaciones, aunque varias lleguen por la misma frecuencia. El celular precede a 01. Probar primero con texto. No hay tomas V3 verificadas ni tiempos finales asignados.
-
-| Entrega e ID | Fuente y actuación | Adaptación y subtítulos |
-|---|---|---|
-| R3 · Celular y resumen | Voz de la mujer por el avisador telefónico. Brian al omitir la intro. | Sustituir `intro.wav` y `recap.wav`. Pedir que vuelva a ayudar. Evitar repetir 01 entero y eliminar la continuación «no me contestes». |
-| R3 · 01 El llamado | Radio del estudio. Vulnerabilidad y respiración agitada. | Reemplazar `radio_warning.wav`. Situar a la mujer abajo y sugerir un peligro. Preservar el inicio con la ráfaga de encendido. |
-| R3 · 02 La orden | Mismo receptor y voz. Urgencia más directiva. | Sustituir `radio_call.wav`. Conservar la instrucción del retrato. Ajustar la referencia al taller al acceso real. La última frase debe poder leerse completa. |
-| B2 · 03 El cuaderno de audio | Cinta del banco. Padre y madre de Brian, voces diferenciables. | Identificar a los padres desde la perspectiva de Brian. Explicar la demora y mencionar la carpeta. Incluir arrastre de cinta. |
-| B2 · 04 El primer desliz | Radio por parlante cableado. El tono se endurece. | Revisar estantería, térmica y alusión a diecisiete años contra el escenario. Mantener etiqueta neutral. |
-| B2 · 05 La pelea real | Grabadora caída. Los padres y la visitante durante el forcejeo. | Marcar golpes y vidrio en la cinta. El nombre se descubre al oírlo. Distinguir el reproche de la reacción al descubrir la falsificación. |
-| B3 · 06 Se cae la careta | Mensaje diferido por el parlante tras la comparación. | Incorporar la confesión del relato y el propósito de la trampa. Evitar respuestas en vivo y referencias a peligros que el juego no presenta. |
-| B3 · 07 El último aliento | Cola local de la sesión en el transmisor. Voz cercana, sin filtro de radio. | Probar la transición desde 06 antes de grabar. Preservar «Hola, papá», la respiración final, el chasquido y el silencio. |
-| Opcional · 08 Eco residual | Radio del estudio. Susurro. | Fuera de la entrega base. Evaluar solo como variante del epílogo. |
-
-**Reutilización.** Conservar el ambiente del viaje, los sonidos de controles, la estática y el zumbido. Retirar del recorrido `name_fragment`, `future_echo`, las ayudas de sintonía y las antiguas advertencias. Revisar `sound`, `study`, `parents`, `photo`, `seen`, `stairs` y `descend` contra la planta, los objetos y lo que Brian ya sabe. Mantener las pistas de linterna, repuesto y tablero que sigan siendo correctas. La nueva frase del armario continúa pendiente.
-
-**Prueba por toma.** Elegir voces autorizadas para ambos padres. Mantener una sola interpretación reconocible de la mujer en los distintos aparatos. Guardar un original limpio, aplicar el tratamiento por dispositivo y registrar el WAV, importación, fuente, texto, marcas reales y condición de reintento. Comparar con tormenta, silencio y Master silenciado. Validar pausa, corte en la última línea y consulta sin adelantos. Conservar los textos internos de producción fuera de la interfaz.
+</details>
 
 ## Referencia histórica de Piper
 
@@ -189,18 +262,3 @@ Para recibir marcas de tiempo junto con el WAV, se puede usar `POST /timestamps`
 que devuelve JSON con el audio en base64 y alineación por palabra.
 `POST /` también puede devolver esa estructura si se envía
 `"include_alignments": true`.
-
-## Integrar un pensamiento en Godot
-
-Guardá el WAV en `assets/audio/thoughts/`. Para los pensamientos del interior, registrá la clave, el recurso y su subtítulo en `THOUGHTS` de `scripts/world/chapter_hints.gd`. Llamá a `_think(clave)` para una reacción puntual o usá la clave en `HINTS` para una ayuda gradual. La reacción del exterior se configura en `arrival_guidance()` del mismo archivo.
-
-`PlayerController.narrate_thought()` reproduce el audio y muestra ese texto en
-los subtítulos durante la duración del clip. Mantené el subtítulo igual al texto
-sintetizado; si cambia la frase, regenerá el WAV. Una transmisión de radio
-detiene el pensamiento activo para evitar que se encimen las voces. La radio usa
-su propio `AudioStreamPlayer3D` en `scenes/interactables/radio.tscn`.
-
-La [ráfaga de encendido](scripts/interactables/radio.gd) dura un segundo.
-Durante la sintonía, [RadioReception](scripts/interactables/radio_reception.gd)
-mezcla dos bucles independientes de estática y zumbido de 120 Hz. El juego genera
-las muestras una sola vez y las reutiliza en las partidas siguientes.
