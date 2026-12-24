@@ -19,6 +19,7 @@ const CREAKS := [
 @onready var roof: AudioStreamPlayer = $Roof
 @onready var windows: Array[StaticBody3D] = [$"../Window", $"../FrontWindow"]
 @onready var creak: AudioStreamPlayer3D = $Creak
+@onready var breath: AudioStreamPlayer = $Breath
 @onready var thunder: AudioStreamPlayer = $Thunder
 @onready var lightning: DirectionalLight3D = $Lightning
 @onready var environment: Environment = $"../WorldEnvironment".environment
@@ -27,6 +28,11 @@ const CREAKS := [
 @onready var rain: MultiMeshInstance3D = $Rain
 @onready var materials: Array[ShaderMaterial] = [rain.material_override]
 
+var _previous_room := Rect2()
+var _last_board := Vector3.ZERO
+var _breath_delay := 0.0
+var _room: AudioEffectReverb
+var _filter: AudioEffectLowPassFilter
 var rain_seed := 317
 var elapsed := 0.0
 var next_flash := randf_range(6.0, 10.0)
@@ -57,6 +63,8 @@ func _ready() -> void:
 	Graphics.profile_applied.connect(_apply_quality)
 	_apply_quality()
 	_start_window_rain()
+	_room = AudioServer.get_bus_effect(AudioServer.get_bus_index("Room"), 0)
+	_filter = AudioServer.get_bus_effect(AudioServer.get_bus_index("OutdoorRain"), 0)
 	creak.volume_db = -7.0
 	_mix_rain()
 	yard.play()
@@ -92,22 +100,62 @@ func _physics_process(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	var quiet: bool = chapter.state.warning_pending or chapter.mixer.needs_quiet() \
+	var quiet: bool = chapter.state.plea_pending or chapter.mixer.needs_quiet() \
 			or player.hud.caption_priority >= PlayerHud.Caption.RECAP
 	_mix_rain()
+	_room_mix(delta)
 	_update_lightning(delta, quiet)
+	if quiet or not Settings.breathing or not Layout.inside(player.position):
+		_breath_delay = 0.0
+		if breath.playing:
+			breath.stop()
+	elif _breath_delay > 0:
+		_breath_delay -= delta
+		if _breath_delay <= 0:
+			breath.pitch_scale = randf_range(.86, .97)
+			breath.play()
 	if not quiet and Layout.inside(player.position) and not thunder.playing and thunder_delay <= 0.0:
 		next_creak -= delta
 		if next_creak <= 0.0:
 			_play_creak()
+
+func _room_mix(delta: float) -> void:
+	var p := player.position
+	var zone := Layout.room_at(p)
+	if zone != _previous_room:
+		if _previous_room.has_area() and zone.has_area():
+			var center := _previous_room.get_center()
+			var y := Layout.UPPER.y if _previous_room == Layout.STUDY else 0.0
+			_last_board = Vector3(center.x, y, center.y)
+			if _previous_room == Layout.STAIR:
+				_last_board.y = Layout.stair_height(center.y)
+			next_creak = minf(next_creak, randf_range(3,7))
+		_previous_room = zone
+	var stone := zone == Layout.SERVICE
+	var wet := .19 if stone else (.12 if zone == Layout.KITCHEN else .07)
+	_room.wet = move_toward(_room.wet, wet if zone.has_area() else 0.0, delta*.45)
+	_room.room_size = move_toward(_room.room_size, .65 if stone else .28, delta)
+	_room.damping = move_toward(_room.damping, .25 if zone == Layout.KITCHEN else .64, delta)
 
 func _mix_rain() -> void:
 	var p := Vector2(player.position.x, player.position.z)
 	var outside := smoothstep(2.28, 2.65, p.y)
 	var exposed := outside * maxf(smoothstep(4.4, 5.4, p.y), smoothstep(3.1, 3.8, absf(p.x)))
 	var distance := p.distance_to(Layout.THRESHOLD.get_center())
-	var opening := absf(sin(door.rotation.y)) * (1.0 - smoothstep(0.0, 4.5, distance))
+	var room := Layout.room_at(player.position)
+	# Sound reaches the hall and workshop via their openings into the entry.
+	var path_gain := 1.0
+	if room == Layout.HALL or room == Layout.WORKSHOP:
+		var portal := Vector2(Layout.DOOR, -2.375) if room == Layout.HALL else Vector2(-3.125, Layout.WORKSHOP_ENTRY_Z)
+		distance = portal.distance_to(Layout.THRESHOLD.get_center()) + p.distance_to(portal)
+		path_gain = .35
+	elif room != Layout.ENTRY and room.has_area():
+		path_gain = .1
+	var opening := absf(sin(door.rotation.y)) * path_gain * (1.0 - smoothstep(0.0, 8.5, distance))
 	var air := maxf(exposed, maxf(outside, opening) * 0.55)
+	# Only the yard bed crosses this filter. Roof and individual panes stay local.
+	var cutoff := lerpf(360.0 + path_gain * 310.0, 19000.0, maxf(outside, opening * .8))
+	_filter.cutoff_hz = cutoff
 	yard.volume_db = lerpf(-35.0, -10.0, sqrt(air))
 	roof.volume_db = lerpf(-18.0, -36.0, exposed)
 	thunder.volume_db = lerpf(-13.0, -7.0, air)
@@ -137,6 +185,8 @@ func _update_lightning(delta: float, quiet: bool) -> void:
 		environment.fog_light_energy = fog_energy * (1.0 + 2.8 * flash)
 	var update_flash := not is_equal_approx(flash, _last_flash)
 	_last_flash = flash
+	for leaves: ShaderMaterial in $"../Exterior".wind_materials:
+		leaves.set_shader_parameter("elapsed", elapsed)
 	for i in materials.size():
 		materials[i].set_shader_parameter("elapsed", elapsed + i * 6.7)
 		if update_flash:
@@ -147,7 +197,7 @@ func _lightning_exposure() -> float:
 	# in the player's room, even beside a window on an adjoining wall.
 	if lightning.shadow_enabled or not Layout.inside(player.position):
 		return 1.0
-	var room := Layout.ground_room(Vector2(player.position.x, player.position.z))
+	var room := Layout.room_at(player.position)
 	if not room.has_area():
 		return 0.0
 	var eye := player.camera.global_position
@@ -174,8 +224,18 @@ func _play_creak() -> void:
 		source = player.position - offset
 	if not Layout.inside(source):
 		source = player.position + Vector3.UP * Layout.HEIGHT
+	if _last_board != Vector3.ZERO:
+		source = _last_board
+		_last_board = Vector3.ZERO
 	creak.position = source
 	creak.stream = CREAKS.pick_random()
 	creak.pitch_scale = randf_range(0.81, 1.12)
 	creak.play()
+	_breath_delay = .55
 	next_creak = randf_range(25.0, 55.0)
+
+func _exit_tree() -> void:
+	if _filter:
+		_filter.cutoff_hz = 19000
+	if _room:
+		_room.wet = 0

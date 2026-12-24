@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/storm.gd" id="1_storm"]
 [ext_resource type="Shader" path="res://shaders/rain.gdshader" id="2_rain"]
 [ext_resource type="AudioStream" path="res://assets/audio/storm/rain_yard.ogg" id="3_yard"]
 [ext_resource type="AudioStream" path="res://assets/audio/storm/rain_roof.ogg" id="4_roof"]
 [ext_resource type="Script" path="res://scripts/world/footsteps.gd" id="5_steps"]
+[ext_resource type="AudioStream" path="res://assets/audio/v3/breath.wav" id="6_breath"]
 
 [sub_resource type="ShaderMaterial" id="Rain"]
 resource_local_to_scene = true
@@ -30,7 +31,7 @@ directional_shadow_max_distance = 27.0
 sky_mode = 1
 
 [node name="Yard" type="AudioStreamPlayer" parent="."]
-bus = &"Ambience"
+bus = &"OutdoorRain"
 stream = ExtResource("3_yard")
 
 [node name="Roof" type="AudioStreamPlayer" parent="."]
@@ -40,12 +41,17 @@ stream = ExtResource("4_roof")
 [node name="Thunder" type="AudioStreamPlayer" parent="."]
 bus = &"Ambience"
 
-[node name="Creak" type="AudioStreamPlayer3D" parent="."]
+[node name="Breath" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"
+stream = ExtResource("6_breath")
+volume_db = -10.0
+
+[node name="Creak" type="AudioStreamPlayer3D" parent="."]
+bus = &"Room"
 unit_size = 2.8
 max_db = -6.0
 max_distance = 10.0
 
 [node name="Steps" type="AudioStreamPlayer" parent="."]
-bus = &"Effects"
+bus = &"Room"
 script = ExtResource("5_steps")

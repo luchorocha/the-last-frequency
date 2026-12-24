@@ -46,13 +46,23 @@ func _run() -> void:
 		_check(index > 0 and AudioServer.get_bus_send(index) == &"Master", "Missing audio bus " + name)
 	for speech in [player.thought_voice, receiver.voice_player]:
 		_check(speech.bus == &"Dialogue", "Wrong voice bus for " + speech.name)
-	for effect in [steps, storm.creak, receiver.static_player]:
+	_check(storm.yard.bus == &"OutdoorRain" and AudioServer.get_bus_send(AudioServer.get_bus_index("OutdoorRain")) == &"Ambience", "Rain route")
+	for sound in [steps, storm.creak]:
+		_check(sound.bus == &"Room" and AudioServer.get_bus_send(AudioServer.get_bus_index("Room")) == &"Effects", "Room route")
+	for effect in [receiver.static_player]:
 		_check(effect.bus == &"Effects", "Wrong effects bus for " + effect.name)
-	for sound in [storm.yard, storm.roof, storm.thunder]:
+	for sound in [storm.roof, storm.thunder]:
 		_check(sound.bus == &"Ambience", "Wrong ambience bus for " + sound.name)
 	var settings := root.get_node("Settings")
 	var quality: String = settings.quality
 	await _frames(5)
+	var exterior := scene.get_node("Exterior")
+	_check(exterior.get_node("Puddles").visible and exterior.wind_materials.size() == 2, "Missing wet path or wind")
+	var flash := player.get_node("CameraPivot/Camera3D/Flashlight") as PlayerFlashlight
+	flash.set_enabled(true)
+	flash.update_dust(2.0, 0.0)
+	_check(not flash.dust.visible, "Dust outside the house")
+	flash.set_enabled(false)
 	for sound in [storm.yard, storm.roof]:
 		_check(sound.playing and sound.stream.loop, "Missing continuous rain on " + sound.name)
 	var panes: Array[ShaderMaterial] = []
@@ -129,9 +139,13 @@ func _run() -> void:
 	_check(storm.creak.playing and storm.next_creak > 20.0, "Missing indoor creak or cooldown")
 	storm.creak.stop()
 	var closed: float = storm.yard.volume_db
+	var shut_filter: float = storm._filter.cutoff_hz
 	_check(closed < storm.roof.volume_db and closed < outdoors - 15, "Rain did not recede inside")
 	scene.get_node("FrontDoor").interact(player)
-	await _frames(40)
+	await _frames(10)
+	var ajar: float = storm._filter.cutoff_hz
+	await _frames(30)
+	_check(shut_filter < ajar and ajar < storm._filter.cutoff_hz, "Rain filter did not track the door swing")
 	_check(storm.yard.volume_db > closed + 6.0, "Open front door is inaudible")
 	var previous := steps.stream
 	_check(await _walk("move_forward", 21) == 1 and steps.stream != previous \
@@ -149,6 +163,8 @@ func _run() -> void:
 	_check(not scene.get_node("Exterior/PorchLight").visible, "Lightning restored power")
 	scene.get_node("PauseMenu").open()
 	var time: float = storm.elapsed
+	var wind: float = exterior.wind_materials[0].get_shader_parameter("elapsed")
+	_check(is_equal_approx(time, wind), "Wind and rain clocks disagree")
 	for i in panes.size():
 		var clock: float = panes[i].get_shader_parameter("elapsed")
 		_check(clock > clocks[i] and panes[i].get_shader_parameter("flash") > 0.0,
@@ -156,6 +172,7 @@ func _run() -> void:
 		clocks[i] = clock
 	await _frames(25)
 	_check(time == storm.elapsed and storm.yard.stream_paused, "Paused storm advanced")
+	_check(exterior.wind_materials[0].get_shader_parameter("elapsed") == wind, "Wind moved during pause")
 	for i in panes.size():
 		_check(glass[i].stream_paused and panes[i].get_shader_parameter("elapsed") == clocks[i],
 				"Glass rain advanced while paused")
@@ -171,7 +188,7 @@ func _run() -> void:
 				"Glass rain failed to resume")
 
 	settings.set_quality("low")
-	player.position = Vector3(1.8, 0.0, -9.0)
+	player.position = Vector3(1.8, 3.0, -15.5)
 	storm.flash_left = 0.85
 	await _frames(8)
 	_check(not storm.lightning.visible and storm.environment.background_energy_multiplier > storm.sky_energy,
@@ -182,6 +199,36 @@ func _run() -> void:
 	player.position = Vector3(3.8, 0.0, -6.5)
 	await _frames(3)
 	_check(not storm.lightning.visible, "Hall window lit the enclosed stairwell")
+	flash.set_enabled(true)
+	flash.update_dust(2, 0)
+	_check(not flash.dust.visible and flash.low_quality_beam.visible, "Low beam budget")
+	settings.set_quality("medium")
+	flash.update_dust(2, 0)
+	_check(flash.dust.visible and flash.dust.multimesh.visible_instance_count == 192, "Indoor dust budget")
+	flash.set_enabled(false)
+	_check(not flash.dust.visible, "Dust stayed behind")
+	settings.set_breathing(false)
+	settings.reload()
+	_check(not settings.breathing and settings.camera_motion, "Breathing setting tied to motion")
+	storm._play_creak()
+	await _frames(38)
+	_check(not storm.breath.playing and storm._room.wet > .15, "Breathing disabled or stone reverb")
+	settings.set_breathing(true)
+	storm._play_creak()
+	await _frames(36)
+	_check(storm.breath.playing, "No response to creak")
+	var mixer := scene.get_node("ChapterOne").mixer as DialogueMixer
+	mixer.silence_room(1)
+	await _frames(20)
+	_check(not storm.breath.playing and ambience.volume_db < -50 and effects.volume_db < -50, "Room still audible")
+	paused = true
+	var remaining := mixer._silence_left
+	await _frames(8)
+	_check(remaining == mixer._silence_left, "Pause consumed silence")
+	paused = false
+	mixer.silence_room(0)
+	await _frames(105)
+	_check(is_zero_approx(ambience.volume_db) and is_zero_approx(effects.volume_db), "Silence did not clear")
 	settings.set_quality(quality)
 	if not await AudioTeardown.drain(self, scene):
 		errors.append("Audio did not finish")
