@@ -30,16 +30,21 @@ func _run() -> void:
 		Input.action_release("move_forward")
 		assert((camera.fov > 75) == skip and flash.light_energy > 0)
 		assert(skip or camera.position == Vector3.ZERO)
+		var moon := scene.get_node("LightingRig/Moonlight") as Light3D
+		var fill := scene.get_node("LightingRig/WindowFill") as Light3D
+		var night := Vector2(moon.light_energy, fill.light_energy)
+		assert(night.x > 0 and night.y > 0)
 		var environment: Environment = scene.get_node("WorldEnvironment").environment
 		assert(environment.ambient_light_energy > 0 and environment.ambient_light_energy < .18)
 		chapter.handle_prop("fuse_found", "", "")
 		chapter.handle_prop("fuse_box", "", "")
 		await create_timer(1.25).timeout
-		assert(chapter.flags.first_warning_heard and chapter.reveal.current)
+		assert(chapter.state.plea_pending and chapter.reveal.current)
 		assert(has_group("modal_interaction") and not camera.current)
 		assert(is_equal_approx(environment.ambient_light_energy, .18))
+		assert(night == Vector2(moon.light_energy, fill.light_energy))
 		var hud := scene.get_node("Player/UI")
-		assert(hud.caption_label.text.contains("No deberías"))
+		assert(hud.caption_label.text.contains("estoy abajo"))
 		var remaining: float = hud.caption_timer.time_left
 		paused = true
 		var pose: Transform3D = chapter.reveal.transform
@@ -56,10 +61,10 @@ func _run() -> void:
 			await create_timer(2.0).timeout
 		await process_frame
 		assert(camera.current and not has_group("modal_interaction"))
-		assert(is_equal_approx(chapter.hidden_radio.needle.position.x, .035))
+		assert(is_equal_approx(chapter.hidden_radio.needle.position.x, .0758))
 		if skip:
 			# Interrupt the power-on burst and moving needle together.
-			chapter.hidden_radio.play_first_warning()
+			chapter.hidden_radio.power_on()
 			chapter.sequences.start_reveal()
 			await create_timer(.12).timeout
 			assert(chapter.hidden_radio.static_player.playing and chapter.reveal.current)

@@ -74,13 +74,13 @@ func _initialize() -> void:
 	var run = chapter.state
 	run.take_fuse()
 	run.restore_power()
-	run.hear_warning()
+	run.complete_message(run.PLEA)
 	run.read_notebook()
-	run.receive_call(chapter.CHAPTER_TRANSMISSION)
+	run.complete_message(run.ORDER)
 	run.inspect_photo(true)
 	run.move_frame()
 	run.press_button()
-	chapter.handle_prop("chapter_completed", "", "")
+	chapter.handle_prop("demo_exit", "", "")
 	await process_frame
 	_press_escape()
 	await process_frame

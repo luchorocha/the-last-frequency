@@ -46,7 +46,7 @@ func _run() -> void:
 			_photo_key(KEY_E)
 			chapter.get_node("Brian photograph").interact(null)
 			_check(chapter.photo_view.get_node("Print").texture == chapter.BRIAN_PHOTO, "river preview")
-			_check(chapter.photo_view.get_node("Caption").text.contains("tinta"), "matching drawings")
+			_check(chapter.photo_view.get_node("Caption").text.contains("río"), "river location")
 			_photo_key(KEY_ESCAPE)
 			chapter.get_node("Research notebook").interact(null)
 			await create_timer(.6).timeout
@@ -86,33 +86,32 @@ func _run() -> void:
 		_check(chapter.hint_objective == "power" and chapter.hint_level == 0, "obsolete hints")
 		chapter.get_node("Fuse box").interact(null)
 		await create_timer(1.3).timeout
-		_check(hud.caption_label.text == "No deberías haber vuelto.", "first warning")
+		_check(hud.caption_label.text.contains("estoy abajo"), "first plea")
 		await create_timer(2.9).timeout
 		chapter.get_node("Research notebook").interact(null)
 		await create_timer(.6).timeout
 		_check(chapter.note_view.readable and _has_text(chapter.note_view, "mamá")
 				and _has_text(chapter.note_view, "88,7"), "parents and frequency")
 		_photo_key(KEY_ENTER)
+		_check(not chapter.state.can_move_frame(), "Plea unlocked the frame")
+		chapter.hidden_radio.voice_player.fade_out()
+		chapter.state.complete_message(chapter.state.PLEA)
 		chapter.on_hidden_radio_interacted()
-		_check(chapter.radio_open, "tuner unlocked")
-		chapter.tuned_frequency = 88.7
-		chapter._update_radio_feedback()
-		_check(chapter.radio_open and not chapter.state.correct_frequency_found, "Dial skipped the wait")
-		await create_timer(.45).timeout
-		_check(not voice.playing and hud.caption_label.text == "Brian...", "transmission interrupts thoughts")
-		_check(chapter.hidden_radio.voice_player.stream.resource_path.ends_with("radio_call.wav"), "second audio")
+		_check(chapter.radio_open, "receiver access")
+		_photo_key(KEY_ENTER)
+		_check(not voice.playing and hud.caption_label.text.contains("policía"), "order interrupts thoughts")
+		_check(chapter.hidden_radio.voice_player.stream == chapter.ORDER.clip, "second audio")
+		chapter.get_node("Family photographs").interact(null)
+		_check(chapter.photo_view == null and not chapter.state.can_move_frame(), "premature photo")
+		_check(not chapter.hints._think("spare") and not voice.playing, "thought spoke over radio")
+		_photo_key(KEY_ESCAPE)
+		_check(not chapter.state.heard.has(chapter.state.ORDER), "Cancelled order counted")
+		chapter.state.complete_message(chapter.state.ORDER)
 		chapter.get_node("Hidden panel").interact(null)
 		_check(not chapter.flags.hidden_access_revealed, "panel bypass")
 		chapter.get_node("Passage note").interact(null)
-		_check(chapter.note_view == null, "read through closed panel")
-		_check(hud.message_label.visible and hud.caption_label.text == "Brian...", "prop replaced radio line")
-		_check(not chapter.hints._think("spare") and not voice.playing, "thought spoke over radio")
+		_check(chapter.photo_view == null, "read through closed panel")
 		chapter.get_node("Family photographs").interact(null)
-		_check(hud.caption_label.is_visible_in_tree() and hud.caption_label.text == "Brian..."
-				and hud.get_node("Captions").layer > chapter.photo_view.layer, "photo obscured the radio caption")
-		for node in ["Print", "Caption", "Action"]:
-			_check(chapter.photo_view.get_node(node).get_global_rect().end.y <= caption.get_global_rect().position.y,
-					"Photo %s overlaps the radio caption" % node)
 		_photo_key(KEY_ESCAPE)
 		_check(not chapter.flags.hidden_button_found and not paused, "cancel frame")
 		chapter.get_node("Family photographs").interact(null)
@@ -120,13 +119,13 @@ func _run() -> void:
 		_check(chapter.flags.hidden_button_found, "button exposed")
 		chapter.get_node("Hidden button").interact(null)
 		await create_timer(.5).timeout
-		_check(chapter.flags.hidden_access_revealed and chapter.note_view.page.modulate.a == 0,
+		_check(chapter.flags.hidden_access_revealed and not chapter.photo_view.visible and not chapter.state.evidence.has(&"speaker_front"),
 				"note covered sliding panel")
 		await create_timer(1).timeout
-		_check(chapter.note_view.readable and _has_text(chapter.note_view, "apagarla"), "note at stairs")
+		_check(chapter.photo_view.visible and _has_text(chapter.photo_view, "Banco de trabajo"), "note at stairs")
 		_photo_key(KEY_ESCAPE)
 		chapter.get_node("Basement stair").interact(null)
-		_check(chapter.flags.chapter_completed, "chapter ending")
+		_check(chapter.state.demo_ended, "chapter ending")
 		scene.queue_free()
 		await process_frame
 	if not await AudioTeardown.drain(self):

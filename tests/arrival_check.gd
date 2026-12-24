@@ -125,7 +125,7 @@ func _run() -> void:
 	chapter.handle_prop("fuse_box","","")
 	await _frames(210)
 	_check_porch(true)
-	_check(chapter.flags.first_warning_heard,"Missing radio warning")
+	_check(chapter.hidden_radio.voice_player.current == chapter.PLEA,"Missing distress call")
 	player.hud.set_interaction_prompt("")
 	_check(not hud.prompt_label.text.contains("linterna"), "Flashlight hint lingered after power returned")
 	chapter.handle_prop("research_note_read","","")

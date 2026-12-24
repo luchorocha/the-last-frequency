@@ -10,7 +10,7 @@ const ARRIVAL := "res://scenes/main/arrival.tscn"
 const ACTIONS := [
 	"move_forward", "move_backward", "move_left", "move_right",
 	"run", "interact", "flashlight", "fullscreen", "toggle_fps",
-	"tune_left", "tune_right", "confirm", "cancel", "inspect", "skip", "pause",
+	"confirm", "cancel", "inspect", "skip", "pause",
 	"rotate_left", "rotate_right", "zoom_in", "zoom_out",
 ]
 
@@ -235,7 +235,7 @@ func _check_controls(scene: Node) -> void:
 			"Resume or display hotkey restoration failed")
 
 	var radio := scene.get_node("ChapterOne/HiddenShortwaveRadio") as Radio
-	player.position = Vector3(.65, 0, -9.25)
+	player.position = Vector3(.65, 3, -15.75)
 	player.velocity = Vector3.ZERO
 	ray.look_at(radio.get_node("CollisionShape3D").global_position)
 	await physics_frame

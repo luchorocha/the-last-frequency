@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the page animation, the modal input lock and the notebook gate.
+## Exercise the page animation, the modal input lock and optional reading.
 const AudioTeardown = preload("res://scripts/audio_teardown.gd")
 var failures: Array[String] = []
 
@@ -31,8 +31,8 @@ func _run() -> void:
 	var book := chapter.get_node("Research notebook")
 	chapter.get_node("Workshop flashlight").interact(player)
 	chapter.get_node("Spare fuse").interact(player)
-	chapter.get_node("Fuse box").interact(player)
 	book.interact(player)
+	chapter.board.interact(chapter.state, player)
 	var view := chapter.note_view as CanvasLayer
 	_check(not view.readable and view.page.scale.x < 1 and view.ink.modulate.a == 0, "Skipped page lift")
 	var start := player.position
@@ -46,7 +46,7 @@ func _run() -> void:
 	paused = false
 	await create_timer(1.1).timeout
 	Input.action_release("move_forward")
-	_check(view.readable and not chapter.state.research_note_read and chapter.state.warning_pending,
+	_check(view.readable and not chapter.state.research_note_read and chapter.state.plea_pending,
 			"Pending warning interrupted reading or unlocked the dial")
 	_check(start.is_equal_approx(player.position) and not player.camera_pivot.flashlight.visible
 			and not player.interaction_ray.enabled and not hud.prompt_label.visible,
@@ -55,19 +55,20 @@ func _run() -> void:
 	_check(not paused and chapter.note_view == null and chapter.reveal != null, "No handoff to warning")
 	_press(KEY_SPACE)
 	book.interact(player)
-	_check(hud.caption_label.is_visible_in_tree() and hud.caption_label.text.contains("vuelto")
+	_check(hud.caption_label.is_visible_in_tree() and hud.caption_label.text.contains("abajo")
 			and hud.get_node("Captions").layer > chapter.note_view.layer, "Note covered radio caption")
 	_press(KEY_ESCAPE)
 	await create_timer(.6).timeout
 	_check(not paused and not chapter.flags.research_note_read and not has_group("modal_interaction"),
 			"Cancelled lift counted as a reading")
-	chapter.hidden_radio.voice_player.stop()
+	chapter.hidden_radio.voice_player.fade_out()
+	chapter.state.complete_message(chapter.state.PLEA)
 	hud.clear_caption()
 	book.interact(player)
 	await create_timer(.6).timeout
 	view = chapter.note_view
-	_check(view.readable and chapter.flags.radio_tuning_unlocked and player.thought_voice.playing,
-			"Reading failed to unlock tuning or start the thought")
+	_check(view.readable and chapter.flags.research_note_read and player.thought_voice.playing,
+			"Reading failed to record discovery or start the thought")
 	var page: Rect2 = view.page.get_global_rect()
 	var footer: Rect2 = view.get_node("Footer").get_global_rect()
 	var caption: Rect2 = hud.caption_label.get_global_rect()
