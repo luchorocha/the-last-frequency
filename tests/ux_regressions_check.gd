@@ -31,7 +31,7 @@ func _initialize() -> void:
 		if light.light_energy > 0.01: errors.append("chapter practical light was on before the fuse was replaced")
 	var flashlight := player.get_node_or_null("CameraPivot/Camera3D/Flashlight") as SpotLight3D
 	if flashlight == null or flashlight.visible: errors.append("flashlight already equipped on arrival")
-	for path in ["CeilingLamp/Light", "LightingRig/WindowFill", "LightingRig/CorridorFill"]:
+	for path in ["CeilingLamp/Light", "Exterior/PorchLight", "LightingRig/CorridorFill"]:
 		var scene_light := main.get_node_or_null(path) as Light3D
 		if scene_light != null and scene_light.light_energy > 0.01:
 			errors.append("scene light %s was on before the fuse was replaced" % path)

@@ -7,10 +7,16 @@ signal warning_due
 
 var house: HouseBuilder.Handles
 var main: Node
+var relay := AudioStreamPlayer3D.new()
+var sequence: Tween
 
 func _init(handles: HouseBuilder.Handles, level: Node) -> void:
 	house = handles
 	main = level
+	relay.stream = preload("res://assets/audio/controls/dial.wav")
+	relay.pitch_scale = .72
+	relay.bus = &"Room"
+	house.fuse_box.add_child(relay)
 
 func interact(state: ChapterState, player: PlayerController) -> void:
 	player.stop_thought()
@@ -35,17 +41,24 @@ func flicker() -> void:
 
 func _restore_power() -> void:
 	var fuse := house.installed_fuse
-	fuse.visible = true
-	fuse.position = Vector3(-.14,.015,-.035)
-	fuse.rotation.x = PI / 2
-	var sequence := create_tween()
+	if not fuse.visible:
+		fuse.visible = true
+		fuse.position = Vector3(-.14,.015,-.035)
+		fuse.rotation.x = PI / 2
+	sequence = create_tween()
 	sequence.tween_property(fuse, "position:x", -.28, .22)
 	sequence.tween_property(house.switch_handle, "rotation:z", .65, .12)
-	sequence.tween_method(_light_level, 0.0, .62, .09)
-	sequence.tween_method(_light_level, .62, .13, .11)
-	sequence.tween_method(_light_level, .13, 1.0, .38).set_trans(Tween.TRANS_SINE)
+	sequence.tween_callback(relay.play)
+	if get_node("/root/Settings").camera_motion:
+		sequence.tween_method(_light_level, 0.0, .62, .09)
+		sequence.tween_method(_light_level, .62, .13, .11)
+		sequence.tween_method(_light_level, .13, 1.0, .38).set_trans(Tween.TRANS_SINE)
+	else:
+		sequence.tween_method(_light_level, 0.0, 1.0, .58).set_trans(Tween.TRANS_SINE)
 
 func set_lighting(powered: bool) -> void:
+	if sequence:
+		sequence.kill()
 	_light_level(1.0 if powered else 0.0)
 
 func _light_level(level: float) -> void:
@@ -60,15 +73,12 @@ func _light_level(level: float) -> void:
 	var scene_light_levels := {
 		"CeilingLamp/Light": 2.7,
 		"Exterior/PorchLight": 2.1,
-		"LightingRig/Moonlight": 1.5,
-		"LightingRig/WindowFill": 0.8,
 		"LightingRig/CorridorFill": 1.25,
 	}
 	for path in scene_light_levels:
 		var light := main.get_node_or_null(path) as Light3D
 		if light:
-			var minimum := .35 if path == "LightingRig/Moonlight" else 0.0
-			light.light_energy = lerpf(minimum, float(scene_light_levels[path]), level)
+			light.light_energy = float(scene_light_levels[path]) * level
 			light.visible = light.light_energy > 0
 	var environment_node := main.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if environment_node and environment_node.environment:
