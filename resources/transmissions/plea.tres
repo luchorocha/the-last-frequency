@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="cue0"]
 script = ExtResource("2")
 start_seconds = 0.0
-text = "[Radio · 88,7 MHz] Brian... estoy abajo."
+text = "[Radio · La voz de la llamada] Brian... estoy abajo."
 
 [sub_resource type="Resource" id="cue1"]
 script = ExtResource("2")

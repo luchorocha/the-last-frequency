@@ -3,7 +3,6 @@ extends Node
 const HouseBuilder = preload("res://scripts/world/house_builder.gd")
 const ChapterState = preload("res://scripts/world/chapter_state.gd")
 
-signal warning_due
 
 var house: HouseBuilder.Handles
 var main: Node
@@ -22,24 +21,10 @@ func interact(state: ChapterState, player: PlayerController) -> void:
 	player.stop_thought()
 	if state.powered:
 		player.hud.show_message("La corriente volvió.")
-	elif state.restore_power():
-		_restore_power()
-		var delay := create_tween()
-		delay.tween_interval(1.0)
-		delay.tween_callback(warning_due.emit)
-	else:
+	elif not state.restore_power():
 		player.hud.show_message("Falta un fusible. El soporte está vacío.")
 
-func flicker() -> void:
-	var lamp:=main.get_node_or_null("CeilingLamp/Light") as OmniLight3D
-	if lamp:
-		var tween:=create_tween()
-		tween.tween_property(lamp,"light_energy",0.15,0.1)
-		tween.tween_property(lamp,"light_energy",2.7,0.12).set_delay(0.12)
-		tween.tween_property(lamp,"light_energy",0.0,0.08).set_delay(0.4)
-		tween.tween_property(lamp,"light_energy",2.7,0.7).set_delay(0.3)
-
-func _restore_power() -> void:
+func restore_power() -> void:
 	var fuse := house.installed_fuse
 	if not fuse.visible:
 		fuse.visible = true

@@ -1,5 +1,5 @@
 extends Node3D
-## Continuous receiver noise lives only while the dial is open. Reuse the PCM
+## The powered receiver stays on its one channel. Reuse the PCM
 ## across playthroughs, but keep gains and playback local to each receiver.
 
 const RATE := 11025
@@ -17,13 +17,12 @@ func _ready() -> void:
 	noise.stream = _hiss
 	hum.stream = _hum
 
-func tune(strength: float) -> void:
+func power_on() -> void:
 	if not noise.playing:
 		for player in [noise, hum]:
 			player.volume_db = -80.0
 			player.play()
-	# Pull the broadband hiss down first. The mains buzz recedes near lock.
-	_blend(lerpf(1.0, .045, strength), lerpf(.8, .08, strength * strength))
+	_blend(.27, .395)
 
 func fade_out() -> void:
 	if not noise.playing:

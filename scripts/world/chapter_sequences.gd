@@ -65,7 +65,7 @@ func play_ending() -> void:
 	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(black)
 	var message := Label.new()
-	message.text = "Desde abajo: «Brian... ¿estás ahí?»\n\nLa radio se enciende a tu espalda.\n\nNO DEBERÍAS HABER VUELTO."
+	message.text = "LA ÚLTIMA FRECUENCIA\n\nFin de la demo"
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

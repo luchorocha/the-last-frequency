@@ -10,8 +10,8 @@ const ChapterState = preload("res://scripts/world/chapter_state.gd")
 const Interactions = preload("res://scripts/player/interaction_controller.gd")
 const Sequences = preload("res://scripts/world/chapter_sequences.gd")
 const RadioTuner = preload("res://scripts/interactables/radio_tuner.gd")
-const RADIO_CATALOG = preload("res://resources/transmissions/chapter_one.tres")
-const CHAPTER_TRANSMISSION = preload("res://resources/transmissions/chapter_one_call.tres")
+const PLEA = preload("res://resources/transmissions/plea.tres")
+const ORDER = preload("res://resources/transmissions/order.tres")
 const FAMILY_PHOTO = HouseBuilder.FAMILY_PHOTO
 const BRIAN_PHOTO = HouseBuilder.BRIAN_PHOTO
 const TUNER_VIEW := preload("res://scenes/interactables/radio_tuner.tscn")
@@ -52,9 +52,8 @@ var hint_objective: String:
 	get: return hints.hint_objective
 var radio_open: bool:
 	get: return tuner.visible
-var tuned_frequency: float:
-	get: return tuner.frequency
-	set(value): tuner.frequency = value
+var _warmup := 0.0
+var _revealed := false
 var reveal: Camera3D:
 	get: return sequences.reveal
 
@@ -72,11 +71,12 @@ func _ready() -> void:
 	add_child(sequences)
 	tuner = TUNER_VIEW.instantiate()
 	hidden_radio.add_child(tuner)
-	tuner.locked.connect(_receive_call)
+	tuner.listen.connect(_listen)
+	hidden_radio.voice_player.completed.connect(_message_finished)
 	tuner.dismissed.connect(_close_radio)
 	board = FuseBoard.new(house, get_parent())
 	add_child(board)
-	board.warning_due.connect(_play_first_warning_after_power)
+	interactions.closed.connect(_try_plea)
 	state.power_changed.connect(_on_power_changed)
 	hints = ChapterHints.new(player_body, state, hidden_radio)
 	add_child(hints)
@@ -107,71 +107,90 @@ func _process(delta: float) -> void:
 	if not entered_house:
 		hints.arrival_guidance(delta)
 		return
-	if state.chapter_completed:
+	if state.demo_ended:
 		return
+	_warmup = maxf(0, _warmup - delta)
 	if not Layout.inside(player_body.position):
+		if radio_open:
+			_close_radio()
+		elif hidden_radio.voice_player.current:
+			hidden_radio.voice_player.fade_out()
+			sequences.finish_reveal()
 		hints.clear_house_guidance()
 		return
-	if Layout.STUDY.has_point(Vector2(player_body.position.x, player_body.position.z)):
+	_try_plea()
+	if Layout.in_study(player_body.position):
 		state.visit_study()
 	hints.advance(delta)
 
-func on_first_warning() -> void:
-	if state.hear_warning():
-		board.flicker()
-
 func _on_power_changed(powered: bool) -> void:
+	_warmup = 1.0 if state.plea_pending else 0.0
 	if not powered:
+		board.set_lighting(false)
 		if radio_open:
 			_close_radio()
-		if is_instance_valid(reveal):
-			sequences.finish_reveal()
-	# On the first restoration the delayed warning owns the warm-up.
-	if not powered or state.first_warning_heard:
-		hidden_radio.set_powered(powered)
+		sequences.finish_reveal()
+	hidden_radio.set_powered(powered)
+	if powered:
+		board.restore_power()
+		hidden_radio.reception.power_on()
+	_update_receiver_prompt()
 
-func _play_first_warning_after_power() -> void:
-	if interactions.active:
-		await interactions.closed
-	if not is_inside_tree() or not state.warning_pending or state.chapter_completed \
-			or SceneTransition.transitioning or interactions.active:
+func _update_receiver_prompt() -> void:
+	if not state.powered:
+		hidden_radio.interaction_text = "Examinar el receptor"
+	elif state.heard.has(ChapterState.ORDER):
+		hidden_radio.interaction_text = "Consultar mensajes"
+	else:
+		hidden_radio.interaction_text = "Escuchar la radio"
+
+func _try_plea() -> void:
+	if not state.plea_pending or _warmup > 0 or interactions.active or hidden_radio.voice_player.current:
 		return
-	if is_instance_valid(hidden_radio):
-		hidden_radio.play_first_warning()
+	if SceneTransition.transitioning or hud.caption_priority == PlayerHud.Caption.RECAP \
+			or not Layout.inside(player_body.position):
+		return
+	hidden_radio.power_on()
+	hidden_radio.voice_player.play_message(PLEA)
+	if not _revealed:
+		_revealed = true
 		sequences.start_reveal()
 
+func _message_finished(id: StringName) -> void:
+	if not Layout.inside(player_body.position) or not state.complete_message(id):
+		return
+	_update_receiver_prompt()
+	if radio_open and id == ChapterState.ORDER:
+		tuner.finished(ORDER)
+
 func on_hidden_radio_interacted() -> void:
-	if interactions.active or state.chapter_completed:
+	if interactions.active or state.demo_ended or hidden_radio.voice_player.current:
 		return
 	state.visit_study()
 	if not state.powered:
 		hud.show_message("El receptor está apagado.")
-	elif not state.first_warning_heard:
-		hud.show_message("Se oye un zumbido.")
-	elif not state.research_note_read:
-		hud.show_message("Hay marcas a lápiz en el dial. ¿Dónde anotaron las frecuencias?")
-	elif state.correct_frequency_found:
-		if hidden_radio.voice_player.playing:
-			return # Keep the transcript from revealing the last phrase early.
-		hud.show_message("La señal se perdió." if state.hidden_button_found else CHAPTER_TRANSMISSION.subtitles)
+	elif state.plea_pending:
+		_try_plea()
 	elif interactions.open(tuner.handle_input):
 		hud.clear_message()
-		tuner.open(hidden_radio, RADIO_CATALOG, state.can_receive)
+		player_body.stop_thought()
+		var history: Array[RecordedMessage] = [PLEA]
+		var pending := not state.heard.has(ChapterState.ORDER)
+		if not pending:
+			history.append(ORDER)
+		tuner.open(hidden_radio, history, pending)
+
+func _listen() -> void:
+	if not radio_open or not state.powered or state.heard.has(ChapterState.ORDER) or hidden_radio.voice_player.current:
+		return
+	hidden_radio.voice_player.play_message(ORDER)
+	tuner.playing()
 
 func _close_radio() -> void:
+	if hidden_radio.voice_player.current:
+		hidden_radio.voice_player.fade_out()
 	tuner.close()
 	interactions.close()
-
-func _update_radio_feedback() -> void:
-	tuner.refresh()
-
-func _receive_call(station: RadioTransmission) -> void:
-	if not state.receive_call(station):
-		return
-	var is_fragment := station.identifier != CHAPTER_TRANSMISSION.identifier
-	if not is_fragment:
-		_close_radio()
-	hidden_radio.play_transmission(station, is_fragment)
 
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint():
@@ -246,7 +265,7 @@ func _close_note() -> void:
 	interactions.close()
 
 func handle_prop(key: String, _prompt: String, line: String) -> void:
-	if state.chapter_completed or interactions.active:
+	if state.demo_ended or interactions.active:
 		return
 	match key:
 		"folder":
@@ -276,7 +295,7 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 			return
 		"research_note_read":
 			state.visit_study()
-			_open_note(NoteView.Kind.RESEARCH if state.first_warning_heard else NoteView.Kind.DARK)
+			_open_note(NoteView.Kind.RESEARCH if state.powered else NoteView.Kind.DARK)
 			return
 		"photographs_examined", "brian_photo":
 			_inspect_photo(key == "photographs_examined")
@@ -292,8 +311,8 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 			return
 		"hidden_access_revealed":
 			line = "Una junta en la madera. No hay cerradura ni manija."
-		"chapter_completed":
-			if not state.finish(): return
+		"demo_exit":
+			if not state.end_demo(): return
 			player_body.stop_thought()
 			mixer.ending = true
 			sequences.play_ending()

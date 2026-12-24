@@ -5,8 +5,6 @@
 [ext_resource type="Material" path="res://materials/furniture_wood.tres" id="3_wood"]
 [ext_resource type="Material" path="res://materials/fabric.tres" id="4_fabric"]
 [ext_resource type="Material" path="res://materials/brass.tres" id="5_brass"]
-[ext_resource type="AudioStream" path="res://assets/audio/radio_call.wav" id="6_voice"]
-[ext_resource type="AudioStream" path="res://assets/audio/controls/dial.wav" id="7_dial"]
 [ext_resource type="Texture2D" path="res://assets/textures/radio_scale.svg" id="8_scale"]
 [ext_resource type="Script" path="res://scripts/interactables/radio_reception.gd" id="9_reception"]
 [ext_resource type="Script" path="res://scripts/interactables/radio_voice.gd" id="10_playback"]
@@ -260,17 +258,11 @@ unit_size = 0.5
 bus = &"Effects"
 unit_size = 0.5
 
-[node name="DialPlayer" type="AudioStreamPlayer3D" parent="."]
-stream = ExtResource("7_dial")
-bus = &"Effects"
-position = Vector3(0, 0.15, 0.1)
-unit_size = 2.0
-max_polyphony = 2
-
 [node name="VoicePlayer" type="AudioStreamPlayer3D" parent="."]
 script = ExtResource("10_playback")
 bus = &"Dialogue"
 position = Vector3(0, 0.15, 0.1)
-stream = ExtResource("6_voice")
 volume_db = -7.0
-unit_size = 6.0
+unit_size = 15.0
+max_db = -5.0
+panning_strength = 0.45
