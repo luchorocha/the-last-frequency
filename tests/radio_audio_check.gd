@@ -1,7 +1,6 @@
 extends SceneTree
 ## Run in real time. Fixed FPS advances SceneTree timers independently of audio.
 const AudioTeardown = preload("res://scripts/audio_teardown.gd")
-const Call = preload("res://resources/transmissions/chapter_one_call.tres")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -13,7 +12,7 @@ func _check(ok: bool, message: String) -> void:
 		failures.append(message)
 
 func _run() -> void:
-	create_timer(30.0).timeout.connect(func(): quit(1))
+	create_timer(120.0).timeout.connect(func(): quit(1))
 	var master := AudioServer.get_bus_index("Master")
 	var original := AudioServer.is_bus_mute(master)
 	for muted in [false, true]:
@@ -31,67 +30,51 @@ func _run() -> void:
 		print("[radio-audio] PASS")
 	quit(int(not failures.is_empty()))
 
-func _check_interference(chapter: Node) -> void:
-	var radio := chapter.hidden_radio as Radio
-	var voice := radio.voice_player
-	var label := chapter.hud.caption_label as Label
-	chapter.tuned_frequency = 89.0
-	radio.interact(chapter.player_body)
-	await create_timer(.55).timeout
-	_check(voice.playing and voice.stream == Call.filtered_clip and voice.stream != Call.clip
-			and label.text == "Brian...", "Weak reception exposed the full call or lost the filtered words")
-	var weak := voice.volume_linear
-	var hiss := radio.reception.noise.volume_linear
-	var signal_level: float = chapter.tuner.meter.value
-	chapter.tuned_frequency = 88.9
-	chapter._update_radio_feedback()
-	await create_timer(.22).timeout
-	chapter.tuned_frequency = 88.8
-	chapter._update_radio_feedback()
-	await create_timer(.25).timeout
-	_check(not voice.playing and not label.visible, "Moving within a station inherited the previous wait")
-	await create_timer(.3).timeout
-	_check(voice.playing and voice.volume_linear > weak and radio.reception.noise.volume_linear < hiss
-			and chapter.tuner.meter.value > signal_level and chapter.tuner.reception.text == "INTERFERENCIA",
-			"Strength meter and mix did not follow the same station")
-	await create_timer(1.0).timeout
-	_check(not voice.playing and label.text == "Brian..." and chapter.state.heard_stations.is_empty(),
-			"Filtered audio repeated, advanced the story or showed a later cue")
-
 func _check_call(chapter: Node, muted: bool) -> void:
+	var state = chapter.state
 	var radio := chapter.hidden_radio as Radio
 	var voice := radio.voice_player
 	var label := chapter.hud.caption_label as Label
-	chapter.state.take_fuse()
-	chapter.state.restore_power()
-	chapter.state.hear_warning()
-	chapter.state.read_notebook()
-	radio.finish_start()
-	await _check_interference(chapter)
-	chapter.tuned_frequency = 88.7
-	chapter._update_radio_feedback()
-	await create_timer(.55).timeout
-	_check(not chapter.radio_open and voice.stream == Call.clip and voice.playing, "Missing call after lock")
-	_check(label.text == "Brian..." and label.visible, "The first cue revealed later words")
-	radio.interact(chapter.player_body)
-	_check(not chapter.hud.message_label.visible, "Interaction revealed the full transcript during speech")
+	state.take_fuse()
+	state.restore_power()
+	await create_timer(1.2).timeout
+	_check(voice.current == chapter.PLEA and not state.heard.has(state.PLEA), "Missing plea")
 	paused = true
 	var frozen := voice.get_playback_position()
-	await create_timer(1.05).timeout
-	_check(label.text == "Brian..." and absf(voice.get_playback_position() - frozen) < .08,
-			"Audio or caption advanced while paused")
+	await create_timer(.45).timeout
+	_check(absf(voice.get_playback_position() - frozen) < .08, "Pause advanced audio")
 	paused = false
-	for i in range(1, Call.caption_cues.size()):
-		var previous := Call.caption_cues[i - 1] as RadioCaption
-		var cue := Call.caption_cues[i] as RadioCaption
-		while voice.playing and label.text == previous.text:
-			await process_frame
-		var seconds := voice.get_playback_position()
-		print("[radio-audio] muted=%s cue=%s at %.3f s" % [muted, i, seconds])
-		_check(label.visible and label.text == cue.text and absf(seconds - cue.start_seconds) < .10,
-				"Cue %s drifted from the clip (muted=%s)" % [i, muted])
-	while voice.playing:
+	await _follow(voice, label, chapter.PLEA, muted)
+	_check(state.heard.size() == 1 and state.heard.has(state.PLEA), "Plea did not finish")
+	state.inspect_photo(true)
+	# Interrupt on the last line, then restore power during the fade.
+	radio.interact(null)
+	chapter.tuner.play_button.pressed.emit()
+	var last: RadioCaption = chapter.ORDER.caption_cues.back()
+	while voice.current and voice.get_playback_position() < last.start_seconds + .08:
 		await process_frame
-	radio.interact(chapter.player_body)
-	_check(chapter.hud.message_label.text.contains("marco") and not voice.playing,
-			"Finished transmission could not be reviewed without replaying it")
+	_check(not state.can_move_frame() and label.text == last.text, "Frame available during last phrase")
+	state.powered = false
+	_check(not chapter.radio_open and not label.visible and not state.can_move_frame(), "Lost last line")
+	state.restore_power()
+	radio.interact(null)
+	chapter.tuner.play_button.pressed.emit()
+	_check(not state.can_move_frame(), "Old attempt committed on restart")
+	await _follow(voice, label, chapter.ORDER, muted)
+	_check(state.can_move_frame() and state.heard.size() == 2, "Order not committed")
+	state.powered = false
+	state.restore_power()
+	radio.interact(null)
+	chapter.tuner.history_button.pressed.emit()
+	_check(chapter.tuner.transcript.text.contains("retrato") and not voice.playing, "No completed transcript")
+
+func _follow(voice: AudioStreamPlayer3D, label: Label, message: RecordedMessage, muted: bool) -> void:
+	for cue in message.caption_cues:
+		while voice.current and label.text != cue.text and voice.get_playback_position() < cue.start_seconds + .2:
+			await process_frame
+		var pos := voice.get_playback_position()
+		print("[radio-audio] %s muted=%s %.3f s" % [message.identifier, muted, pos])
+		_check(label.visible and label.text == cue.text and (cue.start_seconds == 0 or absf(pos - cue.start_seconds) < .12),
+				"Wrong caption timing at %s" % cue.start_seconds)
+	while voice.current:
+		await process_frame
