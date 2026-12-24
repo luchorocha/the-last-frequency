@@ -134,7 +134,7 @@ func _check_project_settings() -> void:
 
 func _check_canvas_images() -> void:
 	# These controls scale photographs and paper independently of the project's canvas default.
-	for pair in [["interactables/photo_view", "Print"], ["interactables/note_view", "Page"]]:
+	for pair in [["interactables/photo_view", "Preview/Print"], ["interactables/note_view", "Page"]]:
 		var view := (load("res://scenes/%s.tscn" % pair[0]) as PackedScene).instantiate()
 		var image := view.get_node(pair[1]) as Control
 		_expect(image.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS,

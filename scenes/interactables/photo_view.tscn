@@ -2,14 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/interactables/photo_view.gd" id="1_photo"]
 
-[sub_resource type="StyleBoxFlat" id="WornCard"]
-bg_color = Color(0.82, 0.741, 0.596, 1)
-border_width_left = 8
-border_width_right = 8
-border_width_top = 8
-border_width_bottom = 8
-border_color = Color(0.676, 0.573, 0.418, 1)
-shadow_size = 10
+[ext_resource type="Script" path="res://scripts/interactables/inspection_sheet.gd" id="2_sheet"]
+
+[sub_resource type="StyleBoxFlat" id="Readout"]
+bg_color = Color(.052, .047, .04, .98)
+content_margin_left = 38
+content_margin_right = 38
+content_margin_top = 22
+content_margin_bottom = 22
+border_color = Color(.57,.48,.34,.8)
+border_width_top = 2
+border_width_bottom = 2
 
 [node name="PhotoView" type="CanvasLayer"]
 layer = 15
@@ -20,33 +23,60 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.018, 0.015, 0.012, 0.91)
 
-[node name="Print" type="TextureRect" parent="."]
-texture_filter = 4
-anchor_left = 0.05
-anchor_right = 0.95
-anchor_top = 0.04
+[node name="Preview" type="Control" parent="."]
+clip_contents = true
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -210.0
+offset_bottom = -213.0
+mouse_filter = 2
+
+[node name="Print" type="TextureRect" parent="Preview"]
+texture_filter = 4
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 22
+offset_bottom = -6
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Paper" type="Panel" parent="."]
-anchor_left = 0.26
-anchor_right = 0.74
-anchor_top = 0.08
-anchor_bottom = 0.64
-theme_override_styles/panel = SubResource("WornCard")
+[node name="Paper" type="Control" parent="Preview"]
+texture_filter = 4
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -330
+offset_right = 330
+offset_top = -182
+offset_bottom = 198
+clip_contents = false
+script = ExtResource("2_sheet")
 
-[node name="Text" type="Label" parent="Paper"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 22
-offset_right = -22
+[node name="Text" type="Label" parent="Preview/Paper"]
+anchor_left = .09
+anchor_right = .91
+anchor_top = .14
+anchor_bottom = .86
 vertical_alignment = 1
 horizontal_alignment = 1
 autowrap_mode = 3
-theme_override_colors/font_color = Color(0.15, 0.12, 0.09, 1)
-theme_override_font_sizes/font_size = 29
+clip_text = true
+theme_override_colors/font_color = Color(.15,.12,.09,1)
+theme_override_font_sizes/font_size = 26
+
+[node name="Transcript" type="RichTextLabel" parent="."]
+visible = false
+anchor_left = .12
+anchor_right = .88
+anchor_bottom = 1.0
+offset_top = 40
+offset_bottom = -222
+theme_override_styles/normal = SubResource("Readout")
+theme_override_colors/default_color = Color(.97,.93,.82,1)
+theme_override_font_sizes/normal_font_size = 32
+vertical_alignment = 1
+horizontal_alignment = 1
+focus_mode = 2
 
 [node name="Caption" type="Label" parent="."]
 anchor_left = 0.05

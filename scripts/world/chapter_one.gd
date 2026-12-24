@@ -15,6 +15,7 @@ const ORDER = preload("res://resources/transmissions/order.tres")
 const FAMILY_PHOTO = HouseBuilder.FAMILY_PHOTO
 const BRIAN_PHOTO = HouseBuilder.BRIAN_PHOTO
 const TUNER_VIEW := preload("res://scenes/interactables/radio_tuner.tscn")
+const Sheet = preload("res://scripts/interactables/inspection_sheet.gd")
 const PHOTO_VIEW := preload("res://scenes/interactables/photo_view.tscn")
 const NOTE_VIEW := preload("res://scenes/interactables/note_view.tscn")
 
@@ -221,10 +222,10 @@ func _inspect_photo(family: bool) -> void:
 
 func _service_label(delay := 0.0) -> void:
 	_inspect(&"speaker", null, "Parlante auxiliar   /   Banco de trabajo",
-			"Línea de audio   ·   Estudio → Subsuelo", false, delay)
+			"Línea de audio   ·   Estudio → Subsuelo", false, delay, Sheet.Kind.SERVICE)
 
 func _inspect(key: StringName, photo: Texture2D, front: String, back: String,
-		movable := false, delay := 0.0) -> void:
+		movable := false, delay := 0.0, format := Sheet.Kind.PHOTO) -> void:
 	player_body.stop_thought()
 	hud.clear_message()
 	photo_view = PHOTO_VIEW.instantiate()
@@ -233,7 +234,7 @@ func _inspect(key: StringName, photo: Texture2D, front: String, back: String,
 	photo_view.dismissed.connect(_close_photo)
 	photo_view.face_read.connect(func(reverse: bool):
 		state.evidence[StringName(str(key) + ("_back" if reverse else "_front"))] = true)
-	photo_view.display(photo, front, back, movable, delay)
+	photo_view.display(photo, front, back, movable, delay, format)
 
 func _close_photo(move_frame: bool) -> void:
 	photo_view = null
@@ -270,11 +271,12 @@ func handle_prop(key: String, _prompt: String, line: String) -> void:
 	match key:
 		"folder":
 			_inspect(&"folder", null, "TALLER  /  GARANTÍAS  ·  El elástico está roto. No queda ni un papel.",
-					"En el cartón se marcó la presión de una firma. Apenas distingo una B.")
+					"En el cartón se marcó la presión de una firma. Apenas distingo una B.", false, 0, Sheet.Kind.FOLDER)
 			return
 		"dialer":
 			_inspect(&"dialer", null, "AVISADOR AUTOMÁTICO  ·  Batería de reserva  ·  Último destino: Brian",
-					"Entrada: radio del estudio  /  88,7 MHz. Guardar los mensajes. Llamar al primer contacto.")
+					"Entrada: radio del estudio  /  88,7 MHz. Guardar los mensajes. Llamar al primer contacto.",
+					false, 0, Sheet.Kind.DIALER)
 			return
 		"fuse_box":
 			board.interact(state, player_body)
