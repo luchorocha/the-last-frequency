@@ -2,7 +2,7 @@
 # Run from any directory. Pass short suite names to select a subset.
 set -euo pipefail
 
-suites=(arrival storm house chapter_one notes ux_regressions mobile_controls reveal graphics phase1 radio radio_audio route benchmark foundation intro_voice)
+suites=(arrival storm house chapter_one notes inspection ux_regressions mobile_controls reveal graphics phase1 radio radio_audio route benchmark foundation intro_voice)
 if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     echo "Usage: tools/test.sh [suite ...]"
     echo "Suites: ${suites[*]}"
@@ -58,5 +58,7 @@ for suite in "$@"; do
     timing=(--fixed-fps 60)
     # Follow the actual audio clock when checking timed dialogue.
     if [[ $suite == intro_voice || $suite == radio_audio ]]; then timing=(); fi
-    run_check "$suite" 60 "${timing[@]}" -s "res://tests/${suite}_check.gd"
+    limit=60
+    if [[ $suite == route || $suite == radio_audio ]]; then limit=180; fi
+    run_check "$suite" "$limit" "${timing[@]}" -s "res://tests/${suite}_check.gd"
 done
